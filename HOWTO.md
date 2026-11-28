@@ -143,6 +143,18 @@ and tap `P1 Left` then `P1 A` while the SAVE prompt shows (`KEYS=` as in `mame_r
 saves SENGOKU2 SAVE DATA through CARD function 3. A new game with that card offers LOAD (YES is the
 default, A loads). Load states with `-state_directory DIR -state NAME`.
 
+### BIOS calls of a game (`tools/mame_bios_calls.sh`)
+
+`tools/mame_bios_calls.sh GAME LAST [KEYS] [SHOTS]` runs a game under the debugger with breakpoints on
+the BIOS call slots and SystemInt2 and a watchpoint on the timer IRQ enable, then prints each call
+with its return address, first and last frame and count. Example, Football Frenzy taking the second
+player's credit at 1P VS 2P:
+
+```
+MAME=/usr/games/mame MAME_ROMS=mame/roms tools/mame_bios_calls.sh fbfrenzy 2100 \
+  "1500:Coin 1,1520:Coin 1,1700:1 Player Start,1900:P1 Down,2000:P1 A"
+```
+
 ### Smoke test (`make smoke`)
 
 `make smoke` puts the four built ROMs into a temporary copy of `neogeo.zip` (under `build/`), runs

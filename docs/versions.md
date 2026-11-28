@@ -35,6 +35,17 @@ instructions or more), ROM addresses masked; `symbols/other_bios_routines.csv` h
 were rewritten. SP-S2 is closest to the first US and European MVS versions. The MV1B and MV1C
 versions start their code at `$C10000` instead of `$C11000`.
 
+**The Irritating Maze brings its own system ROM (C).** `irrmaze` (NGH 236) runs on `236-bios.sp1`, a
+128 KB MVS system ROM ("NEO-GEO SYSTEM PROGRAM", header type MVS) shipped with the game, not on the
+board's BIOS. With the 329 SP-S2 routines of 4 instructions or more named today, `compare_bios.py`
+finds 261 identical in it (US Ver. 1 on the same run: 316), 21 close (score 0.9 or more) and 47 rewritten or
+absent. The absent ones are the parts this one-game trackball machine has no use for or replaces:
+`Reset` and `SystemIo`, slot switching (`NextSlot`, `PreviousSlot`), the memory card detection, the
+debug monitor, the joystick and mahjong controller reading, and the I/O check, sound test, memory card
+test, code number, calendar and soft DIP screens of the test mode. The game calls CREDIT_CHECK,
+READ_CALENDAR, FIX_CLEAR and LSP_1ST but never CARD (README, BIOS calls used by games). It is not one of
+the 18 ROMs of the table, and SP-S2 never runs it.
+
 ## Findings about SP-S2
 
 **The hidden programs are the AES boot menus (C).** `ControllerTest` and `CardUtility` are referenced
@@ -56,8 +67,9 @@ for monitor builds (docs/boot.md). MAME's AES development set has a jumper input
 
 **`ScaleTableA`, `ScaleTableB` and `AbsSineTable` are for the games (C).** The three tables are
 byte for byte the same at `$C02000`, `$C03000` and `$C04000` in all 19 ROMs, even in the versions
-whose code moved, and no system ROM reads them. 15 of the 29 games of this project load them with
-`lea $C02000` / `$C03000` / `$C04000` (`$C04200` too); in MAME Sengoku 2 read them 6,457, 6,457 and
+whose code moved, and no system ROM reads them. 21 of the 38 games of this project load them with
+`lea $C02000` / `$C03000` / `$C04000` (`$C04200` too; The Irritating Maze too, on its own system ROM, which
+holds the same tables); in MAME Sengoku 2 read them 6,457, 6,457 and
 2,537 times in its first 2,400 frames. They are a service of the system ROM at fixed addresses, like
 the BIOS calls.
 

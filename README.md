@@ -161,14 +161,24 @@ program header):
 | 024 | Last Resort | `lresort` | BIOS call scan, timer IRQ check |
 | 024 | Last Resort (prototype) | `lresortp` | prototype in the `lresort` set (P ROM in two byte halves): BIOS call scan, timer IRQ check |
 | 025 | Eight Man | `eightman` | BIOS call scan, timer IRQ check |
+| 027 | Minnasanno Okagesamadesu | `minasan` | BIOS call scan, timer IRQ check (P1 holds the same 256 KB twice), wrapper table at `$1000` |
+| 029 | Legend of Success Joe | `legendos` | BIOS call scan, timer IRQ check, CARD at the title |
+| 030 | 2020 Super Baseball | `2020bb` | BIOS call scan, timer IRQ check, two-player join tried (CREDIT_DOWN not reached) |
+| 031 | Soccer Brawl | `socbrawl` | BIOS call scan, timer IRQ check, VS MODE: CREDIT_DOWN |
 | 032 | Robo Army | `roboarmy` | BIOS call scan, timer IRQ check |
 | 033 | Fatal Fury | `fatfury1` | BIOS call scan, timer IRQ check |
+| 034 | Football Frenzy | `fbfrenzy` | BIOS call scan, timer IRQ check, 1P VS 2P: CREDIT_DOWN |
 | 037 | Crossed Swords | `crsword` | BIOS call scan, timer IRQ check |
+| 038 | Thrash Rally | `trally` | BIOS call scan, timer IRQ check (turns the timer IRQ on) |
 | 039 | King of the Monsters 2 | `kotm2` | P2 join, continue, CREDIT_DOWN, timer IRQ check |
 | 040 | Sengoku 2 | `sengoku2` | boot, every test-mode screen, 1M card format and save, hardware test, card save/load/delete (bot), NEO-CLN and N0O0G0O0 IDs, boot errors and debug monitor (forced), card utility COPY and controller test (test build), timer IRQ check |
+| 041 | Baseball Stars 2 | `bstars2` | BIOS call scan, timer IRQ check, 1P VS 2P GAME: CREDIT_DOWN |
+| 043 | 3 Count Bout | `3countb` | BIOS call scan, timer IRQ check |
 | 051 | Viewpoint | `viewpoin` | BIOS call scan, timer IRQ check |
 | 055 | The King of Fighters '94 | `kof94` | BIOS call scan, timer IRQ check |
+| 080 | Quiz King of Fighters | `quizkof` | BIOS call scan, timer IRQ check, VS quiz mode: CREDIT_DOWN |
 | 093 | Neo Bomberman | `neobombe` | BIOS call scan, timer IRQ check |
+| 236 | The Irritating Maze | `irrmaze` | BIOS call scan only: it runs on its own system ROM `236-bios.sp1` (docs/versions.md) |
 | - | (no cartridge) | `neogeo` | 1M card recovery (Service held at power-on), hardware test crosshatch |
 
 ## BIOS calls used by games
@@ -202,20 +212,33 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 024 | Last Resort | 3 | 1 | 7 | 0 | 0 | 3 | 1 | 0 | 0 | 0 | 0 |
 | 024 | Last Resort (prototype) | 3 | 1 | 7 | 0 | 0 | 3 | 1 | 0 | 0 | 0 | 0 |
 | 025 | Eight Man | 4 | 1 | 3 | 0 | 0 | 3 | 1 | 0 | 0 | 1 | 0 |
+| 027 | Minnasanno Okagesamadesu (one copy of its doubled P1) | 4 | 2 | 1 | 1 (through its wrapper) | 1 | 1 | 1 | 0 | 1 | 1 | 2 |
+| 029 | Legend of Success Joe | 4 | 1 | 0 | 0 | 0 | 10 | 6 | 0 | 0 | 0 | 0 |
+| 030 | 2020 Super Baseball | 6 | 1 | 4 | 1 | 0 | 2 | 1 | 0 | 1 | 0 | 0 |
+| 031 | Soccer Brawl | 4 | 1 | 2 | 2 (ran in MAME) | 0 | 4 | 1 | 0 | 34 | 0 | 0 |
 | 032 | Robo Army | 6 | 1 | 2 | 0 | 0 | 3 | 2 | 0 | 0 | 0 | 0 |
 | 033 | Fatal Fury | 3 | 1 | 2 | 0 | 1 | 5 | 4 | 0 | 0 | 0 | 0 |
+| 034 | Football Frenzy | 5 | 1 | 3 | 1 (ran in MAME) | 0 | 6 | 2 | 0 | 4 | 1 | 0 |
 | 037 | Crossed Swords | 6 | 3 | 2 | 0 | 0 | 2 | 2 | 0 | 3 | 1 | 0 |
+| 038 | Thrash Rally | 5 | 5 | 1 | 1 (unused wrapper) | 3 | 6 | 1 | 0 | 0 | 0 | 0 |
 | 039 | King of the Monsters 2 | 2 | 1 | 7 | 1 (ran in MAME) | 0 | 6 | 1 | 0 | 0 | 14 | 0 |
 | 040 | Sengoku 2 | 5 | 1 | 1 | 0 | 0 | 7 | 1 | 0 | 0 | 0 | 0 |
+| 041 | Baseball Stars 2 | 4 | 1 | 6 | 2 (ran in MAME) | 0 | 3 | 1 | 0 | 1 | 0 | 0 |
+| 043 | 3 Count Bout | 2 | 1 | 4 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 051 | Viewpoint | 4 | 2 | 2 | 0 | 0 | 1 | 1 | 0 | 1 | 0 | 2 |
 | 055 | The King of Fighters '94 | 7 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 33 | 0 |
+| 080 | Quiz King of Fighters | 6 | 1 | 6 | 1 (ran in MAME) | 2 | 4 | 2 | 0 | 37 | 33 | 0 |
 | 093 | Neo Bomberman | 16 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| 236 | The Irritating Maze (its own system ROM) | 5 | 1 | 7 | 0 | 1 | 0 | 0 | 0 | 46 | 37 | 0 |
 
 Every game also holds `ENTRY_RESET` and `SYSTEM_INT1` once (its own vector table; King of the Monsters
-holds `SYSTEM_INT1` twice); none references SYSTEM_INT2, SETUP_CALENDAR, CHECKSUM_LOOP or
-CONTROLLER_SETUP. The Last Resort prototype (`lresortp`) gives the same counts as the release.
+and Football Frenzy hold `SYSTEM_INT1` twice); none references SYSTEM_INT2, SETUP_CALENDAR, CHECKSUM_LOOP or
+CONTROLLER_SETUP. Most point their unused exception vectors at the BIOS slot `ExceptionReset`
+(`$C00426`); Thrash Rally points them at its own code and holds `ENTRY_RESET` twice. The Last Resort prototype (`lresortp`) gives the same counts as the release.
 
-None of them points its level 2 (HBL) interrupt vector at SYSTEM_INT2. (An earlier version of this
+None of them points its level 2 (HBL) interrupt vector at SYSTEM_INT2. Minnasanno Okagesamadesu points
+it at `ExceptionReset` (`$C00426`: a timer interrupt would reset the board; it did not turn the timer on
+in the run), and Thrash Rally at `$10EA00` in work RAM, where it copies its own handler. (An earlier version of this
 page said KOF '94 leaves it at 0: the scan read the wrong half of its 2 MB program ROM; it is `$32C3A`.)
 Top Player's Golf and Baseball Stars Professional call CREDIT_DOWN only when the game's copy of
 BIOS_COUNTRY_CODE is 1 (USA; Top Player's Golf copies the word `$10FD82` to `$1001F0`, Baseball Stars
@@ -233,6 +256,27 @@ START join or a continue go through the BIOS start handling instead; scenarios
 `kotm_coop_credit_down`, `kotm2_coop_credit_down`):
 
 ![CREDIT_DOWN called by King of the Monsters 2](docs/credit_down_kotm2.png)
+
+Four later games do the same when a versus mode is chosen after a one-player START: the game takes
+the second player's credit itself (C, MAME runs with `tools/mame_bios_calls.sh`, which logs every
+BIOS call with its frame and return address):
+
+| Game | Choice that calls CREDIT_DOWN |
+|---|---|
+| Football Frenzy | PLAY MODE SELECT, 1P VS 2P |
+| Soccer Brawl | SELECT GAME MODE, VS MODE |
+| Baseball Stars 2 | SELECT GAME, 1P VS 2P GAME |
+| Quiz King of Fighters | MODE SELECT, the versus quiz (対戦クイズ) |
+
+Soccer Brawl and Baseball Stars 2 share the same helper code, byte for byte (162 bytes, at `$1033E` and `$1A4FC`):
+on an MVS (`BIOS_MVS_FLAG`) it asks CREDIT_CHECK for one player's credit, calls CREDIT_DOWN, then
+sets that player's `BIOS_PLAYER_MOD1` or `BIOS_PLAYER_MOD2` to 1 itself. Quiz King of Fighters sets
+`BIOS_PLAYER_MOD2` and `BIOS_CREDIT_DEC2` then calls CREDIT_DOWN. Not reached in MAME: 2020 Super
+Baseball takes the credits of the players not yet in after CREDIT_CHECK (code read; a P2 START at
+the league or team select goes through the BIOS start handling instead); Minnasanno Okagesamadesu
+calls its CREDIT_DOWN wrapper once (`$1B76`; the runs used a joystick, not the mahjong panel). Thrash
+Rally, like Blue's Journey, has a CREDIT_DOWN wrapper (`$A204`) that nothing calls. Legend of Success
+Joe and 3 Count Bout never call CREDIT_DOWN; Legend of Success Joe not even CREDIT_CHECK.
 
 HOW_TO_PLAY as called by
 NAM-1975 (the BIOS animates the joystick and buttons, the captions come from the game):
@@ -256,6 +300,9 @@ HOW_TO_PLAY. The three games that call it (NAM-1975, Mahjong Kyoretsuden, Baseba
 Professional) do so after START with the timer off (last `REG_LSPCMODE` write `$4000` or `$0800`).
 Riding Hero contains a `$00D0` write that did not run in this window. None of the twelve sets added
 later (NGH 011-024 and the Last Resort prototype) turns the timer interrupt on or calls HOW_TO_PLAY.
+Of the nine sets after them (NGH 027-080), Thrash Rally turns it on (`$0830`, from its START on), with its
+own HBL handler in work RAM, and none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with
+coins, START and play).
 So no checked game runs
 SystemInt2 by itself. Forcing it: a debugger breakpoint at `$C1895C` (just after the vector switch in
 HOW_TO_PLAY) turns the timer interrupt on as such a game would; SystemInt2 then runs once and the
@@ -587,6 +634,7 @@ own dumps in `roms/` (git-ignored).
 | [`tools/fault_scenarios.py`](tools/fault_scenarios.py) | Boot errors faked with debugger breakpoints, the all-DIPs RAM test loop, card errors and the card utility COPY (coverage scenarios) |
 | [`tools/mame_bot_sengoku2.lua`](tools/mame_bot_sengoku2.lua) | MAME play bot for Sengoku 2 (reaches level 2, card save/load) |
 | [`tools/mame_watch_irq2.lua`](tools/mame_watch_irq2.lua) | Logs a game's timer IRQ settings, vector switches and SystemInt2 runs |
+| [`tools/mame_bios_calls.sh`](tools/mame_bios_calls.sh) | Logs the BIOS calls a game makes in MAME (frame, return address, count) and the timer IRQ enable |
 | [`tools/mame_z80.sh`](tools/mame_z80.sh), [`tools/mame_z80.lua`](tools/mame_z80.lua) | Traced MAME run of the Z80: sound commands by frame, Z80 trace, WAV recording; can send commands |
 | [`tools/coverage.py`](tools/coverage.py) | Compares MAME coverage with the static trace |
 

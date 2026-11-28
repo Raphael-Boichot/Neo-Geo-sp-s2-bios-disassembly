@@ -167,6 +167,7 @@ program header):
 | 031 | Soccer Brawl | `socbrawl` | BIOS call scan, timer IRQ check, VS MODE: CREDIT_DOWN |
 | 032 | Robo Army | `roboarmy` | BIOS call scan, timer IRQ check |
 | 033 | Fatal Fury | `fatfury1` | BIOS call scan, timer IRQ check |
+| 036 | Bakatonosama Mahjong Manyuki | `bakatono` | BIOS call scan, timer IRQ check, wrapper table at `$1000` |
 | 034 | Football Frenzy | `fbfrenzy` | BIOS call scan, timer IRQ check, 1P VS 2P: CREDIT_DOWN |
 | 037 | Crossed Swords | `crsword` | BIOS call scan, timer IRQ check |
 | 038 | Thrash Rally | `trally` | BIOS call scan, timer IRQ check (turns the timer IRQ on) |
@@ -184,15 +185,23 @@ program header):
 | 093 | Neo Bomberman | `neobombe` | BIOS call scan, timer IRQ check |
 | 096 | Art of Fighting 3 | `aof3` | BIOS call scan, timer IRQ check (second bank named `096-p2.sp2`) |
 | 097 | Aero Fighters 3 | `sonicwi3` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
+| 206 | Chibi Maruko-chan Deluxe Quiz | `marukodq` | BIOS call scan, timer IRQ check |
+| 220 | Ironclad (prototype) | `ironclad` | BIOS call scan, timer IRQ check |
+| 230 | Breakers | `breakers` | BIOS call scan, timer IRQ check |
+| 239 | Blazing Star | `blazstar` | BIOS call scan, timer IRQ check |
+| 245 | Breakers Revenge | `breakrev` | BIOS call scan, timer IRQ check |
+| 247 | Battle Flip Shot | `flipshot` | BIOS call scan, timer IRQ check |
+| 249 | Captain Tomaday | `ctomaday` | BIOS call scan, timer IRQ check |
+| 259 | Bang Beads | `bangbead` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
 | 236 | The Irritating Maze | `irrmaze` | BIOS call scan only: it runs on its own system ROM `236-bios.sp1` (docs/versions.md) |
 | - | (no cartridge) | `neogeo` | 1M card recovery (Service held at power-on), hardware test crosshatch |
 
 ## BIOS calls used by games
 
 `tools/scan_bios_calls.py` counts references to each BIOS call slot in a game's program ROM
-(MAME order, P1 and the second bank P2 when the set has one). The ten sets with a P2 (Alpha
+(MAME order, P1 and the second bank P2 when the set has one). The eleven sets with a P2 (Alpha
 Mission II, Fatal Fury, Ghost Pilots, King of the Monsters, King of the Monsters 2, Sengoku, Top
-Player's Golf, Thrash Rally, Andro Dunos, Art of Fighting 3) have no BIOS call reference in it:
+Player's Golf, Thrash Rally, Andro Dunos, Art of Fighting 3, Blazing Star) have no BIOS call reference in it:
 every count below is in P1. Checked so far,
 by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 
@@ -226,6 +235,7 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 032 | Robo Army | 6 | 1 | 2 | 0 | 0 | 3 | 2 | 0 | 0 | 0 | 0 |
 | 033 | Fatal Fury | 3 | 1 | 2 | 0 | 1 | 5 | 4 | 0 | 0 | 0 | 0 |
 | 034 | Football Frenzy | 5 | 1 | 3 | 1 (ran in MAME) | 0 | 6 | 2 | 0 | 4 | 1 | 0 |
+| 036 | Bakatonosama Mahjong Manyuki | 5 | 2 | 1 | 1 (through its wrapper) | 1 | 1 | 1 | 0 | 1 | 1 | 2 |
 | 037 | Crossed Swords | 6 | 3 | 2 | 0 | 0 | 2 | 2 | 0 | 3 | 1 | 0 |
 | 038 | Thrash Rally | 5 | 5 | 1 | 1 (unused wrapper) | 3 | 6 | 1 | 0 | 0 | 0 | 0 |
 | 039 | King of the Monsters 2 | 2 | 1 | 7 | 1 (ran in MAME) | 0 | 6 | 1 | 0 | 0 | 14 | 0 |
@@ -242,16 +252,25 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 093 | Neo Bomberman | 16 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | 096 | Art of Fighting 3 | 3 | 1 | 5 | 0 | 4 | 10 | 2 | 0 | 0 | 0 | 0 |
 | 097 | Aero Fighters 3 | 4 | 1 | 19 | 9 (ran in MAME) | 2 | 8 | 3 | 0 | 1 | 0 | 0 |
+| 206 | Chibi Maruko-chan Deluxe Quiz | 4 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 5 | 2 | 1 |
+| 220 | Ironclad (prototype) | 3 | 1 | 3 | 0 | 1 | 4 | 2 | 0 | 1 | 12 | 0 |
+| 230 | Breakers | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 3 |
+| 239 | Blazing Star | 7 | 1 | 5 | 0 | 1 | 7 | 6 | 0 | 0 | 3 | 0 |
+| 245 | Breakers Revenge | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 2 | 1 | 3 |
+| 247 | Battle Flip Shot | 4 | 1 | 2 | 0 | 0 | 4 | 1 | 0 | 4 | 21 | 2 |
+| 249 | Captain Tomaday | 5 | 1 | 3 | 0 | 0 | 5 | 1 | 0 | 3 | 10 | 2 |
+| 259 | Bang Beads | 5 | 1 | 3 | 0 | 0 | 5 | 1 | 0 | 3 | 2 | 2 |
 | 236 | The Irritating Maze (its own system ROM) | 5 | 1 | 7 | 0 | 1 | 0 | 0 | 0 | 46 | 37 | 0 |
 
-Every game also holds `ENTRY_RESET` and `SYSTEM_INT1` once (its own vector table; King of the Monsters
-and Football Frenzy hold `SYSTEM_INT1` twice); none references SYSTEM_INT2, SETUP_CALENDAR, CHECKSUM_LOOP or
+Every game also holds `ENTRY_RESET` and `SYSTEM_INT1` once (its own vector table; King of the Monsters,
+Football Frenzy, Breakers and Breakers Revenge hold `SYSTEM_INT1` twice); none references SYSTEM_INT2, SETUP_CALENDAR, CHECKSUM_LOOP or
 CONTROLLER_SETUP. Most point their unused exception vectors at the BIOS slot `ExceptionReset`
 (`$C00426`); Thrash Rally points them at its own code and holds `ENTRY_RESET` twice. The Last Resort prototype (`lresortp`) gives the same counts as the release.
 
-None of them points its level 2 (HBL) interrupt vector at SYSTEM_INT2. Minnasanno Okagesamadesu points
-it at `ExceptionReset` (`$C00426`: a timer interrupt would reset the board; it did not turn the timer on
-in the run), and Thrash Rally at `$10EA00` in work RAM, where it copies its own handler. (An earlier version of this
+None of them points its level 2 (HBL) interrupt vector at SYSTEM_INT2. Minnasanno Okagesamadesu and
+Bakatonosama Mahjong Manyuki (two mahjong games built on the same base: the same wrapper table at
+`$1000`, MESS_OUT every frame from `$5F8`) point it at `ExceptionReset` (`$C00426`: a timer interrupt
+would reset the board; neither turned the timer on in the runs), and Thrash Rally at `$10EA00` in work RAM, where it copies its own handler. (An earlier version of this
 page said KOF '94 leaves it at 0: the scan read the wrong half of its 2 MB program ROM; it is `$32C3A`.)
 Top Player's Golf and Baseball Stars Professional call CREDIT_DOWN only when the game's copy of
 BIOS_COUNTRY_CODE is 1 (USA; Top Player's Golf copies the word `$10FD82` to `$1001F0`, Baseball Stars
@@ -290,6 +309,8 @@ the league or team select goes through the BIOS start handling instead); Minnasa
 calls its CREDIT_DOWN wrapper once (`$1B76`; the runs used a joystick, not the mahjong panel). Thrash
 Rally, like Blue's Journey, has a CREDIT_DOWN wrapper (`$A204`) that nothing calls. Legend of Success
 Joe and 3 Count Bout never call CREDIT_DOWN; Legend of Success Joe not even CREDIT_CHECK.
+Bakatonosama Mahjong Manyuki calls its CREDIT_DOWN wrapper (`$1020`) once, from `$E0EC`, not reached
+either.
 
 Aero Fighters 2 and Aero Fighters 3 go further: they take every credit themselves. On a START, P1's
 or a P2 join, the frame after the press, they set the player's `BIOS_CREDIT_DEC` byte, call
@@ -319,8 +340,9 @@ HOW_TO_PLAY. The three games that call it (NAM-1975, Mahjong Kyoretsuden, Baseba
 Professional) do so after START with the timer off (last `REG_LSPCMODE` write `$4000` or `$0800`).
 Riding Hero contains a `$00D0` write that did not run in this window. None of the twelve sets added
 later (NGH 011-024 and the Last Resort prototype) turns the timer interrupt on or calls HOW_TO_PLAY.
-Of the fifteen sets after them (NGH 027-097), only Thrash Rally turns it on (`$0830`, from its START on), with its
-own HBL handler in work RAM, and none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with
+Of the 24 sets after them (NGH 027-259), Thrash Rally turns it on (`$0830`, from its START on), with its
+own HBL handler in work RAM, and Bang Beads sets it up every frame of play (`$3C0006-$3C000A` from
+`$56DE`; its HBL handler at `$2A4` acknowledges and runs its own code); none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with
 coins, START and play).
 So no checked game runs
 SystemInt2 by itself. Forcing it: a debugger breakpoint at `$C1895C` (just after the vector switch in

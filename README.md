@@ -147,6 +147,7 @@ program header):
 | 005 | Magician Lord | `maglord` | game start, CREDIT_DOWN wrapper, timer IRQ check |
 | 006 | Riding Hero | `ridhero` | BIOS call scan, timer IRQ check, soft DIP time fields (test mode) |
 | 007 | Alpha Mission II | `alpham2` | BIOS call scan, timer IRQ check, soft DIP count fields (test mode) |
+| 008 | Jockey Grand Prix | `jockeygp` | BIOS call scan, timer IRQ check (a betting game: no CREDIT_CHECK, no CARD) |
 | 010 | Cyber-Lip | `cyberlip` | BIOS call scan, timer IRQ check |
 | 011 | The Super Spy | `superspy` | BIOS call scan, timer IRQ check |
 | 014 | Mutation Nation | `mutnat` | BIOS call scan, timer IRQ check |
@@ -174,17 +175,21 @@ program header):
 | 039 | King of the Monsters 2 | `kotm2` | P2 join, continue, CREDIT_DOWN, timer IRQ check |
 | 040 | Sengoku 2 | `sengoku2` | boot, every test-mode screen, 1M card format and save, hardware test, card save/load/delete (bot), NEO-CLN and N0O0G0O0 IDs, boot errors and debug monitor (forced), card utility COPY and controller test (test build), timer IRQ check |
 | 041 | Baseball Stars 2 | `bstars2` | BIOS call scan, timer IRQ check, 1P VS 2P GAME: CREDIT_DOWN |
+| 042 | Quiz Meitantei Neo & Geo | `quizdai2` | BIOS call scan, timer IRQ check |
 | 043 | 3 Count Bout | `3countb` | BIOS call scan, timer IRQ check |
 | 044 | Art of Fighting | `aof` | BIOS call scan, timer IRQ check |
 | 047 | Fatal Fury 2 | `fatfury2` | BIOS call scan, timer IRQ check |
+| 048 | Janshin Densetsu | `janshin` | BIOS call scan, timer IRQ check |
 | 049 | Andro Dunos | `androdun` | BIOS call scan, timer IRQ check |
 | 051 | Viewpoint | `viewpoin` | BIOS call scan, timer IRQ check |
 | 055 | The King of Fighters '94 | `kof94` | BIOS call scan, timer IRQ check |
 | 056 | Art of Fighting 2 | `aof2` | BIOS call scan, timer IRQ check |
 | 058 | Fatal Fury Special | `fatfursp` | BIOS call scan, timer IRQ check |
 | 060 | Fight Fever | `fightfev` | BIOS call scan, timer IRQ check |
+| 067 | Gururin | `gururin` | BIOS call scan, timer IRQ check |
 | 069 | Fatal Fury 3 | `fatfury3` | BIOS call scan, timer IRQ check |
 | 075 | Aero Fighters 2 | `sonicwi2` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
+| 078 | Galaxy Fight | `galaxyfg` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
 | 080 | Quiz King of Fighters | `quizkof` | BIOS call scan, timer IRQ check, VS quiz mode: CREDIT_DOWN |
 | 082 | Double Dragon | `doubledr` | BIOS call scan, timer IRQ check |
 | 092 | Kabuki Klash | `kabukikl` | BIOS call scan, timer IRQ check |
@@ -192,12 +197,16 @@ program header):
 | 096 | Art of Fighting 3 | `aof3` | BIOS call scan, timer IRQ check (second bank named `096-p2.sp2`) |
 | 097 | Aero Fighters 3 | `sonicwi3` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
 | 206 | Chibi Maruko-chan Deluxe Quiz | `marukodq` | BIOS call scan, timer IRQ check |
+| 209 | Goal! Goal! Goal! | `goalx3` | BIOS call scan, timer IRQ check |
 | 220 | Ironclad (prototype) | `ironclad` | BIOS call scan, timer IRQ check |
+| 228 | Ghostlop (prototype) | `ghostlop` | BIOS call scan, timer IRQ check (timer IRQ on in attract) |
 | 230 | Breakers | `breakers` | BIOS call scan, timer IRQ check |
 | 239 | Blazing Star | `blazstar` | BIOS call scan, timer IRQ check |
 | 245 | Breakers Revenge | `breakrev` | BIOS call scan, timer IRQ check |
 | 247 | Battle Flip Shot | `flipshot` | BIOS call scan, timer IRQ check |
 | 249 | Captain Tomaday | `ctomaday` | BIOS call scan, timer IRQ check |
+| 252 | Ganryu | `ganryu` | BIOS call scan, timer IRQ check |
+| 253 | Garou: Mark of the Wolves | `garou` | BIOS call scan, timer IRQ check; program ROMs encrypted (NEO-SMA): scanned from MAME's decrypted program region (debugger `saver`) |
 | 259 | Bang Beads | `bangbead` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
 | 236 | The Irritating Maze | `irrmaze` | BIOS call scan only: it runs on its own system ROM `236-bios.sp1` (docs/versions.md) |
 | - | (no cartridge) | `neogeo` | 1M card recovery (Service held at power-on), hardware test crosshatch |
@@ -221,6 +230,7 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 005 | Magician Lord | 5 | 3 | 1 | 1 (unused wrapper) | 1 | 1 | 1 | 0 | 0 | 0 | 0 |
 | 006 | Riding Hero | 9 | 1 | 2 | 0 | 0 | 7 | 3 | 0 | 0 | 0 | 0 |
 | 007 | Alpha Mission II | 4 | 1 | 4 | 0 | 0 | 4 | 2 | 0 | 0 | 6 | 0 |
+| 008 | Jockey Grand Prix | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 8 | 0 |
 | 010 | Cyber-Lip | 4 | 1 | 1 | 0 | 0 | 3 | 1 | 0 | 0 | 0 | 0 |
 | 011 | The Super Spy | 4 | 1 | 1 | 0 | 0 | 6 | 2 | 0 | 0 | 0 | 0 |
 | 014 | Mutation Nation | 4 | 3 | 2 | 0 | 0 | 7 | 2 | 0 | 1 | 0 | 0 |
@@ -248,17 +258,21 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 039 | King of the Monsters 2 | 2 | 1 | 7 | 1 (ran in MAME) | 0 | 6 | 1 | 0 | 0 | 14 | 0 |
 | 040 | Sengoku 2 | 5 | 1 | 1 | 0 | 0 | 7 | 1 | 0 | 0 | 0 | 0 |
 | 041 | Baseball Stars 2 | 4 | 1 | 6 | 2 (ran in MAME) | 0 | 3 | 1 | 0 | 1 | 0 | 0 |
+| 042 | Quiz Meitantei Neo & Geo | 4 | 1 | 3 | 0 | 0 | 3 | 1 | 0 | 0 | 1 | 0 |
 | 043 | 3 Count Bout | 2 | 1 | 4 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 044 | Art of Fighting | 4 | 1 | 2 | 0 | 2 | 3 | 1 | 0 | 0 | 0 | 0 |
 | 047 | Fatal Fury 2 | 4 | 1 | 2 | 0 | 6 | 5 | 1 | 0 | 0 | 0 | 0 |
+| 048 | Janshin Densetsu | 7 | 3 | 2 | 0 | 0 | 6 | 1 | 0 | 1 | 0 | 0 |
 | 049 | Andro Dunos | 6 | 1 | 2 | 1 | 0 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 051 | Viewpoint | 4 | 2 | 2 | 0 | 0 | 1 | 1 | 0 | 1 | 0 | 2 |
 | 055 | The King of Fighters '94 | 7 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 33 | 0 |
 | 056 | Art of Fighting 2 | 4 | 1 | 2 | 0 | 2 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 058 | Fatal Fury Special | 4 | 1 | 2 | 0 | 1 | 5 | 1 | 0 | 0 | 0 | 0 |
 | 060 | Fight Fever | 5 | 2 | 5 | 0 | 0 | 6 | 4 | 0 | 40 | 40 | 0 |
+| 067 | Gururin | 5 | 1 | 5 | 2 | 0 | 6 | 2 | 0 | 18 | 4 | 0 |
 | 069 | Fatal Fury 3 | 4 | 1 | 1 | 0 | 1 | 5 | 1 | 0 | 0 | 0 | 0 |
 | 075 | Aero Fighters 2 | 4 | 1 | 18 | 9 (ran in MAME) | 0 | 8 | 3 | 0 | 1 | 0 | 0 |
+| 078 | Galaxy Fight | 2 | 1 | 1 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
 | 080 | Quiz King of Fighters | 6 | 1 | 6 | 1 (ran in MAME) | 2 | 4 | 2 | 0 | 37 | 33 | 0 |
 | 082 | Double Dragon | 9 | 1 | 1 | 0 | 1 | 3 | 2 | 0 | 0 | 0 | 0 |
 | 092 | Kabuki Klash | 3 | 1 | 2 | 0 | 0 | 5 | 1 | 0 | 0 | 0 | 0 |
@@ -266,17 +280,21 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 096 | Art of Fighting 3 | 3 | 1 | 5 | 0 | 4 | 10 | 2 | 0 | 0 | 0 | 0 |
 | 097 | Aero Fighters 3 | 4 | 1 | 19 | 9 (ran in MAME) | 2 | 8 | 3 | 0 | 1 | 0 | 0 |
 | 206 | Chibi Maruko-chan Deluxe Quiz | 4 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 5 | 2 | 1 |
+| 209 | Goal! Goal! Goal! | 4 | 1 | 5 | 0 | 0 | 9 | 4 | 0 | 4 | 8 | 1 |
 | 220 | Ironclad (prototype) | 3 | 1 | 3 | 0 | 1 | 4 | 2 | 0 | 1 | 12 | 0 |
+| 228 | Ghostlop (prototype) | 4 | 1 | 1 | 0 | 0 | 6 | 2 | 0 | 0 | 1 | 0 |
 | 230 | Breakers | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 3 |
 | 239 | Blazing Star | 7 | 1 | 5 | 0 | 1 | 7 | 6 | 0 | 0 | 3 | 0 |
 | 245 | Breakers Revenge | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 2 | 1 | 3 |
 | 247 | Battle Flip Shot | 4 | 1 | 2 | 0 | 0 | 4 | 1 | 0 | 4 | 21 | 2 |
 | 249 | Captain Tomaday | 5 | 1 | 3 | 0 | 0 | 5 | 1 | 0 | 3 | 10 | 2 |
+| 252 | Ganryu | 4 | 1 | 2 | 1 | 0 | 4 | 2 | 0 | 3 | 4 | 2 |
+| 253 | Garou: Mark of the Wolves (decrypted) | 6 | 1 | 7 | 0 | 0 | 6 | 4 | 0 (1 in data) | 2 | 0 | 2 |
 | 259 | Bang Beads | 5 | 1 | 3 | 0 | 0 | 5 | 1 | 0 | 3 | 2 | 2 |
 | 236 | The Irritating Maze (its own system ROM) | 5 | 1 | 7 | 0 | 1 | 0 | 0 | 0 | 46 | 37 | 0 |
 
 Every game also holds `ENTRY_RESET` and `SYSTEM_INT1` once (its own vector table; King of the Monsters,
-Football Frenzy, Breakers and Breakers Revenge hold `SYSTEM_INT1` twice); none references SYSTEM_INT2, SETUP_CALENDAR, CHECKSUM_LOOP or
+Football Frenzy, Breakers, Breakers Revenge and Ghostlop hold `SYSTEM_INT1` twice); none references SYSTEM_INT2, SETUP_CALENDAR, CHECKSUM_LOOP or
 CONTROLLER_SETUP. Most point their unused exception vectors at the BIOS slot `ExceptionReset`
 (`$C00426`); Thrash Rally points them at its own code and holds `ENTRY_RESET` twice. The Last Resort prototype (`lresortp`) gives the same counts as the release.
 
@@ -323,6 +341,10 @@ calls its CREDIT_DOWN wrapper once (`$1B76`; the runs used a joystick, not the m
 Rally, like Blue's Journey, has a CREDIT_DOWN wrapper (`$A204`) that nothing calls. Legend of Success
 Joe and 3 Count Bout never call CREDIT_DOWN; Legend of Success Joe not even CREDIT_CHECK.
 Bakatonosama Mahjong Manyuki calls its CREDIT_DOWN wrapper (`$1020`) once, from `$E0EC`, not reached
+either. Neither were Ganryu's (`$22DE` / `$22E8`: one player's `BIOS_CREDIT_DEC` byte, CREDIT_CHECK, then
+`lea $C00456,a6` and `jsr (a6)`) and Gururin's (`$10A36`: on an MVS in its mode `$101300` = 2, the
+other player's `BIOS_PLAYER_MOD` and credit). Garou's one HOW_TO_PLAY and one CHECKSUM_LOOP "reference"
+are data: a table of the consecutive addresses `$C0046C-$C0047E` (from `$494D92`); in MAME it never calls
 either.
 
 Aero Fighters 2 and Aero Fighters 3 go further: they take every credit themselves. On a START, P1's
@@ -353,7 +375,8 @@ HOW_TO_PLAY. The three games that call it (NAM-1975, Mahjong Kyoretsuden, Baseba
 Professional) do so after START with the timer off (last `REG_LSPCMODE` write `$4000` or `$0800`).
 Riding Hero contains a `$00D0` write that did not run in this window. None of the twelve sets added
 later (NGH 011-024 and the Last Resort prototype) turns the timer interrupt on or calls HOW_TO_PLAY.
-Of the 30 sets after them (NGH 027-259), Thrash Rally turns it on (`$0830`, from its START on), with its
+Of the 39 sets after them (NGH 008-259), Galaxy Fight sets it up every frame of play
+(from its banked code at `$2D486C`), Ghostlop turns it on in its attract, Thrash Rally turns it on (`$0830`, from its START on), with its
 own HBL handler in work RAM, and Bang Beads sets it up every frame of play (`$3C0006-$3C000A` from
 `$56DE`; its HBL handler at `$2A4` acknowledges and runs its own code); none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with
 coins, START and play).

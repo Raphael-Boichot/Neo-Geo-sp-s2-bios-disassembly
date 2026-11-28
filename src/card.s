@@ -1644,7 +1644,7 @@ CardBlockAddressByte:
 	movea.l	a6,a3	| C1464E
 	adda.l	d4,a3	| C14650
 	rts	| C14652
-| CardNextBlockWord [I] 16-bit card form of CardNextBlockByte
+| CardNextBlockWord [C] 16-bit card form of CardNextBlockByte: two FAT entries per word. MAME: a four-block save loaded back on the emulated 16-bit card (card_word_multi_load)
 CardNextBlockWord:
 	andi.w	#0xFF,d3	| C14654
 	btst.b	#0x0,d3	| C14658  even block: FAT high byte, odd: low byte
@@ -1662,7 +1662,7 @@ CardBlockAddressWord:
 	movea.l	a6,a3	| C14674
 	adda.l	d4,a3	| C14676
 	rts	| C14678
-| CardNextBlockSparse [I] card type $80 form of CardNextBlockByte
+| CardNextBlockSparse [C] card type $80 form of CardNextBlockByte (every second word). MAME: a four-block save loaded back on the emulated type $80 card (card_sparse_multi_load)
 CardNextBlockSparse:
 	andi.w	#0xFF,d3	| C1467A
 	add.w	d3,d3	| C1467E  type $80: FAT on every second word

@@ -108,7 +108,7 @@ On the title or demo (`BIOS_USER_MODE` 1), `SystemIo` ends the cartridge's demo 
 |---|---|---|
 | 6 | credits in, start compulsion on, `BIOS_TITLE_MODE` not yet set: the game shows its title (sets `BIOS_TITLE_MODE`) | C |
 | 4 | SELECT P1 (`BIOS_STATCHANGE_RAW` bit 1), or the start compulsion ran out: next slot | C |
-| 5 | SELECT P2 (bit 3): previous slot | C (code), I (run: one slot in MAME) |
+| 5 | SELECT P2 (bit 3): previous slot | C (code; MAME MV-6 with three cartridges, `tools/mame_prev_slot.lua`: slot 0 to slot 2) |
 
 SELECT works only with credits in, unless GAME SELECT is FREE or the board is in slot-number mode.
 

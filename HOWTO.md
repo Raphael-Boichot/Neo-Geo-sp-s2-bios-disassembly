@@ -170,6 +170,7 @@ reason), the speculative entries that ran, and which scenarios use each BIOS cal
 | `CARD1M_SPARSE=1` | the same card without address line A1 (`$800000` and `$800002` are one word): card type `$80` of `CardDetect` |
 | `CARD1M_AT=<frame>` | install the emulated card only from that frame (a blank type `$80` card at power-on fails the boot card test) |
 | `NVRAM_DIR=<dir>` (environment of `mame_coverage.sh`) | keep the backup RAM between runs |
+| `BRAMLOG_DIR=<dir>` (environment of `mame_coverage.sh`) | no coverage: log every backup RAM read and write to `<dir>/NAME.csv` (address, r/w, pc, count; `BRAMLOG` of `mame_inputs.lua`); then `python3 tools/bram_access.py <dir>` writes `symbols/bram_access.csv` |
 
 ### Test mode scenarios
 

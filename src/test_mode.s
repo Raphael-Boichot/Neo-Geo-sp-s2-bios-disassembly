@@ -961,11 +961,12 @@ loc_C19D76:
 	jmp	(a0)	| C19D86
 | CabinetOldRowTable [C] CabinetSettingsOld: A/B handler per row
 CabinetOldRowTable:
-	dc.l	loc_C19D98
-	dc.l	loc_C19E7A
-	dc.l	loc_C19EF6
-	dc.l	loc_C19FA2
-loc_C19D98:
+	dc.l	CabinetOldEditCoin
+	dc.l	CabinetOldEditGameSelect
+	dc.l	CabinetOldEditCompulsion
+	dc.l	CabinetOldEditDemoSound
+| CabinetOldEditCoin [C] CabinetOldRowTable row 0 (unreachable page): the COIN1 numbers, as CabinetEditCoin
+CabinetOldEditCoin:
 	move.b	(BIOS_P1REPEAT-A5_BASE,a5),d0	| C19D98  coin row: as on the current page, a single COIN rate
 	andi.b	#0x30,d0	| C19D9C
 	bne.w	loc_C19DBA	| C19DA0
@@ -1047,7 +1048,8 @@ loc_C19E4C:
 loc_C19E74:
 	move.b	#0xFF,(a0)+	| C19E74
 	rts	| C19E78
-loc_C19E7A:
+| CabinetOldEditGameSelect [C] CabinetOldRowTable row 1: GAME SELECT ONLY WHEN CREDITED / ANYTIME (GameSelectFree)
+CabinetOldEditGameSelect:
 	move.b	(BIOS_P1CHANGE-A5_BASE,a5),d0	| C19E7A  GAME SELECT: A or B toggles ONLY WHEN CREDITED / ANYTIME
 	andi.b	#0x30,d0	| C19E7E
 	beq.w	loc_C19EBC	| C19E82
@@ -1083,7 +1085,8 @@ CabinetOldAnytimeText:
 	dc.b	0x00,0x03,0x72,0x4B,0x01,0x08
 	.ascii	"ANYTIME           "
 	dc.b	0xFF,0xFF,0x00,0x00
-loc_C19EF6:
+| CabinetOldEditCompulsion [C] CabinetOldRowTable row 2: the start compulsion seconds
+CabinetOldEditCompulsion:
 	move.b	(BIOS_P1REPEAT-A5_BASE,a5),d0	| C19EF6  GAME START COMPULSION: A / B change the seconds (BCD, 00-59)
 	andi.b	#0x30,d0	| C19EFA
 	beq.w	loc_C19F90	| C19EFE
@@ -1138,7 +1141,8 @@ CabinetOldWithoutText:
 	dc.b	0x00,0x03,0x73,0x8E,0x01,0x08
 	.ascii	"WITHOUT"
 	dc.b	0xFF,0x00,0x00
-loc_C19FA2:
+| CabinetOldEditDemoSound [C] CabinetOldRowTable row 3: DemoSoundOff
+CabinetOldEditDemoSound:
 	move.b	(BIOS_P1CHANGE-A5_BASE,a5),d0	| C19FA2  DEMO SOUND: A or B toggles
 	andi.b	#0x30,d0	| C19FA6
 	beq.w	loc_C19FE4	| C19FAA
@@ -2566,12 +2570,13 @@ loc_C1B128:
 	jmp	(a0)	| C1B138
 | CabinetRowTable [C] CabinetSettings: A/B handler per row
 CabinetRowTable:
-	dc.l	loc_C1B14E
-	dc.l	loc_C1B14E
-	dc.l	loc_C1B242
-	dc.l	loc_C1B2BE
-	dc.l	loc_C1B36A
-loc_C1B14E:
+	dc.l	CabinetEditCoin
+	dc.l	CabinetEditCoin
+	dc.l	CabinetEditGameSelect
+	dc.l	CabinetEditCompulsion
+	dc.l	CabinetEditDemoSound
+| CabinetEditCoin [C] CabinetRowTable rows 0-1 (COIN1, COIN2): left / right pick the coins or the credits number, A / B change it (1-9), then CabinetDrawCoin1 / 2
+CabinetEditCoin:
 	move.b	(BIOS_P1REPEAT-A5_BASE,a5),d0	| C1B14E  coin rows: A / B change the selected number
 	andi.b	#0x30,d0	| C1B152
 	bne.w	loc_C1B170	| C1B156
@@ -2663,7 +2668,8 @@ loc_C1B214:
 loc_C1B23C:
 	move.b	#0xFF,(a0)+	| C1B23C
 	rts	| C1B240
-loc_C1B242:
+| CabinetEditGameSelect [C] CabinetRowTable row 2: A or B toggles GameSelectFree (ONLY WHEN CREDITED / FREE)
+CabinetEditGameSelect:
 	move.b	(BIOS_P1CHANGE-A5_BASE,a5),d0	| C1B242  GAME SELECT: A or B toggles ONLY WHEN CREDITED / FREE
 	andi.b	#0x30,d0	| C1B246
 	beq.w	loc_C1B284	| C1B24A
@@ -2699,7 +2705,8 @@ CabinetFreeText:
 	dc.b	0x00,0x03,0x72,0x4E,0x01,0x08
 	.ascii	"FREE              "
 	dc.b	0xFF,0xFF,0x00,0x00
-loc_C1B2BE:
+| CabinetEditCompulsion [C] CabinetRowTable row 3: A / B change StartCompulsionTime (BCD seconds, 00-59, 00 = WITHOUT: NoStartCompulsion), restart StartCompulsionFrames
+CabinetEditCompulsion:
 	move.b	(BIOS_P1REPEAT-A5_BASE,a5),d0	| C1B2BE  GAME START COMPULSION: A / B change the seconds (BCD, 00-59)
 	andi.b	#0x30,d0	| C1B2C2
 	beq.w	loc_C1B358	| C1B2C6
@@ -2754,7 +2761,8 @@ CabinetNoCompulsionText:
 	dc.b	0x00,0x03,0x73,0x91,0x01,0x08
 	.ascii	"WITHOUT"
 	dc.b	0xFF,0x00,0x00
-loc_C1B36A:
+| CabinetEditDemoSound [C] CabinetRowTable row 4: A or B toggles DemoSoundOff
+CabinetEditDemoSound:
 	move.b	(BIOS_P1CHANGE-A5_BASE,a5),d0	| C1B36A  DEMO SOUND: A or B toggles SET UP IN EACH GAME / WITHOUT
 	andi.b	#0x30,d0	| C1B36E
 	beq.w	loc_C1B3AC	| C1B372

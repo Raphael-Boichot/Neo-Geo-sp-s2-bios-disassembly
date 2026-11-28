@@ -82,7 +82,7 @@ Jump slots at `$C00402-$C004D9`; the 11 slots `$C00480-$C004BC` lead to an `rts`
 | `$C004CE` | MESS_OUT | `MessOut` (fix layer command lists from `BIOS_MESS_POINT`) | |
 | `$C004D4` | CONTROLLER_SETUP | `ControllerSetup` | |
 
-Which calls 68 games use (and The Irritating Maze, on its own system ROM): README, BIOS calls used by games.
+Which calls 70 games use (and The Irritating Maze, on its own system ROM): README, BIOS calls used by games.
 
 **CHECKSUM_LOOP** (`ChecksumLoop`, `$C16C0E`): adds every byte of the P ROM (`CART_PROM_SIZE`),
 subtracts the header byte `$186`, writes the sum to `$186` and to the start of work RAM, then loops

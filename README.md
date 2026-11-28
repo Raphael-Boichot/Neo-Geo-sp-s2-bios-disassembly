@@ -186,6 +186,7 @@ program header):
 | 056 | Art of Fighting 2 | `aof2` | BIOS call scan, timer IRQ check |
 | 058 | Fatal Fury Special | `fatfursp` | BIOS call scan, timer IRQ check |
 | 060 | Fight Fever | `fightfev` | BIOS call scan, timer IRQ check |
+| 066 | Karnov's Revenge | `karnovr` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play), P2 join: CREDIT_DOWN |
 | 067 | Gururin | `gururin` | BIOS call scan, timer IRQ check |
 | 069 | Fatal Fury 3 | `fatfury3` | BIOS call scan, timer IRQ check |
 | 075 | Aero Fighters 2 | `sonicwi2` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
@@ -198,6 +199,7 @@ program header):
 | 097 | Aero Fighters 3 | `sonicwi3` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
 | 206 | Chibi Maruko-chan Deluxe Quiz | `marukodq` | BIOS call scan, timer IRQ check |
 | 209 | Goal! Goal! Goal! | `goalx3` | BIOS call scan, timer IRQ check |
+| 216 | Kizuna Encounter | `kizuna` | BIOS call scan, timer IRQ check |
 | 220 | Ironclad (prototype) | `ironclad` | BIOS call scan, timer IRQ check |
 | 228 | Ghostlop (prototype) | `ghostlop` | BIOS call scan, timer IRQ check (timer IRQ on in attract) |
 | 230 | Breakers | `breakers` | BIOS call scan, timer IRQ check |
@@ -269,6 +271,7 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 056 | Art of Fighting 2 | 4 | 1 | 2 | 0 | 2 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 058 | Fatal Fury Special | 4 | 1 | 2 | 0 | 1 | 5 | 1 | 0 | 0 | 0 | 0 |
 | 060 | Fight Fever | 5 | 2 | 5 | 0 | 0 | 6 | 4 | 0 | 40 | 40 | 0 |
+| 066 | Karnov's Revenge | 4 | 1 | 3 | 1 (ran in MAME) | 0 | 6 | 4 | 0 | 13 | 2 | 1 |
 | 067 | Gururin | 5 | 1 | 5 | 2 | 0 | 6 | 2 | 0 | 18 | 4 | 0 |
 | 069 | Fatal Fury 3 | 4 | 1 | 1 | 0 | 1 | 5 | 1 | 0 | 0 | 0 | 0 |
 | 075 | Aero Fighters 2 | 4 | 1 | 18 | 9 (ran in MAME) | 0 | 8 | 3 | 0 | 1 | 0 | 0 |
@@ -281,6 +284,7 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 097 | Aero Fighters 3 | 4 | 1 | 19 | 9 (ran in MAME) | 2 | 8 | 3 | 0 | 1 | 0 | 0 |
 | 206 | Chibi Maruko-chan Deluxe Quiz | 4 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 5 | 2 | 1 |
 | 209 | Goal! Goal! Goal! | 4 | 1 | 5 | 0 | 0 | 9 | 4 | 0 | 4 | 8 | 1 |
+| 216 | Kizuna Encounter | 4 | 1 | 3 | 0 | 0 | 7 | 1 | 0 | 0 | 5 | 0 |
 | 220 | Ironclad (prototype) | 3 | 1 | 3 | 0 | 1 | 4 | 2 | 0 | 1 | 12 | 0 |
 | 228 | Ghostlop (prototype) | 4 | 1 | 1 | 0 | 0 | 6 | 2 | 0 | 0 | 1 | 0 |
 | 230 | Breakers | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 3 |
@@ -352,6 +356,9 @@ or a P2 join, the frame after the press, they set the player's `BIOS_CREDIT_DEC`
 CREDIT_CHECK then CREDIT_DOWN (nearly the same routine in both games); the BIOS start handling takes nothing
 more (credits 04 -> 02 after the two starts; C, `tools/mame_bios_calls.sh`). Andro Dunos holds one
 CREDIT_DOWN call that the runs did not reach; the three Art of Fighting games have none.
+Karnov's Revenge does it for the P2 join only: P1's START goes through the BIOS, and when P2
+presses START during P1's fight the game calls CREDIT_DOWN in the next frame (credits 04 -> 02 after
+the two starts, one each; C).
 
 HOW_TO_PLAY as called by
 NAM-1975 (the BIOS animates the joystick and buttons, the captions come from the game):
@@ -375,7 +382,7 @@ HOW_TO_PLAY. The three games that call it (NAM-1975, Mahjong Kyoretsuden, Baseba
 Professional) do so after START with the timer off (last `REG_LSPCMODE` write `$4000` or `$0800`).
 Riding Hero contains a `$00D0` write that did not run in this window. None of the twelve sets added
 later (NGH 011-024 and the Last Resort prototype) turns the timer interrupt on or calls HOW_TO_PLAY.
-Of the 39 sets after them (NGH 008-259), Galaxy Fight sets it up every frame of play
+Of the 41 sets after them (NGH 008-259), Galaxy Fight and Karnov's Revenge set it up every frame of play
 (from its banked code at `$2D486C`), Ghostlop turns it on in its attract, Thrash Rally turns it on (`$0830`, from its START on), with its
 own HBL handler in work RAM, and Bang Beads sets it up every frame of play (`$3C0006-$3C000A` from
 `$56DE`; its HBL handler at `$2A4` acknowledges and runs its own code); none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with

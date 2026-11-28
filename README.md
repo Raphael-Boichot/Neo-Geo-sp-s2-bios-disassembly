@@ -176,12 +176,18 @@ program header):
 | 041 | Baseball Stars 2 | `bstars2` | BIOS call scan, timer IRQ check, 1P VS 2P GAME: CREDIT_DOWN |
 | 043 | 3 Count Bout | `3countb` | BIOS call scan, timer IRQ check |
 | 044 | Art of Fighting | `aof` | BIOS call scan, timer IRQ check |
+| 047 | Fatal Fury 2 | `fatfury2` | BIOS call scan, timer IRQ check |
 | 049 | Andro Dunos | `androdun` | BIOS call scan, timer IRQ check |
 | 051 | Viewpoint | `viewpoin` | BIOS call scan, timer IRQ check |
 | 055 | The King of Fighters '94 | `kof94` | BIOS call scan, timer IRQ check |
 | 056 | Art of Fighting 2 | `aof2` | BIOS call scan, timer IRQ check |
+| 058 | Fatal Fury Special | `fatfursp` | BIOS call scan, timer IRQ check |
+| 060 | Fight Fever | `fightfev` | BIOS call scan, timer IRQ check |
+| 069 | Fatal Fury 3 | `fatfury3` | BIOS call scan, timer IRQ check |
 | 075 | Aero Fighters 2 | `sonicwi2` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
 | 080 | Quiz King of Fighters | `quizkof` | BIOS call scan, timer IRQ check, VS quiz mode: CREDIT_DOWN |
+| 082 | Double Dragon | `doubledr` | BIOS call scan, timer IRQ check |
+| 092 | Kabuki Klash | `kabukikl` | BIOS call scan, timer IRQ check |
 | 093 | Neo Bomberman | `neobombe` | BIOS call scan, timer IRQ check |
 | 096 | Art of Fighting 3 | `aof3` | BIOS call scan, timer IRQ check (second bank named `096-p2.sp2`) |
 | 097 | Aero Fighters 3 | `sonicwi3` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
@@ -199,9 +205,10 @@ program header):
 ## BIOS calls used by games
 
 `tools/scan_bios_calls.py` counts references to each BIOS call slot in a game's program ROM
-(MAME order, P1 and the second bank P2 when the set has one). The eleven sets with a P2 (Alpha
+(MAME order, P1 and the second bank P2 when the set has one). The 13 sets with a P2 (Alpha
 Mission II, Fatal Fury, Ghost Pilots, King of the Monsters, King of the Monsters 2, Sengoku, Top
-Player's Golf, Thrash Rally, Andro Dunos, Art of Fighting 3, Blazing Star) have no BIOS call reference in it:
+Player's Golf, Thrash Rally, Andro Dunos, Art of Fighting 3, Blazing Star, Fatal Fury Special,
+Fatal Fury 3) have no BIOS call reference in it:
 every count below is in P1. Checked so far,
 by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 
@@ -243,12 +250,18 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 041 | Baseball Stars 2 | 4 | 1 | 6 | 2 (ran in MAME) | 0 | 3 | 1 | 0 | 1 | 0 | 0 |
 | 043 | 3 Count Bout | 2 | 1 | 4 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 044 | Art of Fighting | 4 | 1 | 2 | 0 | 2 | 3 | 1 | 0 | 0 | 0 | 0 |
+| 047 | Fatal Fury 2 | 4 | 1 | 2 | 0 | 6 | 5 | 1 | 0 | 0 | 0 | 0 |
 | 049 | Andro Dunos | 6 | 1 | 2 | 1 | 0 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 051 | Viewpoint | 4 | 2 | 2 | 0 | 0 | 1 | 1 | 0 | 1 | 0 | 2 |
 | 055 | The King of Fighters '94 | 7 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 33 | 0 |
 | 056 | Art of Fighting 2 | 4 | 1 | 2 | 0 | 2 | 4 | 1 | 0 | 0 | 0 | 0 |
+| 058 | Fatal Fury Special | 4 | 1 | 2 | 0 | 1 | 5 | 1 | 0 | 0 | 0 | 0 |
+| 060 | Fight Fever | 5 | 2 | 5 | 0 | 0 | 6 | 4 | 0 | 40 | 40 | 0 |
+| 069 | Fatal Fury 3 | 4 | 1 | 1 | 0 | 1 | 5 | 1 | 0 | 0 | 0 | 0 |
 | 075 | Aero Fighters 2 | 4 | 1 | 18 | 9 (ran in MAME) | 0 | 8 | 3 | 0 | 1 | 0 | 0 |
 | 080 | Quiz King of Fighters | 6 | 1 | 6 | 1 (ran in MAME) | 2 | 4 | 2 | 0 | 37 | 33 | 0 |
+| 082 | Double Dragon | 9 | 1 | 1 | 0 | 1 | 3 | 2 | 0 | 0 | 0 | 0 |
+| 092 | Kabuki Klash | 3 | 1 | 2 | 0 | 0 | 5 | 1 | 0 | 0 | 0 | 0 |
 | 093 | Neo Bomberman | 16 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | 096 | Art of Fighting 3 | 3 | 1 | 5 | 0 | 4 | 10 | 2 | 0 | 0 | 0 | 0 |
 | 097 | Aero Fighters 3 | 4 | 1 | 19 | 9 (ran in MAME) | 2 | 8 | 3 | 0 | 1 | 0 | 0 |
@@ -340,7 +353,7 @@ HOW_TO_PLAY. The three games that call it (NAM-1975, Mahjong Kyoretsuden, Baseba
 Professional) do so after START with the timer off (last `REG_LSPCMODE` write `$4000` or `$0800`).
 Riding Hero contains a `$00D0` write that did not run in this window. None of the twelve sets added
 later (NGH 011-024 and the Last Resort prototype) turns the timer interrupt on or calls HOW_TO_PLAY.
-Of the 24 sets after them (NGH 027-259), Thrash Rally turns it on (`$0830`, from its START on), with its
+Of the 30 sets after them (NGH 027-259), Thrash Rally turns it on (`$0830`, from its START on), with its
 own HBL handler in work RAM, and Bang Beads sets it up every frame of play (`$3C0006-$3C000A` from
 `$56DE`; its HBL handler at `$2A4` acknowledges and runs its own code); none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with
 coins, START and play).

@@ -4,7 +4,7 @@
 Usage: scan_bios_calls.py <game.zip or P ROM file> ...
 
 Looks for the 32-bit address of every BIOS call slot ($C00402-$C004DA) in every
-program ROM of the set (P1, and P2 when there is one: the bank switched in at $200000; MAME order,
+program ROM of the set (P1, and P2 (`.p2` or `.sp2`) when there is one: the bank switched in at $200000; MAME order,
 byte-swapped back; clone folders of the zip are left out) and prints the count and the first offsets, plus the game's NGH number and level 2 (HBL) interrupt vector (header at $100 of the
 program, or at $100000 in the file for a 2 MB P1 that MAME loads second half first). A reference is
 usually `jsr`/`jmp` to the slot; 0 references means the game never calls it.
@@ -25,7 +25,7 @@ def proms(path):
         with zipfile.ZipFile(path) as z:
             top = [n for n in z.namelist() if '/' not in n]
             out = []
-            for ext in ('.p1', '.p2'):
+            for ext in (('.p1',), ('.p2', '.sp2')):   # aof3 names its second bank 096-p2.sp2
                 names = sorted(n for n in top if n.lower().endswith(ext))
                 if names:
                     out.append((names[0], z.read(names[0])))

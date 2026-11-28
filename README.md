@@ -174,19 +174,26 @@ program header):
 | 040 | Sengoku 2 | `sengoku2` | boot, every test-mode screen, 1M card format and save, hardware test, card save/load/delete (bot), NEO-CLN and N0O0G0O0 IDs, boot errors and debug monitor (forced), card utility COPY and controller test (test build), timer IRQ check |
 | 041 | Baseball Stars 2 | `bstars2` | BIOS call scan, timer IRQ check, 1P VS 2P GAME: CREDIT_DOWN |
 | 043 | 3 Count Bout | `3countb` | BIOS call scan, timer IRQ check |
+| 044 | Art of Fighting | `aof` | BIOS call scan, timer IRQ check |
+| 049 | Andro Dunos | `androdun` | BIOS call scan, timer IRQ check |
 | 051 | Viewpoint | `viewpoin` | BIOS call scan, timer IRQ check |
 | 055 | The King of Fighters '94 | `kof94` | BIOS call scan, timer IRQ check |
+| 056 | Art of Fighting 2 | `aof2` | BIOS call scan, timer IRQ check |
+| 075 | Aero Fighters 2 | `sonicwi2` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
 | 080 | Quiz King of Fighters | `quizkof` | BIOS call scan, timer IRQ check, VS quiz mode: CREDIT_DOWN |
 | 093 | Neo Bomberman | `neobombe` | BIOS call scan, timer IRQ check |
+| 096 | Art of Fighting 3 | `aof3` | BIOS call scan, timer IRQ check (second bank named `096-p2.sp2`) |
+| 097 | Aero Fighters 3 | `sonicwi3` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
 | 236 | The Irritating Maze | `irrmaze` | BIOS call scan only: it runs on its own system ROM `236-bios.sp1` (docs/versions.md) |
 | - | (no cartridge) | `neogeo` | 1M card recovery (Service held at power-on), hardware test crosshatch |
 
 ## BIOS calls used by games
 
 `tools/scan_bios_calls.py` counts references to each BIOS call slot in a game's program ROM
-(MAME order, P1 and the second bank P2 when the set has one). The seven sets with a P2 (Alpha
+(MAME order, P1 and the second bank P2 when the set has one). The ten sets with a P2 (Alpha
 Mission II, Fatal Fury, Ghost Pilots, King of the Monsters, King of the Monsters 2, Sengoku, Top
-Player's Golf) have no BIOS call reference in it: every count below is in P1. Checked so far,
+Player's Golf, Thrash Rally, Andro Dunos, Art of Fighting 3) have no BIOS call reference in it:
+every count below is in P1. Checked so far,
 by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 
 | NGH | Game | SYSTEM_RETURN | SYSTEM_IO | CREDIT_CHECK | CREDIT_DOWN | READ_CALENDAR | CARD | CARD_ERROR | HOW_TO_PLAY | FIX_CLEAR | LSP_1ST | MESS_OUT |
@@ -225,10 +232,16 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 040 | Sengoku 2 | 5 | 1 | 1 | 0 | 0 | 7 | 1 | 0 | 0 | 0 | 0 |
 | 041 | Baseball Stars 2 | 4 | 1 | 6 | 2 (ran in MAME) | 0 | 3 | 1 | 0 | 1 | 0 | 0 |
 | 043 | 3 Count Bout | 2 | 1 | 4 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 0 |
+| 044 | Art of Fighting | 4 | 1 | 2 | 0 | 2 | 3 | 1 | 0 | 0 | 0 | 0 |
+| 049 | Andro Dunos | 6 | 1 | 2 | 1 | 0 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 051 | Viewpoint | 4 | 2 | 2 | 0 | 0 | 1 | 1 | 0 | 1 | 0 | 2 |
 | 055 | The King of Fighters '94 | 7 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 33 | 0 |
+| 056 | Art of Fighting 2 | 4 | 1 | 2 | 0 | 2 | 4 | 1 | 0 | 0 | 0 | 0 |
+| 075 | Aero Fighters 2 | 4 | 1 | 18 | 9 (ran in MAME) | 0 | 8 | 3 | 0 | 1 | 0 | 0 |
 | 080 | Quiz King of Fighters | 6 | 1 | 6 | 1 (ran in MAME) | 2 | 4 | 2 | 0 | 37 | 33 | 0 |
 | 093 | Neo Bomberman | 16 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| 096 | Art of Fighting 3 | 3 | 1 | 5 | 0 | 4 | 10 | 2 | 0 | 0 | 0 | 0 |
+| 097 | Aero Fighters 3 | 4 | 1 | 19 | 9 (ran in MAME) | 2 | 8 | 3 | 0 | 1 | 0 | 0 |
 | 236 | The Irritating Maze (its own system ROM) | 5 | 1 | 7 | 0 | 1 | 0 | 0 | 0 | 46 | 37 | 0 |
 
 Every game also holds `ENTRY_RESET` and `SYSTEM_INT1` once (its own vector table; King of the Monsters
@@ -278,6 +291,12 @@ calls its CREDIT_DOWN wrapper once (`$1B76`; the runs used a joystick, not the m
 Rally, like Blue's Journey, has a CREDIT_DOWN wrapper (`$A204`) that nothing calls. Legend of Success
 Joe and 3 Count Bout never call CREDIT_DOWN; Legend of Success Joe not even CREDIT_CHECK.
 
+Aero Fighters 2 and Aero Fighters 3 go further: they take every credit themselves. On a START, P1's
+or a P2 join, the frame after the press, they set the player's `BIOS_CREDIT_DEC` byte, call
+CREDIT_CHECK then CREDIT_DOWN (nearly the same routine in both games); the BIOS start handling takes nothing
+more (credits 04 -> 02 after the two starts; C, `tools/mame_bios_calls.sh`). Andro Dunos holds one
+CREDIT_DOWN call that the runs did not reach; the three Art of Fighting games have none.
+
 HOW_TO_PLAY as called by
 NAM-1975 (the BIOS animates the joystick and buttons, the captions come from the game):
 
@@ -300,7 +319,7 @@ HOW_TO_PLAY. The three games that call it (NAM-1975, Mahjong Kyoretsuden, Baseba
 Professional) do so after START with the timer off (last `REG_LSPCMODE` write `$4000` or `$0800`).
 Riding Hero contains a `$00D0` write that did not run in this window. None of the twelve sets added
 later (NGH 011-024 and the Last Resort prototype) turns the timer interrupt on or calls HOW_TO_PLAY.
-Of the nine sets after them (NGH 027-080), Thrash Rally turns it on (`$0830`, from its START on), with its
+Of the fifteen sets after them (NGH 027-097), only Thrash Rally turns it on (`$0830`, from its START on), with its
 own HBL handler in work RAM, and none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with
 coins, START and play).
 So no checked game runs

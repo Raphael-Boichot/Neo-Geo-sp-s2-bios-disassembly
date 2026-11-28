@@ -14,6 +14,8 @@
 --   CARD1M_AT=<frame> install the emulated card at that frame only (default 0)
 --   CARD1M_SPARSE=1 the same card without address line A1: $800000 and $800002 are the same word (the card
 --                   type $80 of CardDetect, a 16-bit card answering on every other word)
+--   BRAMLOG=<file>  logs every read and write of the backup RAM ($D00000-$D0FFFF) with memory taps: one line
+--                   per byte address, access kind and 68000 pc ("D0002A,w,C128B0,count"), written when MAME stops
 -- Returns a function to call once per frame with the frame number.
 local function field(name)
   for _, port in pairs(manager.machine.ioport.ports) do
@@ -64,6 +66,36 @@ local function c1m_install()   -- taps are dropped when MAME rebuilds the memory
       c1m[i] = c1m[i] & ~mask & 0xFFFF | data & mask end),
   }
 end
+local bram_path, bram_log, bram_taps = os.getenv("BRAMLOG"), {}, {}
+local function bram_note(kind, offset, mask)
+  local st = manager.machine.devices[":maincpu"].state
+  local pc = (st["CURPC"] or st["PC"]).value
+  for b = 0, 1 do
+    if mask & (b == 0 and 0xFF00 or 0x00FF) ~= 0 then
+      local k = string.format("%06X,%s,%06X", (offset & ~1) + b, kind, pc)
+      bram_log[k] = (bram_log[k] or 0) + 1
+    end
+  end
+end
+local function bram_install()  -- dropped when MAME rebuilds the memory map: installed again each frame
+  local sp = manager.machine.devices[":maincpu"].spaces["program"]
+  for _, t in ipairs(bram_taps) do t:remove() end
+  bram_taps = {
+    sp:install_read_tap(0xD00000, 0xD0FFFF, "bram_r", function(offset, data, mask) bram_note("r", offset, mask) end),
+    sp:install_write_tap(0xD00000, 0xD0FFFF, "bram_w", function(offset, data, mask) bram_note("w", offset, mask) end),
+  }
+end
+if bram_path then
+  bram_install()
+  BRAM_STOP = emu.add_machine_stop_notifier(function()
+    local keys = {}
+    for k in pairs(bram_log) do keys[#keys + 1] = k end
+    table.sort(keys)
+    local o = io.open(bram_path, "w")
+    for _, k in ipairs(keys) do o:write(k, ",", bram_log[k], "\n") end
+    o:close()
+  end)
+end
 local card_wp = os.getenv("MEMCARD_WP") == "1"   -- REG_STATUS_B bit 6 set: card write-protected
 local sel_taps, sel_bits = {}, 0
 local function sel_install()
@@ -77,6 +109,7 @@ end
 local has_select = (os.getenv("KEYS") or ""):find("Select") ~= nil or card_wp
 return function(f)
   if c1m and f >= c1m_at then c1m_install() end
+  if bram_path then bram_install() end
   if has_select then
     sel_bits = 0
     for _, k in ipairs(keys) do

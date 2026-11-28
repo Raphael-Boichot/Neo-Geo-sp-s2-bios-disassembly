@@ -197,29 +197,36 @@ program header):
 | 093 | Neo Bomberman | `neobombe` | BIOS call scan, timer IRQ check |
 | 096 | Art of Fighting 3 | `aof3` | BIOS call scan, timer IRQ check (second bank named `096-p2.sp2`) |
 | 097 | Aero Fighters 3 | `sonicwi3` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
+| 201 | Metal Slug | `mslug` | BIOS call scan, timer IRQ check |
 | 206 | Chibi Maruko-chan Deluxe Quiz | `marukodq` | BIOS call scan, timer IRQ check |
 | 209 | Goal! Goal! Goal! | `goalx3` | BIOS call scan, timer IRQ check |
 | 216 | Kizuna Encounter | `kizuna` | BIOS call scan, timer IRQ check |
 | 220 | Ironclad (prototype) | `ironclad` | BIOS call scan, timer IRQ check |
+| 221 | Magical Drop II | `magdrop2` | BIOS call scan, timer IRQ check |
 | 228 | Ghostlop (prototype) | `ghostlop` | BIOS call scan, timer IRQ check (timer IRQ on in attract) |
 | 230 | Breakers | `breakers` | BIOS call scan, timer IRQ check |
+| 231 | Money Puzzle Exchanger | `miexchng` | BIOS call scan, timer IRQ check |
+| 233 | Magical Drop III | `magdrop3` | BIOS call scan, timer IRQ check |
 | 239 | Blazing Star | `blazstar` | BIOS call scan, timer IRQ check |
+| 241 | Metal Slug 2 | `mslug2` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
 | 245 | Breakers Revenge | `breakrev` | BIOS call scan, timer IRQ check |
 | 247 | Battle Flip Shot | `flipshot` | BIOS call scan, timer IRQ check |
 | 249 | Captain Tomaday | `ctomaday` | BIOS call scan, timer IRQ check |
 | 252 | Ganryu | `ganryu` | BIOS call scan, timer IRQ check |
 | 253 | Garou: Mark of the Wolves | `garou` | BIOS call scan, timer IRQ check; program ROMs encrypted (NEO-SMA): scanned from MAME's decrypted program region (debugger `saver`) |
+| 256 | Metal Slug 3 | `mslug3` | BIOS call scan, timer IRQ check; NEO-SMA encrypted, scanned from MAME's decrypted program region |
 | 259 | Bang Beads | `bangbead` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
+| 266 | Matrimelee | `matrim` | BIOS call scan, timer IRQ check; encrypted second bank, scanned from MAME's decrypted program region |
 | 236 | The Irritating Maze | `irrmaze` | BIOS call scan only: it runs on its own system ROM `236-bios.sp1` (docs/versions.md) |
 | - | (no cartridge) | `neogeo` | 1M card recovery (Service held at power-on), hardware test crosshatch |
 
 ## BIOS calls used by games
 
 `tools/scan_bios_calls.py` counts references to each BIOS call slot in a game's program ROM
-(MAME order, P1 and the second bank P2 when the set has one). The 13 sets with a P2 (Alpha
+(MAME order, P1 and the second bank P2 when the set has one). The 14 sets with a P2 (Alpha
 Mission II, Fatal Fury, Ghost Pilots, King of the Monsters, King of the Monsters 2, Sengoku, Top
 Player's Golf, Thrash Rally, Andro Dunos, Art of Fighting 3, Blazing Star, Fatal Fury Special,
-Fatal Fury 3) have no BIOS call reference in it:
+Fatal Fury 3, Metal Slug 2) have no BIOS call reference in it:
 every count below is in P1. Checked so far,
 by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 
@@ -282,19 +289,26 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 093 | Neo Bomberman | 16 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | 096 | Art of Fighting 3 | 3 | 1 | 5 | 0 | 4 | 10 | 2 | 0 | 0 | 0 | 0 |
 | 097 | Aero Fighters 3 | 4 | 1 | 19 | 9 (ran in MAME) | 2 | 8 | 3 | 0 | 1 | 0 | 0 |
+| 201 | Metal Slug | 1 | 1 | 2 | 0 | 0 | 3 | 1 | 0 | 24 | 0 | 1 |
 | 206 | Chibi Maruko-chan Deluxe Quiz | 4 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 5 | 2 | 1 |
 | 209 | Goal! Goal! Goal! | 4 | 1 | 5 | 0 | 0 | 9 | 4 | 0 | 4 | 8 | 1 |
 | 216 | Kizuna Encounter | 4 | 1 | 3 | 0 | 0 | 7 | 1 | 0 | 0 | 5 | 0 |
 | 220 | Ironclad (prototype) | 3 | 1 | 3 | 0 | 1 | 4 | 2 | 0 | 1 | 12 | 0 |
+| 221 | Magical Drop II | 4 | 1 | 7 | 2 | 0 | 8 | 6 | 0 | 7 | 3 | 2 |
 | 228 | Ghostlop (prototype) | 4 | 1 | 1 | 0 | 0 | 6 | 2 | 0 | 0 | 1 | 0 |
 | 230 | Breakers | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 3 |
+| 231 | Money Puzzle Exchanger | 4 | 2 | 2 | 0 | 1 | 8 | 3 | 0 | 0 | 0 | 0 |
+| 233 | Magical Drop III | 4 | 1 | 7 | 2 | 1 | 8 | 6 | 0 | 5 | 2 | 2 |
 | 239 | Blazing Star | 7 | 1 | 5 | 0 | 1 | 7 | 6 | 0 | 0 | 3 | 0 |
+| 241 | Metal Slug 2 | 6 | 1 | 1 | 0 | 0 | 5 | 2 | 0 | 0 | 0 | 0 |
 | 245 | Breakers Revenge | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 2 | 1 | 3 |
 | 247 | Battle Flip Shot | 4 | 1 | 2 | 0 | 0 | 4 | 1 | 0 | 4 | 21 | 2 |
 | 249 | Captain Tomaday | 5 | 1 | 3 | 0 | 0 | 5 | 1 | 0 | 3 | 10 | 2 |
 | 252 | Ganryu | 4 | 1 | 2 | 1 | 0 | 4 | 2 | 0 | 3 | 4 | 2 |
 | 253 | Garou: Mark of the Wolves (decrypted) | 6 | 1 | 7 | 0 | 0 | 6 | 4 | 0 (1 in data) | 2 | 0 | 2 |
+| 256 | Metal Slug 3 (decrypted; the region holds the vector table twice, so some counts include a copy) | 17 | 2 | 1 | 0 | 0 | 12 | 2 | 0 | 1 | 0 | 0 |
 | 259 | Bang Beads | 5 | 1 | 3 | 0 | 0 | 5 | 1 | 0 | 3 | 2 | 2 |
+| 266 | Matrimelee (decrypted) | 3 | 1 | 1 | 0 | 1 | 12 | 4 | 0 | 1 | 0 | 0 |
 | 236 | The Irritating Maze (its own system ROM) | 5 | 1 | 7 | 0 | 1 | 0 | 0 | 0 | 46 | 37 | 0 |
 
 Every game also holds `ENTRY_RESET` and `SYSTEM_INT1` once (its own vector table; King of the Monsters,
@@ -345,7 +359,10 @@ calls its CREDIT_DOWN wrapper once (`$1B76`; the runs used a joystick, not the m
 Rally, like Blue's Journey, has a CREDIT_DOWN wrapper (`$A204`) that nothing calls. Legend of Success
 Joe and 3 Count Bout never call CREDIT_DOWN; Legend of Success Joe not even CREDIT_CHECK.
 Bakatonosama Mahjong Manyuki calls its CREDIT_DOWN wrapper (`$1020`) once, from `$E0EC`, not reached
-either. Neither were Ganryu's (`$22DE` / `$22E8`: one player's `BIOS_CREDIT_DEC` byte, CREDIT_CHECK, then
+either. Neither were Magical Drop II's and Magical Drop III's two helpers (`$1DBBA` / `$1DBFE` and
+`$B1E6` / `$B22A`, the same code in both games): on an MVS one player's `BIOS_CREDIT_DEC` byte,
+CREDIT_CHECK then CREDIT_DOWN; on an AES (`BIOS_MVS_FLAG` 0) they subtract 1 from the game's own BCD
+credit counters at `$100206` / `$100207` instead. Nor Ganryu's (`$22DE` / `$22E8`: one player's `BIOS_CREDIT_DEC` byte, CREDIT_CHECK, then
 `lea $C00456,a6` and `jsr (a6)`) and Gururin's (`$10A36`: on an MVS in its mode `$101300` = 2, the
 other player's `BIOS_PLAYER_MOD` and credit). Garou's one HOW_TO_PLAY and one CHECKSUM_LOOP "reference"
 are data: a table of the consecutive addresses `$C0046C-$C0047E` (from `$494D92`); in MAME it never calls
@@ -382,7 +399,7 @@ HOW_TO_PLAY. The three games that call it (NAM-1975, Mahjong Kyoretsuden, Baseba
 Professional) do so after START with the timer off (last `REG_LSPCMODE` write `$4000` or `$0800`).
 Riding Hero contains a `$00D0` write that did not run in this window. None of the twelve sets added
 later (NGH 011-024 and the Last Resort prototype) turns the timer interrupt on or calls HOW_TO_PLAY.
-Of the 41 sets after them (NGH 008-259), Galaxy Fight and Karnov's Revenge set it up every frame of play
+Of the 48 sets after them (NGH 008-266), Galaxy Fight, Karnov's Revenge and Metal Slug 2 (`$5383E`) set it up every frame of play
 (from its banked code at `$2D486C`), Ghostlop turns it on in its attract, Thrash Rally turns it on (`$0830`, from its START on), with its
 own HBL handler in work RAM, and Bang Beads sets it up every frame of play (`$3C0006-$3C000A` from
 `$56DE`; its HBL handler at `$2A4` acknowledges and runs its own code); none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with

@@ -1,17 +1,91 @@
-# Neo Geo sp-s2 bios disassembly
+# Neo Geo SP-S2 BIOS disassembly
 
-Disassembly of the Neo Geo MVS system ROM **SP-S2** (Europe MVS V2, the default BIOS in MAME), with a
-source tree that rebuilds the ROM byte for byte. The long-term goal is a custom system ROM built on it, maybe.
+Every Neo Geo MVS arcade board boots into a small program before any game runs: the **system ROM**,
+or BIOS. It draws the NEO·GEO logo, counts coins and credits, switches between the cartridges of a
+multi-slot cabinet, keeps the operator's settings and book keeping in battery-backed RAM, saves
+games to memory cards, and hides a full test mode behind a DIP switch.
 
-**Status: L0, L1, L4 and L5 done, L2 measured (89.0 % of the code
-ran in MAME, 70.7 % without forced runs), L3 names done for routines and data (586 names, none
-inferred: `symbols/doubts.csv` is empty; only `loc_` labels left automatic)** (2026-11-22): `src/sp-s2.s` assembles to the original
-ROM (SHA-1 below); the BIOS has been run in MAME (screens below, levels in the table).
+This repository takes that program apart. It covers **SP-S2**, the European MVS BIOS (Ver. 2), which is
+also MAME's default Neo Geo BIOS. The result is a commented 68000 source that rebuilds the original
+ROM byte for byte, with every routine named, every RAM variable mapped, and a written reference on
+how it all works. Almost everything was checked by running it in MAME. One day the source may become
+the base of a custom system ROM.
+
+## At a glance
+
+- **Rebuilds exactly.** `make check` assembles `src/` into the original ROM (SHA-1 match). The board's
+  three other ROMs rebuild too: the fix tiles, the Z80 sound program and the shrink table.
+- **Editable, not just readable.** No hard-coded addresses are left. A test build moves 38,961 bytes
+  of code and adds a routine, and the BIOS still boots and runs its menus in MAME.
+- **Named and mapped.** 586 routines and data blocks are named, none of them a guess
+  (`symbols/doubts.csv` is empty). Every work RAM and backup RAM variable is named; the automatic
+  labels left are branch targets inside routines.
+- **Seen running.** 89 % of the instructions ran in 94 MAME scenarios (10 games, and a board with
+  no cartridge). 70.7 % ran without any forcing; the rest needed faked faults, forced settings or test builds.
+- **Explained.** Eleven reference pages in [`docs/`](docs/README.md), plus the sections below.
+
+Status on 2026-11-28; the full level table (L0-L6) is at the end, under
+[Disassembly status](#disassembly-status).
+
+## Quick start
+
+The ROM is **not** in the repository (SNK copyright): put your own dump of `sp-s2.sp1` in `roms/`.
+You need Python 3 with `capstone`, GNU binutils for m68k (`binutils-m68k-linux-gnu`) and `z80asm`.
+
+```
+make check    # build/sp-s2.sp1, SHA-1 must be 4f5ed7105b7128794654ce82b51723e16e389543
+              # build/sfix.sfix, SHA-1 must be fd4a618cdcdbf849374f0a50dd8efe9dbab706c3
+              # build/000-lo.lo, SHA-1 must be 5992277debadeb64d1c1c64b0a92d9293eaf7e4a
+              # build/sm1.sm1, SHA-1 must be 42f9d7ddd6c0931fd64226a60dc73602b2819dcf
+```
+
+[`HOWTO.md`](HOWTO.md) covers the rest: regenerating the source, changing the BIOS, and running
+the MAME scenarios.
+
+## Where to start reading
+
+- **Curious how an MVS boots?** Start with [docs/boot.md](docs/boot.md), then the screens below.
+- **Writing or studying a Neo Geo game?** [docs/game_contract.md](docs/game_contract.md) lists
+  everything a cartridge can expect from the BIOS: header fields, BIOS calls, soft DIPs, backup data.
+- **Operator side?** [docs/test_mode.md](docs/test_mode.md), [docs/credits.md](docs/credits.md) and
+  [docs/backup_ram.md](docs/backup_ram.md) cover settings, coins and book keeping.
+- **Want to hack the code?** Open `src/sp-s2.s` (it includes the 14 modules) and read
+  [`HOWTO.md`](HOWTO.md).
+- **Comparing BIOS versions?** [docs/versions.md](docs/versions.md) compares SP-S2 with 18 other
+  SNK system ROMs.
+
+## Things worth knowing
+
+A few findings that surprised us along the way:
+
+- **Two hidden programs.** A controller test and a full MEMORY CARD UTILITY sit in the ROM, but
+  nothing calls them. They are the boot menus of the home (AES) BIOS. A test build wires them into
+  the test menu, and both still work.
+- **A disconnected debug monitor.** A full memory and register monitor is still in the ROM, but in
+  this release the exception vectors just reset the board. A test build reconnects it
+  ([Debug monitor](#debug-monitor)).
+- **Screens Europe never sees.** The FBI "WINNERS DON'T USE DRUGS" screen and the JAPAN ONLY warning
+  are both in this European ROM. They show only when the country code is forced
+  ([Region screens](#region-screens-after-the-eyecatcher)).
+- **A special case for one game.** When DEMO SOUND is set to WITHOUT, the BIOS patches Magician
+  Lord's own soft DIP to silence it. The other early games read the setting directly from backup
+  RAM ([docs/game_contract.md](docs/game_contract.md)).
+- **An abandoned settings page.** An older cabinet settings screen is still in the ROM after the
+  `jmp` that skips it ([Test mode settings](#test-mode-settings)).
+- **Hidden book keeping.** The BIOS counts game starts per hour of the day for every game, but the
+  test mode never shows them ([docs/backup_ram.md](docs/backup_ram.md)).
+- **Cabinet backup on a RAM card.** A 1 Mbit RAM card can store a board's settings and book keeping
+  and restore them later. MAME has no such card, so the MAME scripts emulate one
+  ([1M memory card](#1m-memory-card-cabinet-backup-and-recovery)).
+
+Tags used everywhere: **C** confirmed (code read, and run in MAME where possible), **W** from a public
+reference (NeoGeoDev wiki, data sheets), **I** inferred, **?** doubtful.
 
 ## ROM map
 
-One pixel per byte, coloured by type (`tools/rom_map.py`); bright blue code ran in MAME in at least
-one of the coverage scenarios. Full ROM:
+The whole 128 KB ROM at a glance: one pixel per byte, coloured by what the byte is (code, data, text,
+free space; `tools/rom_map.py`). Bright blue is code that ran in MAME in at least one scenario. More
+than half the ROM is free space:
 
 ![SP-S2 byte map](docs/rom_map.png)
 
@@ -21,8 +95,8 @@ Used bytes only (free space folded, 256 bytes per row), with the named tables:
 
 ## Screens
 
-SP-S2 rebuilt from `src/` is byte-identical, so these MAME 0.264 captures show this code
-(`tools/mame_run.lua`, HOWTO section 7). Boot sequence: start-up screen, the NEO·GEO logo animation,
+What the code in `src/` looks like when it runs. The rebuilt ROM is byte-identical, so these MAME
+0.264 captures show exactly this code (`tools/mame_run.lua`, HOWTO section 7). Boot sequence: start-up screen, the NEO·GEO logo animation,
 "MAX 330 MEGA / PRO-GEAR SPEC", SNK logo:
 
 ![SP-S2 boot sequence](docs/boot_sequence.png)
@@ -58,8 +132,9 @@ new routine prints a line under the test menu; the boot sequence and the hardwar
 
 ## Games used
 
-Game sets (MAME names) used for the MAME runs and the BIOS call scan, by NGH number
-(`CART_NGH`, the BCD word at `$108` of the cartridge program header):
+A BIOS only shows what it does when games use it, so these cartridges (MAME set names) were run
+or scanned. They are listed by NGH number (`CART_NGH`, the BCD word at `$108` of the cartridge
+program header):
 
 | NGH | Game | MAME set | Used for |
 |---|---|---|---|
@@ -191,6 +266,11 @@ MAME=mame MAME_ROMS=mame/roms tools/mame_coverage.sh nam1975_how_to_play_timer_i
 A real case needs a game that calls HOW_TO_PLAY with a timer effect on at that moment; none is
 known. Later games stopped calling HOW_TO_PLAY and handle their raster interrupts with their own
 vectors, so SystemInt2 is most likely an unused safety net (I).
+
+## A tour of the BIOS
+
+How the main parts behave, each with the routines behind it and the MAME runs that showed it.
+The reference pages in [`docs/`](docs/README.md) go further.
 
 ### Test mode settings
 
@@ -460,64 +540,79 @@ scenario `nogo_cartridge`:
 
 ## Contents
 
+What each folder and tool is for. The ROM images themselves are not here (SNK copyright): put your
+own dumps in `roms/` (git-ignored).
+
+### The source and the build
+
 | File | What it is |
 |---|---|
 | [`src/`](src/) | Generated 68000 source (GNU as, Motorola syntax), ROM addresses in comments, line comments from `symbols/comments.csv` on the boot, power-on tests, system modes, slot and Z80 switching, VBlank, coins and credits: `sp-s2.s` includes 14 modules (`header.s`, `tables.s`, `boot.s`, `system.s`, `power_on.s`, `calendar.s`, `card.s`, `boot_error.s`, `hardware_test.s`, `eyecatcher.s`, `video_io.s`, `how_to_play.s`, `test_mode.s`, `data_end.s`) |
 | [`gfx/sfix/`](gfx/sfix/) | The board fix ROM `sfix.sfix` as 16 indexed tile sheets (`make` rebuilds it) |
 | [`sm1/`](sm1/) | The board Z80 sound program `sm1.sm1`: `src/sm1.asm` (generated), `names.csv`, `hints.txt`, `comments.csv` (line comments), MAME coverage |
-| [`tools/sm1.py`](tools/sm1.py), [`tools/z80dis.py`](tools/z80dis.py), [`tools/sm1_data.py`](tools/sm1_data.py) | Z80 decoder, tracer and source generator for `sm1.sm1` (with the sound data: headers, sequences, tables); build with z80asm and SHA-1 check |
-| [`tools/mame_z80.sh`](tools/mame_z80.sh), [`tools/mame_z80.lua`](tools/mame_z80.lua) | Traced MAME run of the Z80: sound commands by frame, Z80 trace, WAV recording; can send commands |
-| [`tools/check_repo.py`](tools/check_repo.py) | Consistency check of the repository (`make consistency`): symbol files, doubts, sources, document links and name/address pairs, stated counts, tools |
-| [`tools/compare_bios.py`](tools/compare_bios.py) | Finds the named SP-S2 routines in another system ROM (addresses masked); results in `symbols/other_bios_routines.csv`, findings in [`docs/versions.md`](docs/versions.md) |
-| [`tools/mess_render.py`](tools/mess_render.py) | Replays MESS_OUT lists of the system ROM on a fix layer model: tiles used, picture |
-| [`tools/lo_rom.py`](tools/lo_rom.py) | The sprite shrink table `000-lo.lo` rebuilt from its rule (`make` builds it, `make check` compares it) |
 | [`src/neogeo.inc`](src/neogeo.inc), [`src/ram.inc`](src/ram.inc) | Registers, cartridge header, `A5_BASE`/`A4_BASE`; every RAM address used |
 | [`Makefile`](Makefile) | `make`, `make check`, `make fixsum`, `make source`, `make sfix-source` |
+| [`tools/gen_source.py`](tools/gen_source.py) | Writes `src/` from the ROM and loops until the rebuild is identical |
+| [`tools/trace.py`](tools/trace.py) | Recursive-descent tracer (Capstone): code, data and free bytes |
+| [`tools/symbols.py`](tools/symbols.py) | Loads and checks the names in `symbols/*.csv` (duplicates, tags) |
+| [`tools/romtool.py`](tools/romtool.py) | Byte swap, SHA-1 check, boot checksum check and fix |
+| [`tools/hints.txt`](tools/hints.txt) | Manual tracer hints (the card utility pointer tables) |
+| [`tools/sm1.py`](tools/sm1.py), [`tools/z80dis.py`](tools/z80dis.py), [`tools/sm1_data.py`](tools/sm1_data.py) | Z80 decoder, tracer and source generator for `sm1.sm1` (with the sound data: headers, sequences, tables); build with z80asm and SHA-1 check |
+| [`tools/sfix.py`](tools/sfix.py) | Board fix ROM: tile sheets in `gfx/sfix/` to `sfix.sfix` and back, SHA-1 check |
+| [`tools/lo_rom.py`](tools/lo_rom.py) | The sprite shrink table `000-lo.lo` rebuilt from its rule (`make` builds it, `make check` compares it) |
+
+### Names, notes and documents
+
+| File | What it is |
+|---|---|
+| [`symbols/`](symbols/) | Names (`rom_names`, `ram`, `ram_scoped`, `registers`, `cart_header`), the fix ROM tile ranges (`sfix.csv`), named regions and module boundaries (`modules.csv`), backup RAM accesses (`bram_access.csv`), tagged W / C / I / ?; `doubts.csv` lists every I name with how to settle it |
+| [`docs/`](docs/) | Written reference, one page per subsystem ([`docs/README.md`](docs/README.md)), ROM byte maps and screenshots of the BIOS running in MAME |
 | [`HOWTO.md`](HOWTO.md) | Requirements, build, regeneration, trace hints, how to modify and test the BIOS |
 | [`ROADMAP.md`](ROADMAP.md) | What is left for the disassembly, in order: coverage, names, RAM, written reference, other SNK ROMs |
 | [`SKILL.md`](SKILL.md) | Working playbook: ROM facts, levels L0-L6, pipeline, pitfalls, rules |
-| [`tools/trace.py`](tools/trace.py) | Recursive-descent tracer (Capstone): code, data and free bytes |
-| [`tools/gen_source.py`](tools/gen_source.py) | Writes `src/` from the ROM and loops until the rebuild is identical |
-| [`tools/symbols.py`](tools/symbols.py) | Loads and checks the names in `symbols/*.csv` (duplicates, tags) |
-| [`tools/romtool.py`](tools/romtool.py) | Byte swap, SHA-1 check, boot checksum check and fix |
-| [`tools/stats.py`](tools/stats.py) | Counts behind the level table |
-| [`tools/hints.txt`](tools/hints.txt) | Manual tracer hints (the card utility pointer tables) |
+| [`coverage/`](coverage/) | Executed system ROM addresses of each MAME scenario (`tools/mame_coverage.sh`) |
+
+### Running it in MAME
+
+| File | What it is |
+|---|---|
 | [`tools/mame_run.lua`](tools/mame_run.lua) | MAME autoboot script: headless screenshots, test mode, joystick taps |
 | [`tools/mame_inputs.lua`](tools/mame_inputs.lua) | Inputs shared by the MAME scripts: key taps and holds, DIP switch changes, memory card insertion, the MVS SELECT buttons and an emulated 1M RAM card |
-| [`tools/test_mode_scenarios.py`](tools/test_mode_scenarios.py) | Key sequences for every test-mode screen and the 1M card chain, run as coverage scenarios |
-| [`docs/`](docs/) | Written reference, one page per subsystem ([`docs/README.md`](docs/README.md)), ROM byte maps and screenshots of the BIOS running in MAME |
-| [`symbols/`](symbols/) | Names (`rom_names`, `ram`, `ram_scoped`, `registers`, `cart_header`), the fix ROM tile ranges (`sfix.csv`), named regions and module boundaries (`modules.csv`), backup RAM accesses (`bram_access.csv`), tagged W / C / I / ?; `doubts.csv` lists every I name with how to settle it |
-| [`coverage/`](coverage/) | Executed system ROM addresses of each MAME scenario (`tools/mame_coverage.sh`) |
-| [`tools/coverage.py`](tools/coverage.py) | Compares MAME coverage with the static trace |
-| [`tools/rom_map.py`](tools/rom_map.py) | Draws the ROM byte maps |
-| [`tools/relocation_test.py`](tools/relocation_test.py) | Builds a modified BIOS with moved code and an added routine (L5 test) |
-| [`tools/scan_bios_calls.py`](tools/scan_bios_calls.py) | Counts BIOS call references in game program ROMs |
-| [`tools/mame_bot_sengoku2.lua`](tools/mame_bot_sengoku2.lua) | MAME play bot for Sengoku 2 (reaches level 2, card save/load) |
-| [`tools/fault_scenarios.py`](tools/fault_scenarios.py) | Boot errors faked with debugger breakpoints, the all-DIPs RAM test loop, card errors and the card utility COPY (coverage scenarios) |
-| [`tools/monitor_test.py`](tools/monitor_test.py) | Test BIOS whose exception slots jump to the debug monitor, with an exception raised from the test menu (MAME only) |
-| [`tools/check_weekday.py`](tools/check_weekday.py) | Checks the weekday computed by `CheckCalendarDate` against the real calendar (1990-2089) |
-| [`tools/sfix.py`](tools/sfix.py) | Board fix ROM: tile sheets in `gfx/sfix/` to `sfix.sfix` and back, SHA-1 check |
-| [`tools/neo_cln_test.py`](tools/neo_cln_test.py) | Copies a game set with its header ID set to NEO-CLN, or `N 0 O 0 G 0 O 0` with `--nogo` (MAME only) |
-| [`tools/hidden_programs_test.py`](tools/hidden_programs_test.py) | Builds a test BIOS whose test menu opens the unreferenced controller test and card utility |
 | [`tools/mame_trace.lua`](tools/mame_trace.lua), [`tools/mame_coverage.sh`](tools/mame_coverage.sh) | Traced MAME runs (debugger trace through a FIFO; extra debugger commands with `DEBUG_CMDS`) |
-| [`tools/bram_dump.py`](tools/bram_dump.py), [`tools/bram_access.py`](tools/bram_access.py) | Backup RAM: decodes a MAME saveram file; access table from MAME logs (`symbols/bram_access.csv`) |
+| [`tools/test_mode_scenarios.py`](tools/test_mode_scenarios.py) | Key sequences for every test-mode screen and the 1M card chain, run as coverage scenarios |
+| [`tools/fault_scenarios.py`](tools/fault_scenarios.py) | Boot errors faked with debugger breakpoints, the all-DIPs RAM test loop, card errors and the card utility COPY (coverage scenarios) |
+| [`tools/mame_bot_sengoku2.lua`](tools/mame_bot_sengoku2.lua) | MAME play bot for Sengoku 2 (reaches level 2, card save/load) |
 | [`tools/mame_watch_irq2.lua`](tools/mame_watch_irq2.lua) | Logs a game's timer IRQ settings, vector switches and SystemInt2 runs |
+| [`tools/mame_z80.sh`](tools/mame_z80.sh), [`tools/mame_z80.lua`](tools/mame_z80.lua) | Traced MAME run of the Z80: sound commands by frame, Z80 trace, WAV recording; can send commands |
+| [`tools/coverage.py`](tools/coverage.py) | Compares MAME coverage with the static trace |
 
-The ROM is **not** in the repository (SNK copyright). Put your own dump in `roms/` (git-ignored).
+### Test builds and checks
 
-## Building
+| File | What it is |
+|---|---|
+| [`tools/relocation_test.py`](tools/relocation_test.py) | Builds a modified BIOS with moved code and an added routine (L5 test) |
+| [`tools/hidden_programs_test.py`](tools/hidden_programs_test.py) | Builds a test BIOS whose test menu opens the unreferenced controller test and card utility |
+| [`tools/monitor_test.py`](tools/monitor_test.py) | Test BIOS whose exception slots jump to the debug monitor, with an exception raised from the test menu (MAME only) |
+| [`tools/neo_cln_test.py`](tools/neo_cln_test.py) | Copies a game set with its header ID set to NEO-CLN, or `N 0 O 0 G 0 O 0` with `--nogo` (MAME only) |
+| [`tools/check_weekday.py`](tools/check_weekday.py) | Checks the weekday computed by `CheckCalendarDate` against the real calendar (1990-2089) |
+| [`tools/check_repo.py`](tools/check_repo.py) | Consistency check of the repository (`make consistency`): symbol files, doubts, sources, document links and name/address pairs, stated counts, tools |
+| [`tools/stats.py`](tools/stats.py) | Counts behind the level table |
 
-```
-make check    # build/sp-s2.sp1, SHA-1 must be 4f5ed7105b7128794654ce82b51723e16e389543
-              # build/sfix.sfix, SHA-1 must be fd4a618cdcdbf849374f0a50dd8efe9dbab706c3
-              # build/000-lo.lo, SHA-1 must be 5992277debadeb64d1c1c64b0a92d9293eaf7e4a
-              # build/sm1.sm1, SHA-1 must be 42f9d7ddd6c0931fd64226a60dc73602b2819dcf
-```
+### Analysis helpers
 
-Needs Python 3 with `capstone`, GNU binutils for m68k (`binutils-m68k-linux-gnu`) and z80asm (`z80asm`). Details in
-[`HOWTO.md`](HOWTO.md).
+| File | What it is |
+|---|---|
+| [`tools/compare_bios.py`](tools/compare_bios.py) | Finds the named SP-S2 routines in another system ROM (addresses masked); results in `symbols/other_bios_routines.csv`, findings in [`docs/versions.md`](docs/versions.md) |
+| [`tools/scan_bios_calls.py`](tools/scan_bios_calls.py) | Counts BIOS call references in game program ROMs |
+| [`tools/mess_render.py`](tools/mess_render.py) | Replays MESS_OUT lists of the system ROM on a fix layer model: tiles used, picture |
+| [`tools/rom_map.py`](tools/rom_map.py) | Draws the ROM byte maps |
+| [`tools/bram_dump.py`](tools/bram_dump.py), [`tools/bram_access.py`](tools/bram_access.py) | Backup RAM: decodes a MAME saveram file; access table from MAME logs (`symbols/bram_access.csv`) |
 
 ## Disassembly status
+
+The project follows a ladder of levels, from "it rebuilds" (L0) to "we understand it" (L6). L0, L1,
+L4 and L5 are done. L2 (code run) is measured, L3 (names) is done except branch labels, and L6
+(understanding) is well under way.
 
 | Level | State |
 |---|---|
@@ -527,7 +622,7 @@ Needs Python 3 with `capstone`, GNU binutils for m68k (`binutils-m68k-linux-gnu`
 | L3 names | 586 routines, tables and data blocks named (C 555, I 0, W 31) in `symbols/rom_names.csv`; every I and RAM I with its doubt and how to settle it in `symbols/doubts.csv`: the 17 BIOS call slots (wiki names, W) and their targets, and the 8 CARD functions; all ran in MAME (SYSTEM_INT2 only when forced, the checksum slot only from a test build); boot path, system modes and the hand-off to the game, VBlank and SYSTEM_IO, start buttons, credits and their deduction, slot switching, calendar chip (and the NEO-CLN cartridge calendar), test mode (every routine, table and text of `test_mode.s`), the 1M card cabinet backup, hardware test, the unreferenced controller test and memory card utility, the boot errors, the debug monitor, the card error handlers, the card format and file system helpers (three card types), the slot scan and slot table merge, coins and the software clock, the controller reading, the MESS_OUT command handlers, the most-called helpers (C from code reading, MAME screens and coverage); some I. Only the 1,043 `loc_` labels (branch targets inside routines) are still automatic: no `sub_`, `dat_` or `tbl_` left |
 | L4 RAM and registers | done: no raw RAM, register or cartridge-header operand left; `x(a5)` written `(NAME-A5_BASE,a5)`; backup RAM through a4 = `$D08000` written `(NAME-A4_BASE,a4)`, a4 proven by the generator or, for the 8 cabinet row handlers reached through a table, by reading the callers (`a4` hints). All 274 RAM names used are defined (274 names over 227 addresses; 14 scoped rows reuse a name on another range): `symbols/ram.csv` has 160 names (W 60 from the NeoGeoDev wiki, C 100, I 0) and `symbols/ram_scoped.csv` 128 names valid in one part of the code only (`symbols/ram_scoped.csv`: the BIOS reuses `$10FC00-$10FD7F` and the card screen variables per screen). backup RAM map in `docs/backup_ram.md`; 18 cartridge header fields named |
 | L5 editable tree | done: 14 modules (`symbols/modules.csv`), no numeric ROM address left, free space as `.org`. Relocation proven in MAME (`tools/relocation_test.py`): with two NOPs at `Reset` and a new routine called from `TestMenu`, 38,961 bytes move and the BIOS still boots, plays the boot animation, starts Sengoku 2, runs the test menu (with the new line) and the hardware test |
-| L6 understanding | started: boot sequence, every test-mode and hardware-test screen (with their settings), the 1M card cabinet backup, the hidden programs, card save/load/delete and card errors, boot errors, the debug monitor, HOW_TO_PLAY, CREDIT_DOWN and SYSTEM_INT2 run in MAME and linked to their routines (README sections above); screen texts match the ROM text tables (for example book keeping "CABINET/COIN" at `$C1AEB2`); written reference in [`docs/`](docs/README.md), 10 pages (boot, game contract, credits, calendar, memory card, test mode, interrupts, sound commands, the board ROMs, the other SNK versions) |
+| L6 understanding | started: boot sequence, every test-mode and hardware-test screen (with their settings), the 1M card cabinet backup, the hidden programs, card save/load/delete and card errors, boot errors, the debug monitor, HOW_TO_PLAY, CREDIT_DOWN and SYSTEM_INT2 run in MAME and linked to their routines (README sections above); screen texts match the ROM text tables (for example book keeping "CABINET/COIN" at `$C1AEB2`); written reference in [`docs/`](docs/README.md), 11 pages (boot, game contract, credits, calendar, memory card, test mode, interrupts, sound commands, the board ROMs, the backup RAM, the other SNK versions) |
 
 ## Sources
 

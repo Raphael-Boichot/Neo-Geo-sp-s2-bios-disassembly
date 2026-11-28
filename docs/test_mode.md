@@ -68,14 +68,14 @@ has no HD6301 CPU and no serial connection, so two MAME instances cannot be cabl
 
 ## Cabinet settings (`CabinetSettings`)
 
-Stored in backup RAM (`symbols/ram.csv`, README Backup RAM map):
+Stored in backup RAM (`symbols/ram.csv`, [backup_ram.md](backup_ram.md)):
 
 | Setting | Variable | Used by |
 |---|---|---|
 | COIN1, COIN2: coins = credits | `Coin1Coins`, `Coin1Credits`, `Coin2Coins`, `Coin2Credits` | `CountCoin` |
 | GAME SELECT: ONLY WHEN CREDITED or FREE | `GameSelectFree` | `DemoEndCheck`: SELECT without credits when FREE |
 | GAME START COMPULSION: seconds, 00 = WITHOUT | `StartCompulsionTime`, `NoStartCompulsion` | `SystemMode2`, `CheckPlayerStart`, `DemoEndCheck` |
-| DEMO SOUND | `DemoSoundOff` | `NextSlot` (Magician Lord only, docs/game_contract.md) |
+| DEMO SOUND | `DemoSoundOff` | `NextSlot` (Magician Lord only, docs/game_contract.md), `Eyecatcher` (its jingle); games read `$D00046` themselves (docs/backup_ram.md) |
 
 The page after the `jmp` to `CabinetSettings` (`CabinetSettingsOld`, `$C19CF6-$C1A105`) is an older
 4-row version that nothing reaches (C: no reference).

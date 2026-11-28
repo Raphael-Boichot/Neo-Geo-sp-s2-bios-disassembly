@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Decode an SP-S2 backup RAM image ($D00000-$D0FFFF, 64 KB) with the map of README (Backup RAM map).
+"""Decode an SP-S2 backup RAM image ($D00000-$D0FFFF, 64 KB) with the map of docs/backup_ram.md.
 
 Usage: bram_dump.py SAVERAM [--raw] [--all]
   SAVERAM  MAME's nvram/<system>/saveram (16-bit words stored little-endian, swapped here), or a
@@ -120,7 +120,7 @@ def main():
                 print(f'{title} {i + (1 if n == 12 else 0):2d}  {txt}')
     free = r.raw(0xD0A4A0, 0x10000 - 0xA4A0)
     nz = sum(1 for x in free if x)
-    print(f'$D0A4A0-$D0FFFF (no use found): {nz} non-zero bytes')
+    print(f'$D0A4A0-$D0FFFF (unused): {nz} non-zero bytes')
 
 
 if __name__ == '__main__':

@@ -15,7 +15,8 @@ data sheets), **I** inferred.
 | [interrupts.md](interrupts.md) | Vector tables, VBlank and timer handlers, who maps which table |
 | [sound.md](sound.md) | The 68000/Z80 channel, when the board's `sm1.sm1` runs, every sound command SP-S2 sends and what `sm1.sm1` does with it |
 | [versions.md](versions.md) | What the 18 other SNK system ROMs tell about SP-S2: shared and special routines, the AES menus, the monitor builds, the tables for games, every unused part of SP-S2 |
+| [backup_ram.md](backup_ram.md) | Backup RAM map, record layouts, defaults, unused bytes, the routines writing and reading each variable (MAME access logs) |
 | [bios_set.md](bios_set.md) | The four ROMs of the MVS board (system ROM, `sfix.sfix`, `sm1.sm1`, `000-lo.lo`): what each holds, which chip reads it, the shrink table rule |
 
-Boot errors, the debug monitor, the 1M card cabinet backup, the eyecatcher assets, the board fix ROM
-and the backup RAM map are in the top-level README.
+Boot errors, the debug monitor, the 1M card cabinet backup, the eyecatcher assets and the board fix ROM
+are in the top-level README.

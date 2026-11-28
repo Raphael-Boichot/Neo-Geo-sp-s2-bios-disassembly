@@ -108,8 +108,8 @@ Done when: `tools/stats.py` reports 0 automatic `sub_`, `dat_` and `tbl_` (reach
 
 - [x] Name every work RAM variable used: 274 names over 227 addresses, 0 automatic (2026-11-15); NeoGeoDev wiki names where
       the wiki has one (BIOS RAM locations), screen-scoped names where the BIOS reuses an area
-- [x] Backup RAM map at `$D00000`: every area named (README, Backup RAM map); record layouts, defaults, the
-      1M card copy range; unused ranges proven by MAME access logs of 36 scenarios (`symbols/bram_access.csv`);
+- [x] Backup RAM map at `$D00000`: every area named ([docs/backup_ram.md](docs/backup_ram.md)); record layouts, defaults, the
+      1M card copy range; unused ranges proven by MAME access logs of 38 runs (`symbols/bram_access.csv`);
       decoder `tools/bram_dump.py`; games reading DEMO SOUND and the credits directly
 - [x] The 30 backup RAM accesses through a4 that could not be proven: all in the cabinet row handlers
       (both pages), reached through a table after `lea BramA4Base,a4`; proven by reading the callers

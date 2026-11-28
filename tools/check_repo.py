@@ -3,9 +3,11 @@
 
 1. symbol files: parse, unique names and addresses, valid tags, scoped ranges
 2. doubts.csv: every row names an existing I or ? entry, every I entry has a row
-3. sources: every label of symbols/rom_names.csv is in src/, every sm1 name in sm1/src/sm1.asm
+3. sources: every label of symbols/rom_names.csv is in src/, every sm1 name in sm1/src/sm1.asm;
+   symbols/bram_access.csv covers the backup RAM in order with known names and routines
 4. documents: relative links and images exist; `Name` (`$addr`) pairs agree with the symbol files;
-   backticked CamelCase names exist in a symbol file
+   backticked CamelCase names exist in a symbol file; the access table of docs/backup_ram.md matches
+   symbols/bram_access.csv
 5. counts stated in README.md, ROADMAP.md and docs/ against the symbol files, src/ram.inc, the
    scenario lists and coverage/; regions.csv tags against rom_names.csv; stale module descriptions
 6. tools: every Python file compiles, every shell script parses; the tracer finds no overlapping
@@ -116,6 +118,20 @@ for r in rom:
 for r in ram + scoped:
     if r['name'] not in src_text:
         bad(f'{"ram" if r in ram else "ram_scoped"}: {r["name"]} never used in src/')
+ram_names = {r['name'] for r in ram}
+prev_end = 0xCFFFFF
+for r in rows('symbols/bram_access.csv'):
+    a, e = int(r['start'], 16), int(r['end'], 16)
+    if a != prev_end + 1 or e < a:
+        bad(f'bram_access: {r["start"]}-{r["end"]} {r["name"]}: rows must cover $D00000-$D0FFFF in order')
+    prev_end = e
+    if r['name'] not in ram_names and not r['name'].startswith(('(', 'unused')):
+        bad(f'bram_access: {r["name"]} is not in symbols/ram.csv')
+    for n in (r['writers'] + ' ' + r['readers']).replace('game code', '').split():
+        if n not in labels:
+            bad(f'bram_access: {r["name"]}: routine {n} is not a label in src/')
+if prev_end != 0xD0FFFF:
+    bad('bram_access: rows end before $D0FFFF')
 sm1_src = open('sm1/src/sm1.asm').read()
 for r in sm1:
     if not re.search(r'\b' + re.escape(r['name']) + r'\b', sm1_src):
@@ -159,6 +175,12 @@ for doc in docs:
     for m in set(re.findall(r'`([A-Z][a-z0-9]+(?:[A-Z][A-Za-z0-9]*)+)`', text)):
         if m not in known:
             bad(f'{doc}: `{m}` is not a known name')
+
+sys.path.insert(0, 'tools')
+import bram_access  # noqa: E402
+md = open(bram_access.MD).read()
+if bram_access.md_table() not in md:
+    bad('docs/backup_ram.md: access table differs from symbols/bram_access.csv (tools/bram_access.py --md)')
 
 print('5. counts')
 def tagcount(data):

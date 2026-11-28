@@ -235,66 +235,12 @@ a value (held: repeat), Left/Right pick a column or digit, C goes back, D sets (
 ### Backup RAM map
 
 The 64 KB backup RAM at `$D00000` (battery-backed on the MVS board) holds the board's settings, its
-counters and up to 8 games (a game index per slot, `SlotTable`). Names in `symbols/ram.csv`; the code
-reaches the upper half through a4 = `$D08000` (`BramA4Base`), written `(NAME-A4_BASE,a4)`.
-
-| Address | Size | Content |
-|---|---|---|
-| `$D00000` | `$10` | start of the RAM test area (`BackupRamStart`) |
-| `$D00010` | `$10` | `BackupRamSignature` (BACKUP RAM OK !): wrong at power-on = `ClearBackupRam`, which zeroes all 64 KB and writes the defaults |
-| `$D00020-$D00035` | | coin inputs (previous, current, new: longs), coins toward a credit, coin counter pulses, `Credits` (BCD), `Credits2` |
-| `$D00036-$D00039` | | cleared with the coin block, then `CoinCounterIndex` |
-| `$D0003A-$D0003D` | 4 | coin rates: `Coin1Coins`, `Coin1Credits`, `Coin2Coins`, `Coin2Credits` |
-| `$D0003E-$D00041` | 4 | set to 1, 1, 1, 3 by `ClearBackupRam`, never read by SP-S2 (only US Ver. 2 points a3 at `$D0003E`, in its old-style cabinet page: maybe a third and fourth coin slot, I) |
-| `$D00042-$D00047` | | cabinet settings: game select, start compulsion (flag, seconds, frames), `DemoSoundOff`; `SlotCount` |
-| `$D00048-$D0005D` | | play time (seconds long, frames), `EyecatchSlot`, the software clock (hour x 4, minute, second, frames) |
-| `$D0005E-$D00061` | 2 x 2 | `NeoClnSlot`, `SlotNumberMode` (words: cartridge ID cases) |
-| `$D00104-$D00123` | | `LastBootDate` (year, month, day, weekday: BCD), `CurrentSlot`, `BookSlot`, book keeping pointers (today, month, game), day indexes |
-| `$D00124` | 8 x 4 | `SlotTable`: per slot, the NGH (word) and the settings index (word); the date of each entry at +`$20` (year, month, day, weekday) |
-| `$D00164` | 8 x 8 | `RemovedGames`: NGH, index, date of games no longer in a slot |
-| `$D001A4-$D001B1` | | game book keeping pointers, `CodeNumber` (long), `CabinetNumber` (word) |
-| `$D00200` | 8 x 4 | `BookGameDayCount`: days each game spent in a slot |
-| `$D00220` | 8 x `$10` | `GameSoftDips`: soft DIP settings per game |
-| `$D002A0` | 8 x `$10` | `GameNames`: game name per game |
-| `$D00320` | 8 x `$1000` | `GameBackupData`: copy of each game's own backup area (`CART_BACKUP_PTR`) |
-| `$D08320` | 8 x `$240` | `BookGameDays`: 36 daily records per game |
-| `$D09520` | 8 x `$C0` | `BookGameMonths`: 12 monthly records per game |
-| `$D09B20` | 8 x `$10` | `BookGameTotals` |
-| `$D09BA0` | `$240` | `BookCoinDays`: CABINET/COIN, 36 days |
-| `$D09DE0` | `$240` | `BookPlayDays`: CABINET/PLAY, 36 days |
-| `$D0A020` | `$C0` | `BookCoinMonths`: 12 months |
-| `$D0A0E0` | `$C0` | `BookPlayMonths`: 12 months |
-| `$D0A1A0` | 8 x `$60` | `BookGameHours`: starts per hour of the day (24 longs), per game (not shown by the test mode) |
-| `$D0A4A0-$D0FFFF` | | unused: no access in the code nor in the MAME logs (only the RAM test, the clear and the 1M card copy) |
-
-Unused, proven by the MAME access logs of 36 scenarios (`symbols/bram_access.csv`, below) and by the code:
-`$D0003E-$D00041`, `$D0004D-$D00057`, `$D00059`, `$D00062-$D00103`, `$D001B2-$D001FF`, `$D0A4A0-$D0FFFF`.
-`$D00000-$D0000F` is touched only by the RAM test and the clear, `BackupRamSignature` only by `BackupRamTest`.
-
-**Records.** Every book keeping record is 16 bytes: a date (year, month, day, weekday, BCD; zero in the
-month and total records), then three longs: COIN1, COIN2, SERVICE (cabinet coin records) or PLAY,
-CONT., play time in seconds (game and cabinet play records). The day records are a 36-entry ring
-(`BookDayIndex`, `$23` after a clear).
-
-**Defaults** (`ClearBackupRam`, 13 bytes of `BackupRamDefaults` to `$D0003A-$D00046`): COIN1 1 coin =
-1 credit, COIN2 1 coin = 2 credits, the four unread bytes 1, 1, 1, 3, GAME SELECT ONLY WHEN CREDITED,
-START COMPULSION 30 s (frames `$3B`), DEMO SOUND WITH. The clear also sets `BookDayIndex` to `$23`,
-the 8 `SlotTable` entries to `$0000FFFF`, `CodeNumber` to `$F0F0F0F0` and `CabinetNumber` to `$FFFF`.
-
-**1M card copy.** The cabinet backup (`move.l #$10F0,d7` words) copies `$D08320-$D0A4FF`: all the
-book keeping, plus `$60` bytes past `BookGameHours` (one more game's hour block, unused), then
-`$D0011A-$D00163` and `$D00200-$D0031F`; `Card1MRestore` also writes `$D00104-$D0010B` and the slot
-table fields.
-
-**Games reading the backup RAM directly** (MAME logs, then the game code): DEMO SOUND (`$D00046`) by
-Sengoku 2 (`tst.b`), League Bowling and Baseball Stars (`or.b`), Top Player's Golf (`move.b`);
-`Credits` and `Credits2` by Sengoku 2. That is why only Magician Lord needs the DEMO SOUND patch of the
-system ROM: the other games read the setting themselves (I for the reason).
-
-**Tools.** `tools/bram_dump.py SAVERAM` decodes MAME's `nvram/<system>/saveram` (16-bit words stored
-little-endian; `--raw` for a big-endian dump, `--all` for the empty records). `tools/bram_access.py
-LOGDIR` turns the access logs of `BRAMLOG_DIR` runs (HOWTO, section 8) into `symbols/bram_access.csv`:
-per variable and unused range, the routines that wrote and read it.
+counters and up to 8 games (a game index per slot, `SlotTable`): settings and coins at `$D00020-$D00061`,
+slots and book keeping pointers at `$D00104-$D001B1`, then per game the day count, soft DIPs, name and
+a `$1000`-byte copy of the game's own backup area, and from `$D08320` the book keeping records (36 days,
+12 months, total, 24 hourly start counters). The code reaches the upper half through a4 = `$D08000`
+(`BramA4Base`), written `(NAME-A4_BASE,a4)`. The full map, record layouts, defaults, unused bytes and
+the table of which routine writes and reads each variable are in [docs/backup_ram.md](docs/backup_ram.md).
 
 ### 1M memory card: cabinet backup and recovery
 
@@ -579,7 +525,7 @@ Needs Python 3 with `capstone`, GNU binutils for m68k (`binutils-m68k-linux-gnu`
 | L1 every byte typed | done by the tracer: code 33,046 B, data 21,303 B (text as `.ascii`, ROM pointers as `dc.l label`), free 76,723 B; three numeric tables identified (scaling tables at `$C02000`/`$C03000`, sine table at `$C04000`; C: tables for the games, docs/versions.md); the unreferenced controller test and memory card utility traced from their pointer tables, and the debug monitor from its 8 exception entry points (`tools/hints.txt`) |
 | L2 code traced and run | 15 code-pointer tables followed; indirect jumps: `jmp (a6)` at `$C131A8` (return through a6 during the RAM test) the only one left (`tools/stats.py`); the card utility dispatch at `$C150A6` is found by the tracer. MAME, 94 scenarios with 10 games and with no cartridge (Sengoku 2: boot, coins and START, hardware test, every test-mode screen with every key and book keeping over three dates (`tools/test_mode_scenarios.py`), calendar set, memory card blank/formatted, played by a bot to level 2 then save, load and delete, and with its header ID patched to NEO-CLN or to N 0 O 0 G 0 O 0; the hidden-programs build: card utility with COPY between two cards, write-protected card, controller test; NAM-1975: HOW_TO_PLAY, and HOW_TO_PLAY with the timer interrupt forced on; Magician Lord: start; King of the Monsters 2: P2 join, continue, co-op start; King of the Monsters: co-op start; League Bowling: game type choice (CREDIT_DOWN), blank card (CARD_ERROR formats it), write-protected card; Riding Hero, Top Player's Golf, Alpha Mission II: soft DIP editor; Sengoku 2 and no cartridge: the 1M card cabinet backup with an emulated card; forced (`tools/fault_scenarios.py`): the 9 boot errors and the AES form, the debug monitor (test build, every command), the checksum slot and the card fill loop (test builds; also on emulated 16-bit and type $80 cards), CREDIT_DOWN in Top Player's Golf and Baseball Stars with the US country code, the FBI and JAPAN ONLY screens after the eyecatcher): 8,259 of 9,278 instructions ran (89.0 %), 6,563 without the forced runs; nothing ran outside the static trace. All 8 CARD functions and HOW_TO_PLAY ran; the work RAM test loop ran (all hard DIPs on). Never run: the monitor entries for MONITOR ENTRY, uninitialised and spurious interrupts, the older power-on tests (`PowerOnTestOld`), `ChecksumCompare` and the older cabinet page `CabinetSettingsOld` (219 instructions nothing reaches) |
 | L3 names | 586 routines, tables and data blocks named (C 555, I 0, W 31) in `symbols/rom_names.csv`; every I and RAM I with its doubt and how to settle it in `symbols/doubts.csv`: the 17 BIOS call slots (wiki names, W) and their targets, and the 8 CARD functions; all ran in MAME (SYSTEM_INT2 only when forced, the checksum slot only from a test build); boot path, system modes and the hand-off to the game, VBlank and SYSTEM_IO, start buttons, credits and their deduction, slot switching, calendar chip (and the NEO-CLN cartridge calendar), test mode (every routine, table and text of `test_mode.s`), the 1M card cabinet backup, hardware test, the unreferenced controller test and memory card utility, the boot errors, the debug monitor, the card error handlers, the card format and file system helpers (three card types), the slot scan and slot table merge, coins and the software clock, the controller reading, the MESS_OUT command handlers, the most-called helpers (C from code reading, MAME screens and coverage); some I. Only the 1,043 `loc_` labels (branch targets inside routines) are still automatic: no `sub_`, `dat_` or `tbl_` left |
-| L4 RAM and registers | done: no raw RAM, register or cartridge-header operand left; `x(a5)` written `(NAME-A5_BASE,a5)`; backup RAM through a4 = `$D08000` written `(NAME-A4_BASE,a4)`, a4 proven by the generator or, for the 8 cabinet row handlers reached through a table, by reading the callers (`a4` hints). All 274 RAM names used are defined (274 names over 227 addresses; 14 scoped rows reuse a name on another range): `symbols/ram.csv` has 160 names (W 60 from the NeoGeoDev wiki, C 100, I 0) and `symbols/ram_scoped.csv` 128 names valid in one part of the code only (`symbols/ram_scoped.csv`: the BIOS reuses `$10FC00-$10FD7F` and the card screen variables per screen). Backup RAM map above; 18 cartridge header fields named |
+| L4 RAM and registers | done: no raw RAM, register or cartridge-header operand left; `x(a5)` written `(NAME-A5_BASE,a5)`; backup RAM through a4 = `$D08000` written `(NAME-A4_BASE,a4)`, a4 proven by the generator or, for the 8 cabinet row handlers reached through a table, by reading the callers (`a4` hints). All 274 RAM names used are defined (274 names over 227 addresses; 14 scoped rows reuse a name on another range): `symbols/ram.csv` has 160 names (W 60 from the NeoGeoDev wiki, C 100, I 0) and `symbols/ram_scoped.csv` 128 names valid in one part of the code only (`symbols/ram_scoped.csv`: the BIOS reuses `$10FC00-$10FD7F` and the card screen variables per screen). backup RAM map in `docs/backup_ram.md`; 18 cartridge header fields named |
 | L5 editable tree | done: 14 modules (`symbols/modules.csv`), no numeric ROM address left, free space as `.org`. Relocation proven in MAME (`tools/relocation_test.py`): with two NOPs at `Reset` and a new routine called from `TestMenu`, 38,961 bytes move and the BIOS still boots, plays the boot animation, starts Sengoku 2, runs the test menu (with the new line) and the hardware test |
 | L6 understanding | started: boot sequence, every test-mode and hardware-test screen (with their settings), the 1M card cabinet backup, the hidden programs, card save/load/delete and card errors, boot errors, the debug monitor, HOW_TO_PLAY, CREDIT_DOWN and SYSTEM_INT2 run in MAME and linked to their routines (README sections above); screen texts match the ROM text tables (for example book keeping "CABINET/COIN" at `$C1AEB2`); written reference in [`docs/`](docs/README.md), 10 pages (boot, game contract, credits, calendar, memory card, test mode, interrupts, sound commands, the board ROMs, the other SNK versions) |
 

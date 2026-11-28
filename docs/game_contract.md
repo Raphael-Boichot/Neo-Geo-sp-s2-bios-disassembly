@@ -106,7 +106,10 @@ bytes whose high nibble is the default and low nibble the number of choices, the
   Lord) and the cabinet's DEMO SOUND is WITHOUT (`DemoSoundOff`), the first option byte
   (`BIOS_GAME_DIP_06`) is set to 1. Magician Lord's first option is its own DEMO SOUND, 1 = OFF (its
   soft DIP block, NGH 0005). So the cabinet setting silences this game, which would otherwise ignore
-  it (C for the code and the layout; not run in MAME).
+  it (C for the code and the layout; not run in MAME). Other games read the setting themselves at
+  `$D00046` (MAME access logs: Sengoku 2, League Bowling, Baseball Stars, Top Player's Golf; C), which
+  is why only Magician Lord needs the patch (I). Sengoku 2 also reads `Credits` and `Credits2` there
+  ([backup_ram.md](backup_ram.md)).
 
 ## Backup data
 

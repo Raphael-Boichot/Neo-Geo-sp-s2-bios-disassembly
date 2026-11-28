@@ -6,33 +6,33 @@
 	dc.l	loc_C00408
 	dc.l	loc_C0040E
 	dc.l	loc_C00414
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
 	dc.l	loc_C0041A
 	dc.l	loc_C00420
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
 	dc.l	loc_C0042C
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
 	dc.l	loc_C00432
 	dc.l	SYSTEM_INT1
 	dc.l	SYSTEM_INT2
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
-	dc.l	loc_C00426
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
+	dc.l	ExceptionReset
 | SystemRomChecksum [W] checksum byte of the system ROM (NeoGeoDev wiki, SP-E: $4D here; the byte after it is the same); compared by the power-on test
 SystemRomChecksum:
 	dc.b	0x4D,0x4D
@@ -59,7 +59,8 @@ loc_C0041A:
 	jmp	(Reset).l	| C0041A  vector 8, privilege violation
 loc_C00420:
 	jmp	(Reset).l	| C00420  vector 9, trace
-loc_C00426:
+| ExceptionReset [C] jmp Reset shared by the exception vectors 5-7, 10-14, 16-23 and 27-63 (every exception the release does not handle)
+ExceptionReset:
 	jmp	(Reset).l	| C00426  vectors 5-7, 10-14, 16-23, 27-63: every other exception
 loc_C0042C:
 	jmp	(Reset).l	| C0042C  vector 15, uninitialised interrupt
@@ -101,27 +102,27 @@ HOW_TO_PLAY:
 | CHECKSUM_LOOP [W] wiki: calc a checksum and loop forever
 CHECKSUM_LOOP:
 	jmp	(ChecksumLoop).l	| C0047A
-	jmp	(loc_C004DA,pc)	| C00480  11 unused call slots up to $C004BC, each jmp to an rts; the same in all 19 SNK system ROMs
+	jmp	(UnusedSlotReturn,pc)	| C00480  11 unused call slots up to $C004BC, each jmp to an rts; the same in all 19 SNK system ROMs
 	nop	| C00484
-	jmp	(loc_C004DA,pc)	| C00486
+	jmp	(UnusedSlotReturn,pc)	| C00486
 	nop	| C0048A
-	jmp	(loc_C004DA,pc)	| C0048C
+	jmp	(UnusedSlotReturn,pc)	| C0048C
 	nop	| C00490
-	jmp	(loc_C004DA,pc)	| C00492
+	jmp	(UnusedSlotReturn,pc)	| C00492
 	nop	| C00496
-	jmp	(loc_C004DA,pc)	| C00498
+	jmp	(UnusedSlotReturn,pc)	| C00498
 	nop	| C0049C
-	jmp	(loc_C004DA,pc)	| C0049E
+	jmp	(UnusedSlotReturn,pc)	| C0049E
 	nop	| C004A2
-	jmp	(loc_C004DA,pc)	| C004A4
+	jmp	(UnusedSlotReturn,pc)	| C004A4
 	nop	| C004A8
-	jmp	(loc_C004DA,pc)	| C004AA
+	jmp	(UnusedSlotReturn,pc)	| C004AA
 	nop	| C004AE
-	jmp	(loc_C004DA,pc)	| C004B0
+	jmp	(UnusedSlotReturn,pc)	| C004B0
 	nop	| C004B4
-	jmp	(loc_C004DA,pc)	| C004B6
+	jmp	(UnusedSlotReturn,pc)	| C004B6
 	nop	| C004BA
-	jmp	(loc_C004DA,pc)	| C004BC
+	jmp	(UnusedSlotReturn,pc)	| C004BC
 	nop	| C004C0
 | FIX_CLEAR [W] BIOS call table slot (NeoGeoDev wiki BIOS calls)
 FIX_CLEAR:
@@ -135,6 +136,7 @@ MESS_OUT:
 | CONTROLLER_SETUP [W] BIOS call table slot (NeoGeoDev wiki BIOS calls)
 CONTROLLER_SETUP:
 	jmp	(ControllerSetup).l	| C004D4
-loc_C004DA:
+| UnusedSlotReturn [C] rts reached by the 11 reserved BIOS call slots $C00480-$C004BC (jmp here), the same in all 19 SNK system ROMs
+UnusedSlotReturn:
 	rts	| C004DA
 	.org	0x02000,0xFF	| C004DC-C01FFF free (6948 bytes)

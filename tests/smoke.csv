@@ -1,0 +1,7 @@
+scenario,frame,screen,mask,sha1
+boot,300,start-up screen (the logo animation begins),,b24eb6b53bfb7aba5f02ae74f38140ac3d8797f8
+boot,600,"eyecatcher: NEO-GEO, MAX 330 MEGA / PRO-GEAR SPEC, SNK",,d2784e2c036951a96b79c677082b9e9097617a34
+boot,1140,Sengoku 2 title (the game runs),,35290ad4d5900b25d4b048932836f82e478e3cfd
+boot,1680,Sengoku 2 demo,,9eed3799796dd50a210d90f71c441d17542b558d
+test_mode,360,test menu (date line masked),0 192 319 208,f525c167cd6240a40205dbd052f641f005d2e101
+test_mode,480,hardware test crosshatch (A on HARDWARE TEST),,8bca8569cc9098d4004808e05050d007273c4c81

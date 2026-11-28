@@ -29,7 +29,7 @@ SLOTS = {'loc_C00408': 'MonitorAddressError',      # bus error
          'loc_C00414': 'MonitorIllegal',           # illegal instruction
          'loc_C0041A': 'MonitorPrivilege',         # privilege violation
          'loc_C00420': 'MonitorTrace',             # trace
-         'loc_C00426': 'MonitorUnassigned',        # zero divide, CHK, TRAPV, line A/F, traps
+         'ExceptionReset': 'MonitorUnassigned',      # zero divide, CHK, TRAPV, line A/F, traps
          'loc_C0042C': 'MonitorUninitialized',     # uninitialised interrupt
          'loc_C00432': 'MonitorSpurious'}          # spurious interrupt
 STUBS = {'illegal': '\tillegal\n',

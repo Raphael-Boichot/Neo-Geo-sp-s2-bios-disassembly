@@ -84,25 +84,26 @@ TestMenu:
 	subq.b	#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)	| C190D0
 	move.w	(WorkIndex-A5_BASE,a5),(WorkIndexNew-A5_BASE,a5)	| C190D4
 	jsr	(TestMenuDrawCursor,pc)	| C190DA
-loc_C190DE:
+| TestMenuLoop [C] TestMenu frame loop: WaitFrame, Up/Down move the cursor, A selects (TestMenuSelect)
+TestMenuLoop:
 	jsr	(WaitFrame,pc)	| C190DE  each frame: A selects
 	move.b	(BIOS_P1CHANGE-A5_BASE,a5),d0	| C190E2
 	btst.b	#0x4,d0	| C190E6
 	bne.w	TestMenuSelect	| C190EA
 	andi.b	#0x3,d0	| C190EE  up / down over the 7 lines
-	beq.b	loc_C190DE	| C190F2
+	beq.b	TestMenuLoop	| C190F2
 	moveq	#0x1,d1	| C190F4
 	andi.b	#0x2,d0	| C190F6
 	bne.b	loc_C190FE	| C190FA
 	moveq	#-0x1,d1	| C190FC
 loc_C190FE:
 	add.w	(WorkIndex-A5_BASE,a5),d1	| C190FE
-	bmi.b	loc_C190DE	| C19102
+	bmi.b	TestMenuLoop	| C19102
 	cmpi.w	#0x7,d1	| C19104
-	bcc.b	loc_C190DE	| C19108
+	bcc.b	TestMenuLoop	| C19108
 	move.w	d1,(WorkIndexNew-A5_BASE,a5)	| C1910A
 	jsr	(TestMenuDrawCursor,pc)	| C1910E
-	bra.b	loc_C190DE	| C19112
+	bra.b	TestMenuLoop	| C19112
 | TestMenuDrawCursor [C] erases the cursor at the old line, copies WorkIndexNew to WorkIndex, draws it at the new line
 TestMenuDrawCursor:
 	addq.b	#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)	| C19114
@@ -290,10 +291,10 @@ CodeNumberWrite:
 	clr.w	(BIOS_CRDSIZE-A5_BASE,a5)	| C193C8
 	jsr	(Card,pc)	| C193CC
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C193D0
-	beq.w	loc_C19546	| C193D4  a normal data card (result 0): THIS CARD IS INVALID.
+	beq.w	CodeNumberCardInvalid	| C193D4  a normal data card (result 0): THIS CARD IS INVALID.
 	move.b	(CardHeaderType-A5_BASE,a5),d0	| C193D8  the header type byte: $0x invalid,
 	andi.b	#0xF0,d0	| C193DC
-	beq.w	loc_C19546	| C193E0
+	beq.w	CodeNumberCardInvalid	| C193E0
 	cmpi.b	#0x20,d0	| C193E4  $2x: already a 1M cabinet card, only the code is written
 	beq.w	loc_C194BE	| C193E8
 	moveq	#0x0,d0	| C193EC  otherwise: is it a 1M RAM card? card writable
@@ -306,7 +307,7 @@ CodeNumberWrite:
 	move.w	#0x5555,(a0)	| C1940E  16 bits wide ($5555 / $AAAA on adjacent words)?
 	move.w	#0xAAAA,0x2(a0)	| C19412
 	cmpi.w	#0x5555,(a0)	| C19418
-	bne.w	loc_C19546	| C1941C
+	bne.w	CodeNumberCardInvalid	| C1941C
 	move.w	#0xFFFF,d6	| C19420  then $5555, $AAAA and address tests over 64K words
 	lea.l	(REG_DIPSW).l,a3	| C19424
 	move.w	#0x5555,d0	| C1942A
@@ -322,7 +323,7 @@ loc_C1943E:
 	move.b	d0,(a3)	| C1943E
 	move.w	(a0)+,d1	| C19440
 	cmp.w	d0,d1	| C19442
-	bne.w	loc_C19546	| C19444
+	bne.w	CodeNumberCardInvalid	| C19444
 	dbra	d7,loc_C1943E	| C19448
 	move.w	#0xAAAA,d0	| C1944C
 	move.w	d6,d7	| C19450
@@ -337,7 +338,7 @@ loc_C19460:
 	move.b	d0,(a3)	| C19460
 	move.w	(a0)+,d1	| C19462
 	cmp.w	d0,d1	| C19464
-	bne.w	loc_C19546	| C19466
+	bne.w	CodeNumberCardInvalid	| C19466
 	dbra	d7,loc_C19460	| C1946A
 	move.w	#0x7FFF,d7	| C1946E
 	movea.l	a6,a0	| C19472
@@ -353,7 +354,7 @@ loc_C19484:
 	move.l	a0,d1	| C19486
 	move.l	(a0)+,d0	| C19488
 	cmp.l	d0,d1	| C1948A
-	bne.w	loc_C19546	| C1948C
+	bne.w	CodeNumberCardInvalid	| C1948C
 	dbra	d7,loc_C19484	| C19490
 	lea.l	0x40(a6),a0	| C19494  format it: NEO-GEO at +$40, the region,
 	lea.l	(Card1MIdText,pc),a1	| C19498
@@ -401,7 +402,8 @@ loc_C1953C:
 	jsr	(WaitFrame,pc)	| C1953C
 	dbra	d7,loc_C1953C	| C19540
 	rts	| C19544
-loc_C19546:
+| CodeNumberCardInvalid [C] CodeNumberWrite: THIS CARD IS INVALID. (Japanese or English text by SystemRegion)
+CodeNumberCardInvalid:
 	lea.l	(CardInvalidTextJp,pc),a1	| C19546  THIS CARD IS INVALID.
 	tst.b	(SystemRegion).l	| C1954A
 	beq.b	loc_C19526	| C19550
@@ -1425,7 +1427,8 @@ loc_C1A2F8:
 loc_C1A31A:
 	move.w	(SoftDipRowNew-A5_BASE,a5),(SoftDipRow-A5_BASE,a5)	| C1A31A  the cursor
 	jsr	(SoftDipCursor,pc)	| C1A320
-loc_C1A324:
+| SoftDipEditorLoop [C] SoftDipEditor frame loop: WaitFrame, the keys; C saves and returns
+SoftDipEditorLoop:
 	jsr	(WaitFrame,pc)	| C1A324  each frame: C saves and returns
 	move.b	(BIOS_P1CHANGE-A5_BASE,a5),d0	| C1A328
 	move.b	d0,d1	| C1A32C
@@ -1440,7 +1443,7 @@ loc_C1A324:
 loc_C1A348:
 	add.w	(SoftDipRow-A5_BASE,a5),d1	| C1A348
 	cmp.w	(SoftDipRowCount-A5_BASE,a5),d1	| C1A34C
-	bcc.b	loc_C1A324	| C1A350
+	bcc.b	SoftDipEditorLoop	| C1A350
 	move.w	d1,(SoftDipRowNew-A5_BASE,a5)	| C1A352
 	move.w	(SoftDipRow-A5_BASE,a5),d0	| C1A356
 	eor.w	d1,d0	| C1A35A
@@ -1467,7 +1470,7 @@ loc_C1A386:
 	bcc.b	loc_C1A3A2	| C1A39C
 	jsr	(SoftDipDrawValue,pc)	| C1A39E
 loc_C1A3A2:
-	bra.b	loc_C1A324	| C1A3A2
+	bra.b	SoftDipEditorLoop	| C1A3A2
 loc_C1A3A4:
 	move.w	(SoftDipRow-A5_BASE,a5),d6	| C1A3A4  left / right on a time row: minutes or seconds
 	lea.l	(BIOS_GAME_DIP-A5_BASE,a5),a1	| C1A3A8
@@ -1481,11 +1484,11 @@ loc_C1A3A4:
 	beq.w	loc_C1A3D6	| C1A3C4
 	bchg.b	#0x0,(SoftDipTimeColumnLo-A5_BASE,a5)	| C1A3C8
 	jsr	(SoftDipDrawValue,pc)	| C1A3CE
-	bra.w	loc_C1A324	| C1A3D2
+	bra.w	SoftDipEditorLoop	| C1A3D2
 loc_C1A3D6:
 	move.b	(BIOS_P1REPEAT-A5_BASE,a5),d0	| C1A3D6  A / B (with repeat) change the value:
 	andi.b	#0x30,d0	| C1A3DA
-	beq.w	loc_C1A324	| C1A3DE
+	beq.w	SoftDipEditorLoop	| C1A3DE
 	cmpi.w	#0x2,d5	| C1A3E2
 	bcs.w	loc_C1A42C	| C1A3E6
 	beq.w	loc_C1A47C	| C1A3EA
@@ -1511,7 +1514,7 @@ loc_C1A41A:
 loc_C1A420:
 	move.b	d1,(a1,d3.w)	| C1A420
 	jsr	(SoftDipDrawValue,pc)	| C1A424
-	bra.w	loc_C1A324	| C1A428
+	bra.w	SoftDipEditorLoop	| C1A428
 loc_C1A42C:
 	move.w	0x2(a6,d6.w),d6	| C1A42C  a time: + 1 / - 1 in BCD,
 	moveq	#0x1,d1	| C1A430
@@ -1543,7 +1546,7 @@ loc_C1A46A:
 	move.b	d0,0x1(a1,d6.w)	| C1A470
 loc_C1A474:
 	jsr	(SoftDipDrawValue,pc)	| C1A474
-	bra.w	loc_C1A324	| C1A478
+	bra.w	SoftDipEditorLoop	| C1A478
 loc_C1A47C:
 	moveq	#0x1,d1	| C1A47C  count 1: 1-99, 100 shown as INFINITE (stored $64)
 	andi.b	#0x10,d0	| C1A47E
@@ -1558,7 +1561,7 @@ loc_C1A48A:
 	bcc.b	loc_C1A48A	| C1A492
 	move.b	d0,0x4(a1)	| C1A494
 	jsr	(SoftDipDrawValue,pc)	| C1A498
-	bra.w	loc_C1A324	| C1A49C
+	bra.w	SoftDipEditorLoop	| C1A49C
 loc_C1A4A0:
 	moveq	#0x1,d1	| C1A4A0  count 2: 0-100 (0 WITHOUT, 100 INFINITE)
 	andi.b	#0x10,d0	| C1A4A2
@@ -1572,7 +1575,7 @@ loc_C1A4AE:
 	bcc.b	loc_C1A4AE	| C1A4B4
 	move.b	d0,0x5(a1)	| C1A4B6
 	jsr	(SoftDipDrawValue,pc)	| C1A4BA
-	bra.w	loc_C1A324	| C1A4BE
+	bra.w	SoftDipEditorLoop	| C1A4BE
 | SoftDipDrawValue [C] SoftDipEditor: draws the value of row SoftDipRow (time mm:ss, count or INFINITE/WITHOUT, list choice)
 SoftDipDrawValue:
 	addq.b	#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)	| C1A4C2

@@ -58,6 +58,11 @@ source:
 consistency:
 	$(PY) tools/check_repo.py
 
+# MAME smoke test of the four built ROMs: boot, eyecatcher, Sengoku 2, test menu, hardware test
+# (MAME and MAME_ROMS as in HOWTO.md; tools/smoke_test.py --update after a deliberate change)
+smoke: build/sp-s2.sp1 build/sfix.sfix build/000-lo.lo build/sm1.sm1
+	$(PY) tools/smoke_test.py
+
 # regenerate sm1/src/sm1.asm from the sound ROM, sm1/names.csv and sm1/hints.txt
 sm1-source:
 	$(PY) tools/sm1.py source $(SM1)
@@ -69,4 +74,4 @@ sfix-source:
 clean:
 	rm -rf build
 
-.PHONY: all check fixsum source sfix-source sm1-source consistency clean
+.PHONY: all check fixsum source sfix-source sm1-source consistency smoke clean

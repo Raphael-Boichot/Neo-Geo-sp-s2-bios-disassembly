@@ -32,6 +32,13 @@ UNUSED = [(0xD00036, 0xD00038, '(cleared with the coin block)'), (0xD00106, 0xD0
           (0xD001B2, 0xD00200, 'unused'), (0xD0A4A0, 0xD10000, 'unused')]
 
 
+def inner_labels():
+    """Names of symbols/rom_names.csv whose note starts "in Routine:": a loop head or exit inside a routine,
+    so an access there belongs to that routine."""
+    return {r['name'] for r in csv.DictReader(open(os.path.join(R, 'symbols', 'rom_names.csv')))
+            if re.match(r'in [A-Z]\w+:', r['note'])}
+
+
 def code_labels():
     code = set()
     for f in glob.glob(os.path.join(R, 'src', '*.s')):
@@ -40,7 +47,7 @@ def code_labels():
             m = re.match(r'^([A-Z]\w+):$', l)
             if m and re.match(r'\t[a-z]', L[i + 1]) and not L[i + 1].startswith(('\tdc', '\t.')):
                 code.add(m.group(1))
-    return code
+    return code - inner_labels()
 
 
 MD = os.path.join(R, 'docs', 'backup_ram.md')
@@ -49,12 +56,13 @@ MD_START, MD_END = '<!-- bram_access table: tools/bram_access.py --md -->', '<!-
 
 def code_refs():
     """name -> code routines (code labels only) whose instructions name it in src/, bulk routines left out."""
-    code, refs, cur = code_labels(), collections.defaultdict(set), None
+    code, inner, refs, cur = code_labels(), inner_labels(), collections.defaultdict(set), None
     for f in sorted(glob.glob(os.path.join(R, 'src', '*.s'))):
         for ln in open(f):
             m = re.match(r'^([A-Z]\w+):', ln)
             if m:
-                cur = m.group(1) if m.group(1) in code else None
+                if m.group(1) not in inner:
+                    cur = m.group(1) if m.group(1) in code else None
             elif cur and ln.startswith('\t') and not ln.startswith(('\tdc', '\t.')):
                 for n in re.findall(r'\b([A-Z][A-Za-z0-9]+)\b', ln.split('|')[0]):
                     refs[n].add(cur)

@@ -30,7 +30,7 @@ def edit(old, new):
     files[hits[0]] = files[hits[0]].replace(old, new)
 
 
-edit('Reset:\n', 'Reset:\n\tnop\n\tnop\n')
+edit('\nReset:\n', '\nReset:\n\tnop\n\tnop\n')
 edit('\t.org\t0x11000,0xFF', '''CustomMenuLine:                         | added: one MESS_OUT line under the menu
 \taddq.b\t#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)
 \tmovea.l\t(BIOS_MESS_POINT-A5_BASE,a5),a0
@@ -44,8 +44,8 @@ CustomText:                             | command 3: VRAM address, then text up 
 \tdc.b\t0xFF,0x00,0x00
 \t.even
 \t.org\t0x11000,0xFF''')
-edit('TestMenu:\n\tjsr\t(sub_C13A3C,pc)\t| C19072\n',
-     'TestMenu:\n\tjsr\t(sub_C13A3C,pc)\t| C19072\n\tjsr\t(CustomMenuLine).l\n')
+edit('TestMenu:\n\tjsr\t(ClearFixLayer,pc)\t| C19072\n',
+     'TestMenu:\n\tjsr\t(ClearFixLayer,pc)\t| C19072\n\tjsr\t(CustomMenuLine).l\n')
 for f, txt in files.items():
     open(os.path.join(out, f), 'w').write(txt)
 

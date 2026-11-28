@@ -632,7 +632,7 @@ loc_C17986:
 	move.b	d0,(REG_DIPSW).l	| C17986  check the $55s
 	move.w	(a0)+,d1	| C1798C
 	cmp.b	d1,d0	| C1798E
-	bne.w	loc_C17A0C	| C17990
+	bne.w	HwTestMemCardError	| C17990
 	dbra	d7,loc_C17986	| C17994
 	move.w	#0x7FF,d7	| C17998
 	movea.l	a1,a0	| C1799C
@@ -647,7 +647,7 @@ loc_C179B4:
 	move.b	d0,(REG_DIPSW).l	| C179B4  check the $AAs
 	move.w	(a0)+,d1	| C179BA
 	cmp.b	d1,d0	| C179BC
-	bne.w	loc_C17A0C	| C179BE
+	bne.w	HwTestMemCardError	| C179BE
 	dbra	d7,loc_C179B4	| C179C2
 	movea.l	a1,a0	| C179C6  address test: high byte, then low byte of each word's address
 	move.w	#0x3FF,d7	| C179C8
@@ -668,14 +668,15 @@ loc_C179E6:
 	lsr.w	#0x8,d2	| C179F0
 	move.w	(a0)+,d0	| C179F2
 	cmp.b	d0,d2	| C179F4
-	bne.w	loc_C17A0C	| C179F6
+	bne.w	HwTestMemCardError	| C179F6
 	move.w	(a0)+,d0	| C179FA
 	cmp.b	d0,d3	| C179FC
-	bne.w	loc_C17A0C	| C179FE
+	bne.w	HwTestMemCardError	| C179FE
 	dbra	d7,loc_C179E6	| C17A02
 	lea.l	(MemCardTestOkText,pc),a1	| C17A06  all passed: TEST OK
 	bra.b	loc_C17A10	| C17A0A
-loc_C17A0C:
+| HwTestMemCardError [C] HwTestMemCardFrame: a mismatch, TEST ERROR, then the card is locked again
+HwTestMemCardError:
 	lea.l	(MemCardTestErrorText,pc),a1	| C17A0C  a mismatch: TEST ERROR
 loc_C17A10:
 	move.b	d0,(REG_CRDLOCK2).l	| C17A10  lock the card again

@@ -1281,16 +1281,17 @@ Card1MSaveCabinet:
 	cmpi.b	#0x1,(BIOS_SYSRET_STATUS-A5_BASE,a5)	| C12A18  only on the eyecatcher (status 1) or the title/demo (user mode 1)
 	beq.b	loc_C12A28	| C12A1E
 	cmpi.b	#0x1,(BIOS_USER_MODE-A5_BASE,a5)	| C12A20
-	bne.b	loc_C12A34	| C12A26
+	bne.b	Card1MSaveCabinetDone	| C12A26
 loc_C12A28:
 	move.b	(REG_STATUS_B).l,d0	| C12A28  and with a memory card in
 	andi.b	#0x30,d0	| C12A2E
 	beq.b	loc_C12A36	| C12A32
-loc_C12A34:
+| Card1MSaveCabinetDone [C] exit of Card1MSaveCabinet: not the title or demo, no SELECT P1, or no matching 1M card
+Card1MSaveCabinetDone:
 	rts	| C12A34
 loc_C12A36:
 	btst.b	#0x1,(BIOS_STATCHANGE_RAW-A5_BASE,a5)	| C12A36  SELECT P1 pressed
-	beq.b	loc_C12A34	| C12A3C
+	beq.b	Card1MSaveCabinetDone	| C12A3C
 	lea.l	(BramA4Base).l,a4	| C12A3E
 	lea.l	(0x800000).l,a6	| C12A44  the card: NEO-GEO at +$40, one letter per 4 bytes
 	lea.l	0x40(a6),a0	| C12A4A
@@ -1299,25 +1300,25 @@ loc_C12A36:
 loc_C12A54:
 	move.w	(a0),d0	| C12A54
 	cmp.b	(a1)+,d0	| C12A56
-	bne.b	loc_C12A34	| C12A58
+	bne.b	Card1MSaveCabinetDone	| C12A58
 	addq.l	#0x4,a0	| C12A5A
 	dbra	d7,loc_C12A54	| C12A5C
 	move.w	0x10(a6),d0	| C12A60  type byte $2x: a 1M cabinet card
 	andi.b	#0xF0,d0	| C12A64
 	cmpi.b	#0x20,d0	| C12A68
-	bne.b	loc_C12A34	| C12A6C
+	bne.b	Card1MSaveCabinetDone	| C12A6C
 	move.l	(CodeNumber-A4_BASE,a4),d0	| C12A6E  its code number must be this board's
 	cmp.l	0x70(a6),d0	| C12A72
-	bne.b	loc_C12A34	| C12A76
+	bne.b	Card1MSaveCabinetDone	| C12A76
 	move.w	(CabinetNumber-A4_BASE,a4),d0	| C12A78  this board already has a cabinet number: save over it, if the card knows it
 	bmi.w	loc_C12A8A	| C12A7C
 	cmp.w	0x74(a6),d0	| C12A80
-	bhi.b	loc_C12A34	| C12A84
+	bhi.b	Card1MSaveCabinetDone	| C12A84
 	bra.w	loc_C12ACA	| C12A86
 loc_C12A8A:
 	move.w	0x74(a6),d0	| C12A8A  no number yet: the card's next free one, up to 10 cabinets
 	cmpi.w	#0xA,d0	| C12A8E
-	bcc.b	loc_C12A34	| C12A92
+	bcc.b	Card1MSaveCabinetDone	| C12A92
 	move.w	#0x2700,sr	| C12A94  interrupts off; card writable
 	moveq	#0x0,d7	| C12A98
 	move.b	d7,(REG_CRDNORMAL).l	| C12A9A

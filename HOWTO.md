@@ -143,6 +143,15 @@ and tap `P1 Left` then `P1 A` while the SAVE prompt shows (`KEYS=` as in `mame_r
 saves SENGOKU2 SAVE DATA through CARD function 3. A new game with that card offers LOAD (YES is the
 default, A loads). Load states with `-state_directory DIR -state NAME`.
 
+### Smoke test (`make smoke`)
+
+`make smoke` puts the four built ROMs into a temporary copy of `neogeo.zip` (under `build/`), runs
+Sengoku 2 twice headless (boot, then the test mode with A on HARDWARE TEST) with `SHOTS=` frame lists
+of `mame_run.lua`, and compares six screens with the pixel SHA-1 in `tests/smoke.csv`. The test menu
+shows today's date, so that line is blacked out before hashing (the `mask` column). Same
+`MAME` and `MAME_ROMS` as above; needs Pillow. After a deliberate change to what the screens show, look
+at the pictures and run `python3 tools/smoke_test.py --update`.
+
 ## 8. Code coverage in MAME
 
 ```

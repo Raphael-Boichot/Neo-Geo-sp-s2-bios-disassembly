@@ -11,7 +11,7 @@ names and a written reference, steps 1-7) is done; step 8, a custom system ROM, 
 | L0 rebuild | done: byte-identical, boot checksum `$4D` |
 | L1 every byte typed | done: code 33,046 B, data 21,303 B, free 76,723 B |
 | L2 traced and run | 9,278 instructions traced; 8,259 ran in MAME (89.0 %) over 94 scenarios, 6,563 without the forced ones; nothing ran outside the trace |
-| L3 names | 586 names (C 555, I 0, W 31), the 0 I and 0 RAM I in `symbols/doubts.csv`; 1,043 automatic labels left, all `loc_` |
+| L3 names | 604 names (C 573, I 0, W 31), the 0 I and 0 RAM I in `symbols/doubts.csv`; 1,017 automatic labels left, all `loc_` |
 | L4 RAM and registers | done: 274 RAM names over 227 addresses, nothing automatic (160 global names on 160 addresses, 128 scoped rows on 67 addresses; 14 rows reuse a name), no raw operand left, every a4 access proven |
 | L5 editable tree | done: 14 modules, all ROM addresses symbolic, relocation proven in MAME; the board fix ROM `sfix.sfix` rebuilt from 16 tile sheets (`gfx/sfix/`) |
 | L6 understanding | written reference done: 11 pages in [`docs/`](docs/README.md) (boot, game contract, credits, calendar, memory card, test mode, interrupts, sound, board ROMs, backup RAM, other versions); no doubt left |
@@ -89,7 +89,9 @@ builds; `tools/fault_scenarios.py` (40 scenarios) says which runs are forced.
   - [x] `test_mode.s`: all 92 routines, tables and texts, `CodeNumberDraw` renamed (it was `TestCodeNumberCard`)
 - [x] Every `dat_` and `tbl_` named (0 left): text tables, menu tables, palettes, sprite data; the FBI and
       JAPAN ONLY screens found among them (run forced, `eyecatcher_us`, `eyecatcher_japan`)
-- [ ] `loc_` stay automatic unless a name helps reading (loop heads, error exits)
+- [x] `loc_` stay automatic unless a name helps reading: 18 named (among the most branched-to, those that read
+      better with a name: frame loops, shared exits, error paths, `ExceptionReset`, `UnusedSlotReturn`);
+      inner ones carry "in Routine:" in their note so the backup RAM table keeps the routine
 - [x] Review the 67 I names: 51 confirmed (the 16-bit and type $80 card forms run on emulated cards,
       `card_word_*` and `card_sparse_*`; the slot table merge run over three boots, `slots_*`; the rest by
       a full code read and their runs); `SelectSlot` renamed `RegisterNewGame`, `MvsLedUpdate` renamed
@@ -204,10 +206,11 @@ From an outside review of the tools (2026-11-21), each point checked against the
 - [x] Tracer conflicts and speculative entries printed by `tools/stats.py`; `make consistency` fails on a
       conflict or on a speculative entry outside the 16 known ones
 - [x] Licence: the ROM contents (`src/`, `sm1/src/`, `gfx/sfix/`, rebuilt images) are SNK's, not GPL
-- [ ] BIOS call scan of every program ROM bank (`tools/scan_bios_calls.py` reads the first P ROM only;
-      code in a second bank is not scanned)
-- [ ] Optional: a MAME smoke run (boot, test menu, hardware test, one game) as a check target, with the
-      expected screens compared
+- [x] BIOS call scan of every program ROM bank (`tools/scan_bios_calls.py` reads P1 and P2): none of the
+      seven sets with a P2 has a BIOS call reference in it, so the counts of README stand
+- [x] MAME smoke run as a check target: `make smoke` (`tools/smoke_test.py`) runs the four built ROMs
+      in MAME and compares six screens (start-up, eyecatcher, Sengoku 2 title and demo, test menu with
+      its date masked, hardware test) with the pixel hashes of `tests/smoke.csv`; deterministic over runs
 - [ ] Not possible here: checks on a real board (cards, calendar, backup RAM timing), and the cartridge
       link (MAME 0.264 has no HD6301)
 

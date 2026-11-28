@@ -123,13 +123,13 @@ loc_C1345A:
 	rts	| C13468
 loc_C1346A:
 	lea.l	(CardNoDataText,pc),a4	| C1346A  result $81 on a load: NO DATA FOR THIS GAME.
-	bra.w	loc_C13500	| C1346E
+	bra.w	CardErrorShowMessage	| C1346E
 loc_C13472:
 	lea.l	(CardErrorText,pc),a4	| C13472  result $83: ERROR ON MEMORY CARD.
-	bra.w	loc_C13500	| C13476
+	bra.w	CardErrorShowMessage	| C13476
 loc_C1347A:
 	lea.l	(CardWriteProtectedText,pc),a4	| C1347A  result $85: MEMORY CARD WRITE PROTECTED.
-	bra.w	loc_C13500	| C1347E
+	bra.w	CardErrorShowMessage	| C1347E
 | CardNoDataText [C] NO DATA FOR THIS GAME.
 CardNoDataText:
 	dc.b	0x00,0x03,0x71,0x4A,0x01,0x08
@@ -150,7 +150,8 @@ PushAnyButtonText:
 	dc.b	0x00,0x03,0x71,0x4E,0x01,0x08
 	.ascii	"PUSH ANY BUTTON."
 	dc.b	0xFF,0xFF,0x00,0x00
-loc_C13500:
+| CardErrorShowMessage [C] CARD_ERROR handlers: keep the game's screen (CardErrorSaveScreen), show the message in a4 and PUSH ANY BUTTON.
+CardErrorShowMessage:
 	jsr	(CardErrorSaveScreen,pc)	| C13500  keep the game's screen, then the message and PUSH ANY BUTTON.
 	addq.b	#0x1,(BIOS_MESS_BUSY).l	| C13504
 	movea.l	(BIOS_MESS_POINT-A5_BASE,a5),a0	| C1350A
@@ -194,7 +195,7 @@ loc_C13572:
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C13582
 	beq.b	loc_C13590	| C13586
 	lea.l	(CardCannotFormatText,pc),a4	| C13588  failed: THIS MEMORY CARD CANNOT BE FORMATTED.
-	bra.w	loc_C13500	| C1358C
+	bra.w	CardErrorShowMessage	| C1358C
 loc_C13590:
 	move.b	(BIOS_CARD_MODE-A5_BASE,a5),(BIOS_CRDF-A5_BASE,a5)	| C13590  formatted: the game's request again
 	jsr	(Card,pc)	| C13596
@@ -958,13 +959,14 @@ loc_C13F2A:
 	jsr	(CardFindFreeEntryByte,pc)	| C13F56  8-bit card: a free directory entry
 	tst.b	d0	| C13F5A
 	beq.b	loc_C13F66	| C13F5C
-loc_C13F5E:
+| CardSaveFull [C] CardSaveData: no free block, BIOS_CRDRESULT = $84 (card full)
+CardSaveFull:
 	move.b	#0x84,(BIOS_CRDRESULT-A5_BASE,a5)	| C13F5E  none, or no free block: $84, card full
 	rts	| C13F64
 loc_C13F66:
 	jsr	(CardFindFreeBlockByte,pc)	| C13F66  the first free block, marked 1 (end of chain)
 	tst.b	d0	| C13F6A
-	bne.b	loc_C13F5E	| C13F6C
+	bne.b	CardSaveFull	| C13F6C
 	move.w	d3,d5	| C13F6E
 	move.w	#0x1,(a1,d3.w)	| C13F70
 	lsr.w	#0x1,d3	| C13F76
@@ -983,7 +985,7 @@ loc_C13F8A:
 	tst.b	d0	| C13F9A
 	beq.b	loc_C13FA4	| C13F9C
 	jsr	(loc_C147CE,pc)	| C13F9E  none: free what was written, $84
-	bra.b	loc_C13F5E	| C13FA2
+	bra.b	CardSaveFull	| C13FA2
 loc_C13FA4:
 	move.w	#0x1,(a1,d3.w)	| C13FA4  chained from the previous block
 	lsr.w	#0x1,d3	| C13FAA
@@ -1005,19 +1007,19 @@ loc_C13FC2:
 	move.w	d0,0x4(a4)	| C13FD8
 	move.b	(BIOS_CRDFILE-A5_BASE,a5),d0	| C13FDC
 	move.w	d0,(a4)	| C13FE0
-	bra.w	loc_C1479A	| C13FE2
+	bra.w	CardCheckFatRewrite	| C13FE2
 loc_C13FE6:
 	move.w	0x6(a0),d3	| C13FE6  yes: free its chain and point it at the new data
 	jsr	(CardFreeChainByte,pc)	| C13FEA
 	move.w	0x6(a4),0x6(a0)	| C13FEE
-	bra.w	loc_C1479A	| C13FF4
+	bra.w	CardCheckFatRewrite	| C13FF4
 loc_C13FF8:
 	jsr	(CardFindFreeEntryWord,pc)	| C13FF8  16-bit card: two FAT entries per word
 	tst.b	d0	| C13FFC
-	bne.w	loc_C13F5E	| C13FFE
+	bne.w	CardSaveFull	| C13FFE
 	jsr	(CardFindFreeBlockWord,pc)	| C14002
 	tst.b	d0	| C14006
-	bne.w	loc_C13F5E	| C14008
+	bne.w	CardSaveFull	| C14008
 	move.w	0x2(a0),d0	| C1400C  the first block into the entry
 	move.b	d3,d0	| C14010
 	move.w	d0,0x2(a0)	| C14012
@@ -1049,7 +1051,7 @@ loc_C1404E:
 	tst.b	d0	| C1405C
 	beq.b	loc_C14068	| C1405E
 	jsr	(loc_C14886,pc)	| C14060  no free block: free what was written, $84
-	bra.w	loc_C13F5E	| C14064
+	bra.w	CardSaveFull	| C14064
 loc_C14068:
 	btst.b	#0x0,d3	| C14068  mark the new block, chain the previous one to it
 	bne.b	loc_C14094	| C1406C
@@ -1096,7 +1098,7 @@ loc_C140C0:
 	move.w	0x2(a4),d1	| C140DC
 	move.b	d1,d0	| C140E0
 	move.w	d0,0x2(a4)	| C140E2
-	bra.w	loc_C1484E	| C140E6  then store the FAT copies and their checksums
+	bra.w	CardFatSumByteRewrite	| C140E6  then store the FAT copies and their checksums
 loc_C140EA:
 	move.w	0x2(a0),d3	| C140EA  yes: free the old chain, the old entry takes the new first block
 	jsr	(CardFreeChainWord,pc)	| C140EE
@@ -1104,14 +1106,14 @@ loc_C140EA:
 	move.w	0x2(a0),d1	| C140F6
 	move.b	d0,d1	| C140FA
 	move.w	d1,0x2(a0)	| C140FC
-	bra.w	loc_C1484E	| C14100
+	bra.w	CardFatSumByteRewrite	| C14100
 loc_C14104:
 	jsr	(CardFindFreeEntrySparse,pc)	| C14104  type $80: as 16-bit, every second word
 	tst.b	d0	| C14108
-	bne.w	loc_C13F5E	| C1410A
+	bne.w	CardSaveFull	| C1410A
 	jsr	(CardFindFreeBlockSparse,pc)	| C1410E  first free block
 	tst.b	d0	| C14112
-	bne.w	loc_C13F5E	| C14114
+	bne.w	CardSaveFull	| C14114
 	move.w	0x4(a0),d0	| C14118  its number into the entry (+4, low byte)
 	move.b	d3,d0	| C1411C
 	move.w	d0,0x4(a0)	| C1411E
@@ -1146,7 +1148,7 @@ loc_C1415E:
 	tst.b	d0	| C1416E
 	beq.b	loc_C1417A	| C14170
 	jsr	(loc_C1494E,pc)	| C14172  none: free what was written, then $84
-	bra.w	loc_C13F5E	| C14176
+	bra.w	CardSaveFull	| C14176
 loc_C1417A:
 	add.w	d3,d3	| C1417A  mark the new block used, chain the previous block to it
 	add.w	d5,d5	| C1417C
@@ -1198,7 +1200,7 @@ loc_C141DC:
 	move.w	0x4(a4),d1	| C141F8
 	move.b	d1,d0	| C141FC
 	move.w	d0,0x4(a4)	| C141FE
-	bra.w	loc_C1490C	| C14202  then store the FAT copies and their checksums
+	bra.w	CardFatSumWordRewrite	| C14202  then store the FAT copies and their checksums
 loc_C14206:
 	move.w	0x4(a0),d3	| C14206  an older save of the same data: free it and reuse its entry
 	jsr	(CardFreeChainSparse,pc)	| C1420A
@@ -1206,7 +1208,7 @@ loc_C14206:
 	move.w	0x4(a0),d1	| C14212
 	move.b	d0,d1	| C14216
 	move.w	d1,0x4(a0)	| C14218
-	bra.w	loc_C1490C	| C1421C
+	bra.w	CardFatSumWordRewrite	| C1421C
 | CardDeleteData [C] CARD function 4: delete data (wiki); MAME: card utility DELETE A DATA (test build), then THERE IS NO DATA.
 CardDeleteData:
 	move.b	(REG_STATUS_B).l,d0	| C14220  write-protected: $85
@@ -1239,12 +1241,12 @@ loc_C14262:
 	move.w	#0xFF,(a0)	| C14270  8-bit: entry free ($FF), its chain freed, FAT copies and checksums rewritten
 	move.w	0x6(a0),d3	| C14274
 	jsr	(CardFreeChainByte,pc)	| C14278
-	bra.w	loc_C1479A	| C1427C
+	bra.w	CardCheckFatRewrite	| C1427C
 loc_C14280:
 	move.w	#0xFF00,(a0)	| C14280  16-bit: the same with $FF in the high byte
 	move.w	0x2(a0),d3	| C14284
 	jsr	(CardFreeChainWord,pc)	| C14288
-	bra.w	loc_C1484E	| C1428C
+	bra.w	CardFatSumByteRewrite	| C1428C
 loc_C14290:
 	jsr	(CardFindEntrySparse,pc)	| C14290  type $80: the same on every second word
 	tst.w	d3	| C14294
@@ -1257,7 +1259,7 @@ loc_C142A0:
 	move.w	#0xFF00,(a0)	| C142A8
 	move.w	0x4(a0),d3	| C142AC
 	jsr	(CardFreeChainSparse,pc)	| C142B0
-	bra.w	loc_C1490C	| C142B4
+	bra.w	CardFatSumWordRewrite	| C142B4
 | CardReadTitle [C] CARD function 5: read data title (wiki); MAME with a card: runs at boot and in the hardware test
 CardReadTitle:
 	jsr	(IsSnkRomCard,pc)	| C142B8  header check: not formatted or not a data card returns
@@ -1777,12 +1779,13 @@ loc_C14782:
 	tst.b	d5	| C14782
 	beq.w	loc_C14798	| C14784
 	cmpi.b	#0x2,d5	| C14788  only the second bad: rewrite it from the first
-	beq.b	loc_C1479A	| C1478C
+	beq.b	CardCheckFatRewrite	| C1478C
 	bcs.w	loc_C147CE	| C1478E  only the first bad: copy the second over it
 	move.b	#0x83,(BIOS_CRDRESULT-A5_BASE,a5)	| C14792  both bad: $83
 loc_C14798:
 	rts	| C14798
-loc_C1479A:
+| CardCheckFatRewrite [C] CardCheckFat: rewrites the second FAT copy from the first, with both checksums
+CardCheckFatRewrite:
 	move.b	d0,(REG_DIPSW).l	| C1479A  rewrite the second copy from the first, and both checksums
 	jsr	(CardUnlock,pc)	| C147A0
 	movea.l	(CardFat-A5_BASE,a5),a0	| C147A4
@@ -1848,12 +1851,13 @@ loc_C14836:
 	tst.b	d5	| C14836
 	beq.w	loc_C1484C	| C14838
 	cmpi.b	#0x2,d5	| C1483C  2: rewrite the second; 1: the first; 3: both bad, $83
-	beq.b	loc_C1484E	| C14840
+	beq.b	CardFatSumByteRewrite	| C14840
 	bcs.w	loc_C14886	| C14842
 	move.b	#0x83,(BIOS_CRDRESULT-A5_BASE,a5)	| C14846  both bad: $83
 loc_C1484C:
 	rts	| C1484C
-loc_C1484E:
+| CardFatSumByteRewrite [C] CardFatSumByte: second FAT copy from the first, both checksums (8-bit card)
+CardFatSumByteRewrite:
 	move.b	d0,(REG_DIPSW).l	| C1484E  second copy from the first, both checksums
 	jsr	(CardUnlock,pc)	| C14854
 	movea.l	(CardFat-A5_BASE,a5),a0	| C14858
@@ -1924,12 +1928,13 @@ loc_C148F4:
 	tst.b	d5	| C148F4
 	beq.w	loc_C1490A	| C148F6
 	cmpi.b	#0x2,d5	| C148FA  2: rewrite the second; 1: the first; 3: both bad, $83
-	beq.b	loc_C1490C	| C148FE
+	beq.b	CardFatSumWordRewrite	| C148FE
 	bcs.w	loc_C1494E	| C14900
 	move.b	#0x83,(BIOS_CRDRESULT-A5_BASE,a5)	| C14904
 loc_C1490A:
 	rts	| C1490A
-loc_C1490C:
+| CardFatSumWordRewrite [C] CardFatSumWord: second FAT copy from the first, the sum in both bytes of +$1A and +$1C (16-bit card)
+CardFatSumWordRewrite:
 	move.b	d0,(REG_DIPSW).l	| C1490C  second copy from the first; the sum in both bytes of +$1A and +$1C
 	jsr	(CardUnlock,pc)	| C14912
 	movea.l	(CardFat-A5_BASE,a5),a0	| C14916
@@ -2612,7 +2617,7 @@ CardUtilCopy:
 loc_C151C0:
 	jsr	(WaitFrameGetP1,pc)	| C151C0
 	btst.b	#0x5,d0	| C151C4
-	bne.b	loc_C151EE	| C151C8
+	bne.b	CardUtilCopyDone	| C151C8
 	jsr	(ReadCardDetect,pc)	| C151CA
 	bne.b	loc_C151C0	| C151CE
 	jsr	(ClearFixLayer,pc)	| C151D0
@@ -2627,7 +2632,8 @@ loc_C151E4:
 	jsr	(WaitFrameGetP1,pc)	| C151E4
 	btst.b	#0x5,d0	| C151E8
 	beq.b	loc_C151F0	| C151EC
-loc_C151EE:
+| CardUtilCopyDone [C] exit of CardUtilCopy (rts shared by its branches)
+CardUtilCopyDone:
 	rts	| C151EE
 loc_C151F0:
 	btst.b	#0x6,d0	| C151F0  C: copy everything
@@ -2677,12 +2683,12 @@ loc_C15246:
 	move.b	#0x2,(BIOS_CRDF-A5_BASE,a5)	| C15280
 	jsr	(Card,pc)	| C15286
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C1528A
-	bne.w	loc_C151EE	| C1528E
+	bne.w	CardUtilCopyDone	| C1528E
 	move.w	(BIOS_CRDPTR_LO-A5_BASE,a5),(BIOS_CRDSIZE-A5_BASE,a5)	| C15292  BIOS_CRDPTR ends after the data: its low word is the size read
 loc_C15298:
 	jsr	(WaitFrameGetP1,pc)	| C15298  A once the target card is in
 	btst.b	#0x5,d0	| C1529C
-	bne.w	loc_C151EE	| C152A0
+	bne.w	CardUtilCopyDone	| C152A0
 	btst.b	#0x4,d0	| C152A4
 	beq.b	loc_C15298	| C152A8
 	jsr	(ReadCardDetect,pc)	| C152AA
@@ -2692,9 +2698,9 @@ loc_C15298:
 	jsr	(Card,pc)	| C152BC
 	move.b	(BIOS_CRDRESULT-A5_BASE,a5),d0	| C152C0
 	cmpi.b	#0x81,d0	| C152C4  not formatted or write-protected: the error message
-	beq.w	loc_C1582C	| C152C8
+	beq.w	CardUtilResultMessage	| C152C8
 	cmpi.b	#0x85,d0	| C152CC
-	beq.w	loc_C1582C	| C152D0
+	beq.w	CardUtilResultMessage	| C152D0
 	move.w	(BIOS_CRDFILE-A5_BASE,a5),d0	| C152D4
 	moveq	#0x0,d1	| C152D8
 	move.b	(CardSavedFile-A5_BASE,a5),d1	| C152DA
@@ -2714,7 +2720,7 @@ loc_C15298:
 loc_C1530C:
 	jsr	(WaitFrameGetP1,pc)	| C1530C
 	btst.b	#0x5,d0	| C15310
-	bne.w	loc_C151EE	| C15314
+	bne.w	CardUtilCopyDone	| C15314
 	btst.b	#0x4,d0	| C15318
 	beq.b	loc_C1530C	| C1531C
 loc_C1531E:
@@ -2724,8 +2730,8 @@ loc_C1531E:
 	move.b	(BIOS_CRDRESULT-A5_BASE,a5),d0	| C15330
 	beq.w	loc_C1513A	| C15334  done: back to the title list
 	cmpi.b	#0x80,d0	| C15338
-	bne.w	loc_C1582C	| C1533C
-	bra.w	loc_C151EE	| C15340
+	bne.w	CardUtilResultMessage	| C1533C
+	bra.w	CardUtilCopyDone	| C15340
 loc_C15344:
 	jsr	(ClearFixLayer,pc)	| C15344  C: every data: each one loaded behind the previous, its size in the word before it
 	lea.l	(CardUtilAllCopiedText,pc),a2	| C15348
@@ -2745,7 +2751,7 @@ loc_C15360:
 	jsr	(Card,pc)	| C1538A
 	movem.l	(a7)+,d7/a0-a2	| C1538E
 	move.b	(BIOS_CRDRESULT-A5_BASE,a5),d0	| C15392
-	bne.w	loc_C1582C	| C15396
+	bne.w	CardUtilResultMessage	| C15396
 	movea.l	(BIOS_CRDPTR-A5_BASE,a5),a3	| C1539A
 	movea.l	a3,a4	| C1539E
 	suba.l	a2,a4	| C153A0
@@ -2760,7 +2766,7 @@ loc_C15360:
 loc_C153C2:
 	jsr	(WaitFrameGetP1,pc)	| C153C2  A once the target card is in
 	btst.b	#0x5,d0	| C153C6
-	bne.w	loc_C151EE	| C153CA
+	bne.w	CardUtilCopyDone	| C153CA
 	btst.b	#0x4,d0	| C153CE
 	beq.b	loc_C153C2	| C153D2
 	jsr	(ReadCardDetect,pc)	| C153D4
@@ -2784,7 +2790,7 @@ loc_C15414:
 	move.b	#0x0,(BIOS_CRDF-A5_BASE,a5)	| C15414  the target is formatted (CARD 0)
 	jsr	(Card,pc)	| C1541A
 	move.b	(BIOS_CRDRESULT-A5_BASE,a5),d0	| C1541E
-	bne.w	loc_C1582C	| C15422
+	bne.w	CardUtilResultMessage	| C15422
 	tst.b	(CopyAllResult-A5_BASE,a5)	| C15426  user name (CARD 6), if there was one
 	bne.b	loc_C1543C	| C1542A
 	move.l	(CopyAllPtr-A5_BASE,a5),(BIOS_CRDPTR-A5_BASE,a5)	| C1542C
@@ -2805,7 +2811,7 @@ loc_C1544C:
 	jsr	(Card,pc)	| C15470
 	movem.l	(a7)+,d7/a0-a1	| C15474
 	move.b	(BIOS_CRDRESULT-A5_BASE,a5),d0	| C15478
-	bne.w	loc_C1582C	| C1547C
+	bne.w	CardUtilResultMessage	| C1547C
 	moveq	#0x0,d0	| C15480
 	move.w	-0x2(a0),d0	| C15482
 	adda.l	d0,a0	| C15486
@@ -2889,7 +2895,7 @@ loc_C1554A:
 	move.b	#0x4,(BIOS_CRDF-A5_BASE,a5)	| C15562  CARD 4: delete
 	jsr	(Card,pc)	| C15568
 	move.b	(BIOS_CRDRESULT-A5_BASE,a5),d0	| C1556C  an error: its message
-	bne.w	loc_C1582C	| C15570
+	bne.w	CardUtilResultMessage	| C15570
 	jmp	(loc_C1513A,pc)	| C15574  deleted: back to the menu
 | CardUtilUserName [C] menu item 5. FILE USER'S NAME: character grid, A types, END saves through CARD function 6; MAME test build
 CardUtilUserName:
@@ -2967,7 +2973,7 @@ loc_C15656:
 	move.b	#0x6,(BIOS_CRDF-A5_BASE,a5)	| C1565E
 	jsr	(Card,pc)	| C15664
 	move.b	(BIOS_CRDRESULT-A5_BASE,a5),d0	| C15668
-	bne.w	loc_C1582C	| C1566C
+	bne.w	CardUtilResultMessage	| C1566C
 	rts	| C15670
 loc_C15672:
 	move.w	(NameColumn-A5_BASE,a5),d0	| C15672  left arrow: cursor one left (16 columns, wrapping)
@@ -3121,7 +3127,8 @@ CardUtilErrorTexts:
 	dc.l	CardUtilErrorText
 	dc.l	CardUtilFullText
 	dc.l	CardUtilWriteProtectedText
-loc_C1582C:
+| CardUtilResultMessage [C] card utility: the message of a CARD result $81-$85 in d0 (CardUtilErrorTexts), nothing for other values
+CardUtilResultMessage:
 	subi.b	#0x81,d0	| C1582C  a CARD result $81-$85: its message; anything else: nothing
 	bmi.b	loc_C15864	| C15830
 	andi.w	#0xFF,d0	| C15832
@@ -3163,7 +3170,7 @@ loc_C1589A:
 	beq.b	loc_C158A4	| C1589E
 loc_C158A0:
 	addq.l	#0x4,a7	| C158A0
-	bra.b	loc_C1582C	| C158A2
+	bra.b	CardUtilResultMessage	| C158A2
 loc_C158A4:
 	move.w	(BIOS_CRDSIZE-A5_BASE,a5),(DataListLast-A5_BASE,a5)	| C158A4  none at all: the NO DATA message
 	beq.b	loc_C158A0	| C158AA
@@ -3507,27 +3514,28 @@ loc_C161A8:
 | MonitorIllegal [C] debug monitor, code 8 ILLEGAL INSTRUCTION
 MonitorIllegal:
 	move.w	#0x8,(MonitorCause).l	| C16204
-	bra.b	loc_C1623E	| C1620C
+	bra.b	MonitorEnter	| C1620C
 | MonitorPrivilege [C] debug monitor, code $C PRIVILEGE VIOLATION
 MonitorPrivilege:
 	move.w	#0xC,(MonitorCause).l	| C1620E
-	bra.b	loc_C1623E	| C16216
+	bra.b	MonitorEnter	| C16216
 | MonitorTrace [C] debug monitor, code $10 TRACE
 MonitorTrace:
 	move.w	#0x10,(MonitorCause).l	| C16218
-	bra.b	loc_C1623E	| C16220
+	bra.b	MonitorEnter	| C16220
 | MonitorUnassigned [C] debug monitor, code $14 UNASSIGNED
 MonitorUnassigned:
 	move.w	#0x14,(MonitorCause).l	| C16222
-	bra.b	loc_C1623E	| C1622A
+	bra.b	MonitorEnter	| C1622A
 | MonitorUninitialized [C] debug monitor, code $18 UNINITIALIZED INTERRUPT
 MonitorUninitialized:
 	move.w	#0x18,(MonitorCause).l	| C1622C
-	bra.b	loc_C1623E	| C16234
+	bra.b	MonitorEnter	| C16234
 | MonitorSpurious [C] debug monitor, code $1C SPURIOUS INTERRUPT
 MonitorSpurious:
 	move.w	#0x1C,(MonitorCause).l	| C16236
-loc_C1623E:
+| MonitorEnter [C] common part of the debug monitor entries: interrupts off, registers saved, cause and register dump, then the command line
+MonitorEnter:
 	ori.w	#0x700,sr	| C1623E  interrupts off, registers saved
 	movem.l	d0-d7/a0-a6,(MonitorRegs).l	| C16242
 	lea.l	(MessBuffer).l,a0	| C1624A
@@ -3560,18 +3568,18 @@ loc_C16250:
 loc_C162CE:
 	move.w	(MonitorCommand-A5_BASE,a5),d0	| C162CE  commands 2-4 (modify) read the current value first
 	cmpi.w	#0x2,d0	| C162D2
-	bcs.b	loc_C16310	| C162D6
+	bcs.b	MonitorCommandSetup	| C162D6
 	cmpi.w	#0x5,d0	| C162D8
-	bcc.b	loc_C16310	| C162DC
+	bcc.b	MonitorCommandSetup	| C162DC
 	cmpi.w	#0x3,d0	| C162DE
 	beq.b	loc_C162F8	| C162E2
 	bcc.b	loc_C162F0	| C162E4
 	movea.l	(MonitorEditAddress-A5_BASE,a5),a6	| C162E6
 	move.w	(a6),(MonitorValue-A5_BASE,a5)	| C162EA
-	bra.b	loc_C16310	| C162EE
+	bra.b	MonitorCommandSetup	| C162EE
 loc_C162F0:
 	move.l	(MonitorRegs-A5_BASE,a5),(MonitorValue-A5_BASE,a5)	| C162F0
-	bra.b	loc_C16310	| C162F6
+	bra.b	MonitorCommandSetup	| C162F6
 loc_C162F8:
 	move.w	(MonitorEditVramWord-A5_BASE,a5),(REG_VRAMADDR).l	| C162F8
 	nop	| C16300
@@ -3579,7 +3587,8 @@ loc_C162F8:
 	nop	| C16304
 	nop	| C16306
 	move.w	(REG_VRAMRW).l,(MonitorValue-A5_BASE,a5)	| C16308
-loc_C16310:
+| MonitorCommandSetup [C] debug monitor: a command chosen, cursor on its first digit, digit count from MonitorDigitCount, the command line and name drawn
+MonitorCommandSetup:
 	clr.w	(MonitorDigit-A5_BASE,a5)	| C16310  cursor on the first digit, the digit count of this command
 	move.b	(MonitorDigitCount,pc,d0.w),(MonitorDigitLo-A5_BASE,a5)	| C16314
 	lsl.w	#0x2,d0	| C1631A

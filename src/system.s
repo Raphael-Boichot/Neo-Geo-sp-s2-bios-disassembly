@@ -48,7 +48,7 @@ SystemIoTestWord:
 | CheckPlayerStart [C] SystemIo while a game runs: start buttons from BIOS_STATCHANGE set BIOS_START_FLAG; on the title with credits the BCD BIOS_SELECT_TIMER counts down and forces a start; calls CART_PLAYER_START, then mode 3
 CheckPlayerStart:
 	tst.b	(BIOS_USER_MODE-A5_BASE,a5)	| C116C8  BIOS_USER_MODE 0: the game is initialising
-	beq.w	loc_C11778	| C116CC
+	beq.w	CheckPlayerStartDone	| C116CC
 	moveq	#0x0,d0	| C116D0
 	move.b	(BIOS_STATCHANGE-A5_BASE,a5),d1	| C116D2  bits 0, 2, 4, 6: the start buttons of P1-P4
 	moveq	#0x3,d7	| C116D6
@@ -60,21 +60,21 @@ loc_C116D8:
 	tst.b	d0	| C116E2
 	bne.b	loc_C1173A	| C116E4
 	cmpi.b	#0x1,(BIOS_USER_MODE-A5_BASE,a5)	| C116E6  no start pressed: only the title can force one
-	bne.w	loc_C11778	| C116EC
+	bne.w	CheckPlayerStartDone	| C116EC
 	tst.w	(Credits).l	| C116F0  no credits, or compulsion off: nothing
-	beq.w	loc_C11778	| C116F6
+	beq.w	CheckPlayerStartDone	| C116F6
 	tst.b	(NoStartCompulsion).l	| C116FA
-	bne.w	loc_C11778	| C11700
+	bne.w	CheckPlayerStartDone	| C11700
 	move.b	(BIOS_SELECT_TIMER-A5_BASE,a5),d1	| C11704  BCD seconds left; 0: start now
 	beq.w	loc_C11728	| C11708
 	subq.b	#0x1,(BIOS_COMPULSION_FRAME_TIMER-A5_BASE,a5)	| C1170C  60 frames per second
-	bpl.w	loc_C11778	| C11710
+	bpl.w	CheckPlayerStartDone	| C11710
 	move.b	#0x3B,(BIOS_COMPULSION_FRAME_TIMER-A5_BASE,a5)	| C11714
 	sub.b	d2,d2	| C1171A  clears X for the sbcd
 	moveq	#0x1,d2	| C1171C
 	sbcd	d2,d1	| C1171E  one second less, in BCD
 	move.b	d1,(BIOS_SELECT_TIMER-A5_BASE,a5)	| C11720
-	bne.w	loc_C11778	| C11724
+	bne.w	CheckPlayerStartDone	| C11724
 loc_C11728:
 	move.b	#0x1,(CompulsionStart-A5_BASE,a5)	| C11728  time out: a forced start
 	moveq	#0x1,d0	| C1172E  credits in Credits: P1, else P2
@@ -85,19 +85,20 @@ loc_C1173A:
 	move.b	d0,(BIOS_START_FLAG-A5_BASE,a5)	| C1173A
 	jsr	(StartCreditCheck,pc)	| C1173E  keeps the starts the credits allow
 	tst.b	(BIOS_START_FLAG-A5_BASE,a5)	| C11742
-	beq.w	loc_C11778	| C11746
+	beq.w	CheckPlayerStartDone	| C11746
 	movem.l	a5,-(a7)	| C1174A  the game may change a5
 	jsr	(CART_PLAYER_START).w	| C1174E  the game accepts or refuses the start
 	movem.l	(a7)+,a5	| C11752
 	move.b	(BIOS_START_FLAG-A5_BASE,a5),d0	| C11756  bits 0-3: a player started
 	andi.b	#0xF,d0	| C1175A
-	beq.b	loc_C11778	| C1175E
+	beq.b	CheckPlayerStartDone	| C1175E
 	move.b	#0x1,(BIOS_FRAME_SKIP-A5_BASE,a5)	| C11760  one frame without start checks
 	clr.w	(BIOS_SELECT_TIMER-A5_BASE,a5)	| C11766
 	clr.b	(CompulsionStart-A5_BASE,a5)	| C1176A
 	move.b	#0x3,(BIOS_SYSRET_STATUS-A5_BASE,a5)	| C1176E  SYSTEM_RETURN code 3 at the next return
 	jsr	(CallDeductStartCredits,pc)	| C11774  take the credits, count the plays
-loc_C11778:
+| CheckPlayerStartDone [C] exit of CheckPlayerStart (rts shared by its branches)
+CheckPlayerStartDone:
 	rts	| C11778
 | StartCreditCheck [C] MVS: checks the requested starts in BIOS_START_FLAG against the credits before CART_PLAYER_START
 StartCreditCheck:
@@ -294,7 +295,7 @@ loc_C119E0:
 	move.b	d0,(REG_DIPSW).l	| C119E0
 	move.w	(a0)+,d1	| C119E6
 	cmp.b	d1,d0	| C119E8
-	bne.w	loc_C11A62	| C119EA
+	bne.w	PowerOnOldCardError	| C119EA
 	dbra	d7,loc_C119E0	| C119EE
 	move.w	#0x7FF,d7	| C119F2
 	movea.l	a1,a0	| C119F6
@@ -309,7 +310,7 @@ loc_C11A0E:
 	move.b	d0,(REG_DIPSW).l	| C11A0E
 	move.w	(a0)+,d1	| C11A14
 	cmp.b	d1,d0	| C11A16
-	bne.w	loc_C11A62	| C11A18
+	bne.w	PowerOnOldCardError	| C11A18
 	dbra	d7,loc_C11A0E	| C11A1C
 	movea.l	a1,a0	| C11A20  then the address test: high byte, then low byte of each word's address
 	move.w	#0x3FF,d7	| C11A22
@@ -330,13 +331,14 @@ loc_C11A40:
 	lsr.w	#0x8,d2	| C11A4A
 	move.w	(a0)+,d0	| C11A4C
 	cmp.b	d0,d2	| C11A4E
-	bne.w	loc_C11A62	| C11A50
+	bne.w	PowerOnOldCardError	| C11A50
 	move.w	(a0)+,d0	| C11A54
 	cmp.b	d0,d3	| C11A56
-	bne.w	loc_C11A62	| C11A58
+	bne.w	PowerOnOldCardError	| C11A58
 	dbra	d7,loc_C11A40	| C11A5C
 	bra.b	loc_C11A68	| C11A60  every test passed
-loc_C11A62:
+| PowerOnOldCardError [C] PowerOnTestOld: memory card error, d6 = 5, then BootError
+PowerOnOldCardError:
 	moveq	#0x5,d6	| C11A62  card error
 loc_C11A64:
 	jmp	(BootError,pc)	| C11A64

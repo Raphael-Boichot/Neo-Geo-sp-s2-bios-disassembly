@@ -180,6 +180,7 @@ program header):
 | 043 | 3 Count Bout | `3countb` | BIOS call scan, timer IRQ check |
 | 044 | Art of Fighting | `aof` | BIOS call scan, timer IRQ check |
 | 045 | Samurai Shodown | `samsho` | BIOS call scan, timer IRQ check |
+| 046 | Top Hunter | `tophuntr` | BIOS call scan, timer IRQ check |
 | 047 | Fatal Fury 2 | `fatfury2` | BIOS call scan, timer IRQ check |
 | 048 | Janshin Densetsu | `janshin` | BIOS call scan, timer IRQ check |
 | 049 | Andro Dunos | `androdun` | BIOS call scan, timer IRQ check |
@@ -188,7 +189,9 @@ program header):
 | 055 | The King of Fighters '94 | `kof94` | BIOS call scan, timer IRQ check |
 | 056 | Art of Fighting 2 | `aof2` | BIOS call scan, timer IRQ check |
 | 058 | Fatal Fury Special | `fatfursp` | BIOS call scan, timer IRQ check |
+| 059 | Savage Reign | `savagere` | BIOS call scan, timer IRQ check |
 | 060 | Fight Fever | `fightfev` | BIOS call scan, timer IRQ check |
+| 062 | Spin Master | `spinmast` | BIOS call scan, timer IRQ check (timer IRQ on in attract) |
 | 063 | Samurai Shodown II | `samsho2` | BIOS call scan, timer IRQ check |
 | 066 | Karnov's Revenge | `karnovr` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play), P2 join: CREDIT_DOWN |
 | 067 | Gururin | `gururin` | BIOS call scan, timer IRQ check |
@@ -197,10 +200,13 @@ program header):
 | 073 | Panic Bomber | `panicbom` | BIOS call scan, timer IRQ check |
 | 075 | Aero Fighters 2 | `sonicwi2` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
 | 078 | Galaxy Fight | `galaxyfg` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
+| 079 | Street Hoop | `strhoop` | BIOS call scan, timer IRQ check (timer IRQ on in attract) |
 | 080 | Quiz King of Fighters | `quizkof` | BIOS call scan, timer IRQ check, VS quiz mode: CREDIT_DOWN |
 | 082 | Double Dragon | `doubledr` | BIOS call scan, timer IRQ check |
 | 083 | Puzzle Bobble | `pbobblen` | BIOS call scan, timer IRQ check (P1 named `d96-07.ep1`) |
+| 086 | Tecmo World Soccer '96 | `twsoc96` | BIOS call scan, timer IRQ check (the zip came as `tws96.zip`) |
 | 087 | Samurai Shodown III | `samsho3` | BIOS call scan, timer IRQ check |
+| 088 | Stakes Winner | `stakwin` | BIOS call scan, timer IRQ check |
 | 089 | Pulstar | `pulstar` | BIOS call scan, timer IRQ check |
 | 092 | Kabuki Klash | `kabukikl` | BIOS call scan, timer IRQ check |
 | 093 | Neo Bomberman | `neobombe` | BIOS call scan, timer IRQ check |
@@ -223,15 +229,21 @@ program header):
 | 221 | Magical Drop II | `magdrop2` | BIOS call scan, timer IRQ check |
 | 222 | Samurai Shodown IV | `samsho4` | BIOS call scan, timer IRQ check |
 | 223 | Real Bout Fatal Fury Special | `rbffspec` | BIOS call scan, timer IRQ check |
+| 224 | Twinkle Star Sprites | `twinspri` | BIOS call scan, timer IRQ check |
+| 227 | Stakes Winner 2 | `stakwin2` | BIOS call scan, timer IRQ check |
 | 228 | Ghostlop (prototype) | `ghostlop` | BIOS call scan, timer IRQ check (timer IRQ on in attract) |
 | 230 | Breakers | `breakers` | BIOS call scan, timer IRQ check |
 | 231 | Money Puzzle Exchanger | `miexchng` | BIOS call scan, timer IRQ check |
 | 233 | Magical Drop III | `magdrop3` | BIOS call scan, timer IRQ check |
+| 234 | The Last Blade | `lastblad` | BIOS call scan, timer IRQ check |
 | 237 | Pop 'n Bounce | `popbounc` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
+| 238 | Shock Troopers | `shocktro` | BIOS call scan, timer IRQ check |
 | 239 | Blazing Star | `blazstar` | BIOS call scan, timer IRQ check |
 | 240 | Real Bout Fatal Fury 2 | `rbff2` | BIOS call scan, timer IRQ check |
 | 241 | Metal Slug 2 | `mslug2` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
+| 243 | The Last Blade 2 | `lastbld2` | BIOS call scan, timer IRQ check (card code in its second bank) |
 | 244 | Neo-Geo Cup '98 | `neocup98` | BIOS call scan, timer IRQ check |
+| 246 | Shock Troopers: 2nd Squad | `shocktr2` | BIOS call scan, timer IRQ check |
 | 248 | Puzzle Bobble 2 | `pbobbl2n` | BIOS call scan, timer IRQ check |
 | 245 | Breakers Revenge | `breakrev` | BIOS call scan, timer IRQ check |
 | 247 | Battle Flip Shot | `flipshot` | BIOS call scan, timer IRQ check |
@@ -239,10 +251,12 @@ program header):
 | 250 | Metal Slug X | `mslugx` | BIOS call scan, timer IRQ check |
 | 252 | Ganryu | `ganryu` | BIOS call scan, timer IRQ check |
 | 253 | Garou: Mark of the Wolves | `garou` | BIOS call scan, timer IRQ check; program ROMs encrypted (NEO-SMA): scanned from MAME's decrypted program region (debugger `saver`) |
+| 254 | Strikers 1945 Plus | `s1945p` | BIOS call scan, timer IRQ check |
 | 255 | Prehistoric Isle 2 | `preisle2` | BIOS call scan, timer IRQ check |
 | 256 | Metal Slug 3 | `mslug3` | BIOS call scan, timer IRQ check; NEO-SMA encrypted, scanned from MAME's decrypted program region |
 | 259 | Bang Beads | `bangbead` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
 | 260 | Nightmare in the Dark | `nitd` | BIOS call scan, timer IRQ check |
+| 261 | Sengoku 3 | `sengoku3` | BIOS call scan, timer IRQ check |
 | 263 | Metal Slug 4 | `mslug4` | BIOS call scan, timer IRQ check |
 | 264 | Rage of the Dragons | `rotd` | BIOS call scan, timer IRQ check |
 | 266 | Matrimelee | `matrim` | BIOS call scan, timer IRQ check; encrypted second bank, scanned from MAME's decrypted program region |
@@ -251,21 +265,25 @@ program header):
 | 270 | Samurai Shodown V | `samsho5` | BIOS call scan, timer IRQ check; encrypted, scanned from MAME's decrypted program region |
 | 272 | Samurai Shodown V Special | `samsh5sp` | BIOS call scan, timer IRQ check; encrypted, scanned from MAME's decrypted program region |
 | 268 | Metal Slug 5 (JAMMA PCB) | `ms5pcb` | BIOS call scan of the decrypted program only: the board runs its own system ROM `sp-4x.sp1` (docs/versions.md) |
+| 269 | SvC Chaos | `svc` | BIOS call scan, timer IRQ check; encrypted, scanned from MAME's decrypted program region |
+| 269 | SvC Chaos (JAMMA PCB) | `svcpcb` | BIOS call scan of the decrypted program only: the board runs the same `sp-4x.sp1` as the Metal Slug 5 PCB |
 | 236 | The Irritating Maze | `irrmaze` | BIOS call scan only: it runs on its own system ROM `236-bios.sp1` (docs/versions.md) |
 | - | (no cartridge) | `neogeo` | 1M card recovery (Service held at power-on), hardware test crosshatch |
 
 ## BIOS calls used by games
 
 `tools/scan_bios_calls.py` counts references to each BIOS call slot in a game's program ROM
-(MAME order, P1 and the second bank P2 when the set has one). The 23 sets with a P2 (Alpha
+(MAME order, P1 and the second bank P2 when the set has one). The 29 sets with a P2 besides The Last Blade 2 (Alpha
 Mission II, Fatal Fury, Ghost Pilots, King of the Monsters, King of the Monsters 2, Sengoku, Top
 Player's Golf, Thrash Rally, Andro Dunos, Art of Fighting 3, Blazing Star, Fatal Fury Special,
-Fatal Fury 3, Metal Slug 2, Metal Slug 4, Ninja Master's, Pulstar, Prehistoric Isle 2, the three Real Bout Fatal Fury games, Samurai Shodown, Samurai Shodown IV)
-have no BIOS call in their code (Ninja Master's and Samurai Shodown IV's P2 have a few matches, all at
+Fatal Fury 3, Metal Slug 2, Metal Slug 4, Ninja Master's, Pulstar, Prehistoric Isle 2, the three Real Bout Fatal Fury games, Samurai Shodown, Samurai Shodown IV, Top Hunter, Spin Master, The Last Blade, Shock Troopers,
+Shock Troopers: 2nd Squad, Strikers 1945 Plus) have no BIOS call in their code (Ninja Master's and Samurai Shodown IV's P2 have a few matches, all at
 odd offsets: data; Real Bout
 Fatal Fury 2 and Special carry copies of a program start in P2, vector table and BIOS call stubs, the
 Special's even with a NEO-GEO header: another build left in the chip, never run since vectors are read
-at `$000000` only, I): every count below is in P1. Checked so far,
+at `$000000` only, I): every count below is in P1. The Last Blade 2 is the one game that calls the BIOS
+from its second bank: a second set of memory card routines at the end of P2 (`$3FEBC0-$3FECD2` in the
+chip: five CARD calls and one CARD_ERROR, even addresses, `jsr $C00468`); its row adds them. Checked so far,
 by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 
 | NGH | Game | SYSTEM_RETURN | SYSTEM_IO | CREDIT_CHECK | CREDIT_DOWN | READ_CALENDAR | CARD | CARD_ERROR | HOW_TO_PLAY | FIX_CLEAR | LSP_1ST | MESS_OUT |
@@ -310,6 +328,7 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 043 | 3 Count Bout | 2 | 1 | 4 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 044 | Art of Fighting | 4 | 1 | 2 | 0 | 2 | 3 | 1 | 0 | 0 | 0 | 0 |
 | 045 | Samurai Shodown | 3 | 1 | 3 | 0 | 0 | 3 | 1 | 0 | 0 | 1 | 0 |
+| 046 | Top Hunter | 5 | 1 | 6 | 0 | 0 | 8 | 1 | 0 | 1 | 0 | 1 |
 | 047 | Fatal Fury 2 | 4 | 1 | 2 | 0 | 6 | 5 | 1 | 0 | 0 | 0 | 0 |
 | 048 | Janshin Densetsu | 7 | 3 | 2 | 0 | 0 | 6 | 1 | 0 | 1 | 0 | 0 |
 | 049 | Andro Dunos | 6 | 1 | 2 | 1 | 0 | 4 | 1 | 0 | 0 | 0 | 0 |
@@ -318,7 +337,9 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 055 | The King of Fighters '94 | 7 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 33 | 0 |
 | 056 | Art of Fighting 2 | 4 | 1 | 2 | 0 | 2 | 4 | 1 | 0 | 0 | 0 | 0 |
 | 058 | Fatal Fury Special | 4 | 1 | 2 | 0 | 1 | 5 | 1 | 0 | 0 | 0 | 0 |
+| 059 | Savage Reign | 4 | 1 | 3 | 0 | 0 | 7 | 1 | 0 | 0 | 6 | 0 |
 | 060 | Fight Fever | 5 | 2 | 5 | 0 | 0 | 6 | 4 | 0 | 40 | 40 | 0 |
+| 062 | Spin Master | 4 | 1 | 1 | 0 | 1 | 5 | 3 | 0 | 0 | 0 | 0 |
 | 063 | Samurai Shodown II | 3 | 1 | 6 | 0 | 2 | 3 | 1 | 0 | 0 | 1 | 0 |
 | 066 | Karnov's Revenge | 4 | 1 | 3 | 1 (ran in MAME) | 0 | 6 | 4 | 0 | 13 | 2 | 1 |
 | 067 | Gururin | 5 | 1 | 5 | 2 | 0 | 6 | 2 | 0 | 18 | 4 | 0 |
@@ -327,10 +348,13 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 073 | Panic Bomber | 7 | 1 | 4 | 0 | 1 | 6 | 1 | 0 | 2 | 2 | 1 |
 | 075 | Aero Fighters 2 | 4 | 1 | 18 | 9 (ran in MAME) | 0 | 8 | 3 | 0 | 1 | 0 | 0 |
 | 078 | Galaxy Fight | 2 | 1 | 1 | 0 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
+| 079 | Street Hoop | 4 | 1 | 1 | 0 | 0 | 7 | 2 | 0 | 0 | 0 | 0 |
 | 080 | Quiz King of Fighters | 6 | 1 | 6 | 1 (ran in MAME) | 2 | 4 | 2 | 0 | 37 | 33 | 0 |
 | 082 | Double Dragon | 9 | 1 | 1 | 0 | 1 | 3 | 2 | 0 | 0 | 0 | 0 |
 | 083 | Puzzle Bobble | 3 | 2 | 1 | 0 | 0 | 10 | 1 | 0 | 0 | 0 | 1 |
+| 086 | Tecmo World Soccer '96 | 2 | 1 | 4 | 1 (not reached) | 0 | 5 | 2 | 0 | 0 | 0 | 2 |
 | 087 | Samurai Shodown III | 3 | 1 | 4 | 0 | 1 | 6 | 1 | 0 | 0 | 5 | 0 |
+| 088 | Stakes Winner | 5 | 1 | 7 | 0 | 0 | 6 | 1 | 0 | 3 | 3 | 1 |
 | 089 | Pulstar | 6 | 1 | 4 | 1 (not reached) | 0 | 10 | 9 | 0 | 0 | 1 | 0 |
 | 092 | Kabuki Klash | 3 | 1 | 2 | 0 | 0 | 5 | 1 | 0 | 0 | 0 | 0 |
 | 093 | Neo Bomberman | 16 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
@@ -353,15 +377,21 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 221 | Magical Drop II | 4 | 1 | 7 | 2 | 0 | 8 | 6 | 0 | 7 | 3 | 2 |
 | 222 | Samurai Shodown IV | 3 | 1 | 1 | 0 | 0 | 5 | 1 | 0 | 0 | 3 | 0 |
 | 223 | Real Bout Fatal Fury Special | 4 | 1 | 1 | 0 | 0 | 5 | 1 | 0 | 0 | 0 | 0 |
+| 224 | Twinkle Star Sprites | 4 | 2 | 1 | 0 | 2 | 6 | 2 | 0 | 0 | 0 | 0 |
+| 227 | Stakes Winner 2 | 4 | 1 | 1 | 0 | 0 | 5 | 2 | 0 | 1 | 2 | 0 |
 | 228 | Ghostlop (prototype) | 4 | 1 | 1 | 0 | 0 | 6 | 2 | 0 | 0 | 1 | 0 |
 | 230 | Breakers | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 0 | 0 | 3 |
 | 231 | Money Puzzle Exchanger | 4 | 2 | 2 | 0 | 1 | 8 | 3 | 0 | 0 | 0 | 0 |
 | 233 | Magical Drop III | 4 | 1 | 7 | 2 | 1 | 8 | 6 | 0 | 5 | 2 | 2 |
+| 234 | The Last Blade | 7 | 1 | 3 | 0 | 0 | 7 | 1 | 0 | 0 | 3 | 0 |
 | 237 | Pop 'n Bounce | 6 | 1 | 11 | 7 (ran in MAME) | 0 | 0 | 0 | 0 | 3 | 0 | 0 |
+| 238 | Shock Troopers | 3 | 1 | 3 | 0 | 1 | 0 | 0 | 0 | 1 | 13 | 0 |
 | 239 | Blazing Star | 7 | 1 | 5 | 0 | 1 | 7 | 6 | 0 | 0 | 3 | 0 |
 | 240 | Real Bout Fatal Fury 2 | 4 | 1 | 1 | 0 | 0 | 5 | 1 | 0 | 1 | 1 | 2 |
 | 241 | Metal Slug 2 | 6 | 1 | 1 | 0 | 0 | 5 | 2 | 0 | 0 | 0 | 0 |
+| 243 | The Last Blade 2 (P1 + P2: CARD 5 + 5, CARD_ERROR 1 + 1) | 6 | 1 | 3 | 0 | 1 | 10 | 2 | 0 | 2 | 4 | 2 |
 | 244 | Neo-Geo Cup '98 | 4 | 1 | 1 | 0 | 0 | 5 | 1 | 0 | 2 | 13 | 2 |
+| 246 | Shock Troopers: 2nd Squad | 5 | 1 | 4 | 0 | 1 | 0 | 0 | 0 | 4 | 14 | 2 |
 | 248 | Puzzle Bobble 2 | 4 | 2 | 6 | 0 | 0 | 0 | 0 | 0 | 6 | 1 | 2 |
 | 245 | Breakers Revenge | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 2 | 1 | 3 |
 | 247 | Battle Flip Shot | 4 | 1 | 2 | 0 | 0 | 4 | 1 | 0 | 4 | 21 | 2 |
@@ -369,25 +399,28 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 250 | Metal Slug X | 7 | 1 | 1 | 0 | 0 | 8 | 1 | 0 | 2 | 1 | 2 |
 | 252 | Ganryu | 4 | 1 | 2 | 1 | 0 | 4 | 2 | 0 | 3 | 4 | 2 |
 | 253 | Garou: Mark of the Wolves (decrypted) | 6 | 1 | 7 | 0 | 0 | 6 | 4 | 0 (1 in data) | 2 | 0 | 2 |
+| 254 | Strikers 1945 Plus | 2 | 1 | 1 | 1 (not reached) | 0 | 1 | 1 | 0 | 2 | 1 | 0 |
 | 255 | Prehistoric Isle 2 | 5 | 1 | 8 | 0 | 1 | 1 | 1 | 0 | 4 | 2 | 2 |
 | 256 | Metal Slug 3 (decrypted; the region holds the vector table twice, so some counts include a copy) | 17 | 2 | 1 | 0 | 0 | 12 | 2 | 0 | 1 | 0 | 0 |
 | 259 | Bang Beads | 5 | 1 | 3 | 0 | 0 | 5 | 1 | 0 | 3 | 2 | 2 |
 | 260 | Nightmare in the Dark | 7 | 1 | 6 | 0 | 1 | 11 | 2 | 0 | 4 | 3 | 1 |
+| 261 | Sengoku 3 | 3 | 1 | 1 | 0 | 1 | 6 | 2 | 0 | 1 | 0 | 0 |
 | 263 | Metal Slug 4 | 11 | 1 | 1 | 0 | 1 | 8 | 1 | 0 | 1 | 0 | 0 |
 | 264 | Rage of the Dragons | 6 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
 | 266 | Matrimelee (decrypted) | 3 | 1 | 1 | 0 | 1 | 12 | 4 | 0 | 1 | 0 | 0 |
 | 267 | Pochi and Nyaa | 4 | 1 | 9 | 3 (not run) | 0 | 0 | 0 | 0 | 19 | 20 | 0 |
 | 268 | Metal Slug 5 (decrypted; the JAMMA PCB program gives the same counts) | 11 | 1 | 1 | 0 | 1 | 8 | 1 | 0 | 1 | 0 | 0 |
+| 269 | SvC Chaos (decrypted; the JAMMA PCB program gives the same counts) | 6 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 3 | 38 | 2 |
 | 270 | Samurai Shodown V (decrypted; 2 more CREDIT_CHECK matches at odd offsets, data) | 3 | 1 | 1 | 0 | 0 | 5 | 1 | 0 | 2 | 4 | 2 |
 | 272 | Samurai Shodown V Special (decrypted; 6 CHECKSUM_LOOP matches at odd offsets, data) | 3 | 1 | 1 | 0 | 0 | 7 | 1 | 0 | 2 | 4 | 2 |
 | 236 | The Irritating Maze (its own system ROM) | 5 | 1 | 7 | 0 | 1 | 0 | 0 | 0 | 46 | 37 | 0 |
 
 Every game also holds `ENTRY_RESET` and `SYSTEM_INT1` once (its own vector table; King of the Monsters,
-Football Frenzy, Breakers, Breakers Revenge, Ghostlop and Real Bout Fatal Fury hold `SYSTEM_INT1` twice); none references SYSTEM_INT2, SETUP_CALENDAR, CHECKSUM_LOOP or
+Football Frenzy, Breakers, Breakers Revenge, Ghostlop, Real Bout Fatal Fury, Spin Master and Top Hunter hold `SYSTEM_INT1` twice); none references SYSTEM_INT2, SETUP_CALENDAR, CHECKSUM_LOOP or
 CONTROLLER_SETUP. Most point their unused exception vectors at the BIOS slot `ExceptionReset`
 (`$C00426`); Thrash Rally points them at its own code and holds `ENTRY_RESET` twice; Ninja Master's and Over Top point
 vectors 35-62 (most TRAP vectors and the user vectors) at `ENTRY_RESET` itself; Ninja Combat leaves every exception vector at
-`$FFFFFFFF`. The Last Resort prototype (`lresortp`) gives the same counts as the release.
+`$FFFFFFFF`; Street Hoop points vectors 32-63 at `SYSTEM_INT1`, the BIOS VBlank handler. The Last Resort prototype (`lresortp`) gives the same counts as the release.
 
 None of them points its level 2 (HBL) interrupt vector at SYSTEM_INT2. Minnasanno Okagesamadesu and
 Bakatonosama Mahjong Manyuki (two mahjong games built on the same base: the same wrapper table at
@@ -473,9 +506,9 @@ HOW_TO_PLAY. The three games that call it (NAM-1975, Mahjong Kyoretsuden, Baseba
 Professional) do so after START with the timer off (last `REG_LSPCMODE` write `$4000` or `$0800`).
 Riding Hero contains a `$00D0` write that did not run in this window. None of the twelve sets added
 later (NGH 011-024 and the Last Resort prototype) turns the timer interrupt on or calls HOW_TO_PLAY.
-Of the 81 sets after them (NGH 008-272), Galaxy Fight, Karnov's Revenge, Metal Slug 2 (`$5383E`), Neo Turf
+Of the 96 sets after them (NGH 008-272), Galaxy Fight, Karnov's Revenge, Metal Slug 2 (`$5383E`), Neo Turf
 Masters (from START on) and Neo Drift Out (in the race) set it up every frame of play
-(from its banked code at `$2D486C`), Ghostlop and Power Spikes II turn it on in their attract, Thrash Rally turns it on (`$0830`, from its START on), with its
+(from its banked code at `$2D486C`), Ghostlop, Power Spikes II, Spin Master and Street Hoop turn it on in their attract, Thrash Rally turns it on (`$0830`, from its START on), with its
 own HBL handler in work RAM, and Bang Beads sets it up every frame of play (`$3C0006-$3C000A` from
 `$56DE`; its HBL handler at `$2A4` acknowledges and runs its own code); none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with
 coins, START and play).

@@ -52,7 +52,7 @@ the 18 ROMs of the table, and SP-S2 never runs it.
 `WriteLedData`), the credit and coin code (`CreditCheck`, `DeductStartCredits`, `CreditDownCount`,
 `CountService`), the controller reading, and most of the test mode (the menu, the hardware tests, the
 code number, calendar, soft DIP, cabinet and book keeping pages). The game program is the same as the
-cartridge's once decrypted: the same BIOS call counts. Not one of the 18 ROMs of the table either.
+cartridge's once decrypted: the same BIOS call counts. Not one of the 18 ROMs of the table either. The SvC Chaos JAMMA PCB (`svcpcb`) carries the same `sp-4x.sp1`, byte for byte.
 
 ## Findings about SP-S2
 
@@ -75,7 +75,7 @@ for monitor builds (docs/boot.md). MAME's AES development set has a jumper input
 
 **`ScaleTableA`, `ScaleTableB` and `AbsSineTable` are for the games (C).** The three tables are
 byte for byte the same at `$C02000`, `$C03000` and `$C04000` in all 19 ROMs, even in the versions
-whose code moved, and no system ROM reads them. 45 of the 110 games of this project load them with
+whose code moved, and no system ROM reads them. 52 of the 125 games of this project load them with
 `lea $C02000` / `$C03000` / `$C04000` (`$C04200` too; The Irritating Maze too, on its own system ROM, which
 holds the same tables); in MAME Sengoku 2 read them 6,457, 6,457 and
 2,537 times in its first 2,400 frames. They are a service of the system ROM at fixed addresses, like

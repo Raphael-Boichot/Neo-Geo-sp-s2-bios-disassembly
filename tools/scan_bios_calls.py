@@ -27,6 +27,8 @@ def proms(path):
             out = []
             for ext in (('.p1', '.ep1'), ('.p2', '.sp2')):   # pbobblen: d96-07.ep1; aof3: 096-p2.sp2
                 names = sorted(n for n in top if n.lower().endswith(ext))
+                if not names and ext[0] == '.p1':   # zintrckb: zin-p1.bin
+                    names = sorted(n for n in top if 'p1' in n.lower())
                 if names:
                     out.append((names[0], z.read(names[0])))
             return out

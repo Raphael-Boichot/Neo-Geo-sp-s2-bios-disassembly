@@ -43,7 +43,7 @@ absent. The absent ones are the parts this one-game trackball machine has no use
 `Reset` and `SystemIo`, slot switching (`NextSlot`, `PreviousSlot`), the memory card detection, the
 debug monitor, the joystick and mahjong controller reading, and the I/O check, sound test, memory card
 test, code number, calendar and soft DIP screens of the test mode. The game calls CREDIT_CHECK,
-READ_CALENDAR, FIX_CLEAR and LSP_1ST but never CARD (README, BIOS calls used by games). It is not one of
+READ_CALENDAR, FIX_CLEAR and LSP_1ST but never CARD ([games.md](games.md)). It is not one of
 the 18 ROMs of the table, and SP-S2 never runs it.
 
 **The Metal Slug 5 JAMMA PCB brings one too (C).** `ms5pcb` runs on `sp-4x.sp1`, a 512 KB MVS system ROM
@@ -79,7 +79,7 @@ for monitor builds (docs/boot.md). MAME's AES development set has a jumper input
 
 **`ScaleTableA`, `ScaleTableB` and `AbsSineTable` are for the games (C).** The three tables are
 byte for byte the same at `$C02000`, `$C03000` and `$C04000` in all 19 ROMs, even in the versions
-whose code moved, and no system ROM reads them. 59 of the 145 games of this project load them with
+whose code moved, and no system ROM reads them. 69 of the 145 games of this project load them with
 `lea $C02000` / `$C03000` / `$C04000` (`$C04200` too; The Irritating Maze too, on its own system ROM, which
 holds the same tables); in MAME Sengoku 2 read them 6,457, 6,457 and
 2,537 times in its first 2,400 frames. They are a service of the system ROM at fixed addresses, like

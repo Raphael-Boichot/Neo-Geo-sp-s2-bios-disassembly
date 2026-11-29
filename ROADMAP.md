@@ -14,7 +14,7 @@ names and a written reference, steps 1-7) is done; step 8, a custom system ROM, 
 | L3 names | 604 names (C 573, I 0, W 31), the 0 I and 0 RAM I in `symbols/doubts.csv`; 1,017 automatic labels left, all `loc_` |
 | L4 RAM and registers | done: 274 RAM names over 227 addresses, nothing automatic (160 global names on 160 addresses, 128 scoped rows on 67 addresses; 14 rows reuse a name), no raw operand left, every a4 access proven |
 | L5 editable tree | done: 14 modules, all ROM addresses symbolic, relocation proven in MAME; the board fix ROM `sfix.sfix` rebuilt from 16 tile sheets (`gfx/sfix/`) |
-| L6 understanding | written reference done: 11 pages in [`docs/`](docs/README.md) (boot, game contract, credits, calendar, memory card, test mode, interrupts, sound, board ROMs, backup RAM, other versions); no doubt left |
+| L6 understanding | written reference done: 12 pages in [`docs/`](docs/README.md) (boot, game contract, credits, calendar, memory card, test mode, interrupts, sound, board ROMs, backup RAM, other versions, games); no doubt left |
 
 Coverage and automatic routines by module:
 

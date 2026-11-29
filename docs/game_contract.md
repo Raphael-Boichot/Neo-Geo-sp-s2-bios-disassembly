@@ -75,14 +75,14 @@ Jump slots at `$C00402-$C004D9`; the 11 slots `$C00480-$C004BC` lead to an `rts`
 | `$C00462` | SETUP_CALENDAR | `SetupCalendar` | docs/calendar.md |
 | `$C00468` | CARD | `Card` | docs/memory_card.md |
 | `$C0046E` | CARD_ERROR | `CardError` | docs/memory_card.md |
-| `$C00474` | HOW_TO_PLAY | `HowToPlay` | README, BIOS calls used by games |
+| `$C00474` | HOW_TO_PLAY | `HowToPlay` | [games.md](games.md), HOW_TO_PLAY |
 | `$C0047A` | CHECKSUM_LOOP | `ChecksumLoop` | below |
 | `$C004C2` | FIX_CLEAR | `FixClear` | |
 | `$C004C8` | LSP_1ST | `LspFirst` (clear the sprites) | |
 | `$C004CE` | MESS_OUT | `MessOut` (fix layer command lists from `BIOS_MESS_POINT`) | |
 | `$C004D4` | CONTROLLER_SETUP | `ControllerSetup` | |
 
-Which calls 145 games use (and The Irritating Maze and the Metal Slug 5, SvC Chaos and KOF 2003 PCBs, on their own system ROMs): README, BIOS calls used by games.
+Which calls 145 games use (and four sets on their own system ROMs): [games.md](games.md).
 
 **CHECKSUM_LOOP** (`ChecksumLoop`, `$C16C0E`): adds every byte of the P ROM (`CART_PROM_SIZE`),
 subtracts the header byte `$186`, writes the sum to `$186` and to the start of work RAM, then loops

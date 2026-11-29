@@ -78,10 +78,12 @@ the title with P1 asking nothing, P2's request counts double (a two-player start
 the credits and counts the plays like a START (`CreditDownCount`), clears `CompulsionStart` and sets
 `BIOS_SYSRET_STATUS` 3 (C).
 
-Seen in MAME (README, BIOS calls used by games): King of the Monsters 2 (P2 join, continue, co-op),
-King of the Monsters (co-op), League Bowling (game type); Top Player's Golf and Baseball Stars
-Professional only with the US country code, which they copy at boot; Blue's Journey calls
-CREDIT_CHECK every frame to show which player can start.
+Seen in MAME: King of the Monsters 1 and 2 (the co-op mode; a P2 join or a continue goes through the
+BIOS start handling, coverage `kotm2_p2_join`, `kotm2_continue`), League Bowling (game type), Aero
+Fighters 2 and 3 and Pop 'n Bounce (every START), Karnov's Revenge and Zupapa! (a P2 join), the versus
+modes of Football Frenzy, Soccer Brawl, Baseball Stars 2 and Quiz King of Fighters; Top Player's Golf
+and Baseball Stars Professional only with the US country code, which they copy at boot. Blue's Journey
+calls CREDIT_CHECK every frame to show which player can start. All the games: [games.md](games.md).
 
 ## Book keeping of a play (`DeductPlayerCredit`, `$C12934`)
 

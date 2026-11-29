@@ -125,7 +125,7 @@ C151B0,CardUtilCopy,C,"menu item 3. COPY A DATA: A copies the chosen data (C all
 C15490,CardUtilDelete,C,"menu item 4. DELETE A DATA: lists the data, asks DO YOU MIND TO DELETE DATA, deletes through CARD function 4; MAME test build"
 C15578,CardUtilUserName,C,"menu item 5. FILE USER'S NAME: character grid, A types, END saves through CARD function 6; MAME test build"
 C15C3C,CardUtilityMenuText,C,MESS_OUT data of the MEMORY CARD UTILITY menu
-C13A3C,ClearFixLayer,C,resets the MESS_OUT buffer (BIOS_MESS_POINT = $10FF00) and fills the $500 fix-layer words from VRAM $7000 with $20 (space); kicks the watchdog (REG_DIPSW write) in the loop
+C13A3C,ClearFixLayer,C,resets the MESS_OUT buffer (BIOS_MESS_POINT = $10FF00) and fills the $500 fix-layer words from VRAM $7000 with $20 (space); kicks the watchdog (REG_WATCHDOG) in the loop
 C16AAA,PutHexByte,C,reads a byte at (a1)+ and appends it at (a0)+ as two hex characters
 C183E2,ByteToHex,C,"d0 byte -> two ASCII hex digits (high in d0, low in d1)"
 C183F0,NibbleToHex,C,d1 nibble -> ASCII '0'-'9' / 'A'-'F'

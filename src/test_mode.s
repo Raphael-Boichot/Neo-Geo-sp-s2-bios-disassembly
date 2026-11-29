@@ -16,7 +16,7 @@ TestModeEntry:
 	lea.l	(0x110000).l,a0	| C18F9A  work RAM cleared from the top (a running game is not resumed)
 	move.w	#0x1FF,d7	| C18FA0
 loc_C18FA4:
-	move.b	d0,(REG_DIPSW).l	| C18FA4
+	move.b	d0,(REG_WATCHDOG).l	| C18FA4
 	movem.l	d0-d3,-(a0)	| C18FAA
 	movem.l	d0-d3,-(a0)	| C18FAE
 	movem.l	d0-d3,-(a0)	| C18FB2
@@ -35,7 +35,7 @@ loc_C18FDE:
 	movem.l	d0-d3,-(a0)	| C18FE6
 	movem.l	d0-d3,-(a0)	| C18FEA
 	dbra	d7,loc_C18FDE	| C18FEE
-	move.b	d0,(REG_DIPSW).l	| C18FF2
+	move.b	d0,(REG_WATCHDOG).l	| C18FF2
 	move.b	d0,(REG_PALBANK1).l	| C18FF8
 	lea.l	(0x402000).l,a0	| C18FFE
 	move.w	#0x7F,d7	| C19004
@@ -84,7 +84,7 @@ TestMenu:
 	subq.b	#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)	| C190D0
 	move.w	(WorkIndex-A5_BASE,a5),(WorkIndexNew-A5_BASE,a5)	| C190D4
 	jsr	(TestMenuDrawCursor,pc)	| C190DA
-| TestMenuLoop [C] TestMenu frame loop: WaitFrame, Up/Down move the cursor, A selects (TestMenuSelect)
+| TestMenuLoop [C] in TestMenu: frame loop: WaitFrame, Up/Down move the cursor, A selects (TestMenuSelect)
 TestMenuLoop:
 	jsr	(WaitFrame,pc)	| C190DE  each frame: A selects
 	move.b	(BIOS_P1CHANGE-A5_BASE,a5),d0	| C190E2
@@ -309,7 +309,7 @@ CodeNumberWrite:
 	cmpi.w	#0x5555,(a0)	| C19418
 	bne.w	CodeNumberCardInvalid	| C1941C
 	move.w	#0xFFFF,d6	| C19420  then $5555, $AAAA and address tests over 64K words
-	lea.l	(REG_DIPSW).l,a3	| C19424
+	lea.l	(REG_WATCHDOG).l,a3	| C19424
 	move.w	#0x5555,d0	| C1942A
 	move.w	d6,d7	| C1942E
 	movea.l	a6,a0	| C19430
@@ -402,7 +402,7 @@ loc_C1953C:
 	jsr	(WaitFrame,pc)	| C1953C
 	dbra	d7,loc_C1953C	| C19540
 	rts	| C19544
-| CodeNumberCardInvalid [C] CodeNumberWrite: THIS CARD IS INVALID. (Japanese or English text by SystemRegion)
+| CodeNumberCardInvalid [C] in CodeNumberWrite: THIS CARD IS INVALID. (Japanese or English text by SystemRegion)
 CodeNumberCardInvalid:
 	lea.l	(CardInvalidTextJp,pc),a1	| C19546  THIS CARD IS INVALID.
 	tst.b	(SystemRegion).l	| C1954A
@@ -1427,7 +1427,7 @@ loc_C1A2F8:
 loc_C1A31A:
 	move.w	(SoftDipRowNew-A5_BASE,a5),(SoftDipRow-A5_BASE,a5)	| C1A31A  the cursor
 	jsr	(SoftDipCursor,pc)	| C1A320
-| SoftDipEditorLoop [C] SoftDipEditor frame loop: WaitFrame, the keys; C saves and returns
+| SoftDipEditorLoop [C] in SoftDipEditor: frame loop: WaitFrame, the keys; C saves and returns
 SoftDipEditorLoop:
 	jsr	(WaitFrame,pc)	| C1A324  each frame: C saves and returns
 	move.b	(BIOS_P1CHANGE-A5_BASE,a5),d0	| C1A328
@@ -2867,7 +2867,7 @@ Card1MRecover:
 	lea.l	(0x110000).l,a0	| C1B504
 	move.w	#0x1FF,d7	| C1B50A
 loc_C1B50E:
-	move.b	d0,(REG_DIPSW).l	| C1B50E
+	move.b	d0,(REG_WATCHDOG).l	| C1B50E
 	movem.l	d0-d3,-(a0)	| C1B514
 	movem.l	d0-d3,-(a0)	| C1B518
 	movem.l	d0-d3,-(a0)	| C1B51C
@@ -2886,7 +2886,7 @@ loc_C1B548:
 	movem.l	d0-d3,-(a0)	| C1B550
 	movem.l	d0-d3,-(a0)	| C1B554
 	dbra	d7,loc_C1B548	| C1B558
-	move.b	d0,(REG_DIPSW).l	| C1B55C
+	move.b	d0,(REG_WATCHDOG).l	| C1B55C
 	move.b	d0,(REG_PALBANK1).l	| C1B562
 	lea.l	(0x402000).l,a0	| C1B568
 	move.w	#0x7F,d7	| C1B56E
@@ -3061,7 +3061,7 @@ Card1MRestore:
 	mulu.w	d0,d1	| C1B7C2
 	lea.l	(0x800100).l,a0	| C1B7C4
 	adda.l	d1,a0	| C1B7CA
-	lea.l	(REG_DIPSW).l,a3	| C1B7CC
+	lea.l	(REG_WATCHDOG).l,a3	| C1B7CC
 	move.l	(0x800070).l,(CodeNumber-A4_BASE,a4)	| C1B7D2  the card's code and this cabinet number
 	move.w	(WorkIndex-A5_BASE,a5),(CabinetNumber-A4_BASE,a4)	| C1B7DA
 	move.l	(a0)+,(LastBootDate-A4_BASE,a4)	| C1B7E0  date and slot data first, then the backup RAM areas word by word
@@ -3091,7 +3091,7 @@ loc_C1B826:
 	move.l	a0,(BIOS_MESS_POINT-A5_BASE,a5)	| C1B83E
 	jsr	(MessOut).l	| C1B842
 loc_C1B848:
-	move.b	d0,(REG_DIPSW).l	| C1B848
+	move.b	d0,(REG_WATCHDOG).l	| C1B848
 	bra.b	loc_C1B848	| C1B84E
 | Card1MCopyWords [C] copies d7 words from (a0) to (a1), kicking the watchdog
 Card1MCopyWords:

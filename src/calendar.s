@@ -369,7 +369,7 @@ VramTest:
 	move.w	d5,d7	| C130B2
 loc_C130B4:
 	move.w	d0,(a1)	| C130B4
-	move.b	d0,(a2)	| C130B6  a2 = REG_DIPSW: watchdog
+	move.b	d0,(a2)	| C130B6  a2 = REG_WATCHDOG
 	dbra	d7,loc_C130B4	| C130B8
 	move.w	d4,-0x2(a1)	| C130BC  read back and compare
 	movea.l	d4,a0	| C130C0
@@ -424,7 +424,7 @@ loc_C1311E:
 	rts	| C13132
 | MemTestBlock [C] memory test of d5+1 words from a0 (test number in d6), used for work RAM and palette banks
 MemTestBlock:
-	lea.l	(REG_DIPSW).l,a2	| C13134  a2 = REG_DIPSW: watchdog on every word
+	lea.l	(REG_WATCHDOG).l,a2	| C13134  kicked on every word
 	movea.l	(a7)+,a6	| C1313A  return address in a6: the stack may be in the RAM under test
 	movea.l	a0,a1	| C1313C
 	move.w	#0x5555,d0	| C1313E  pass 1: $5555

@@ -1,6 +1,6 @@
 addr,name,tag,note
 300000,REG_P1CNT,W,NeoGeoDev wiki Memory mapped registers
-300001,REG_DIPSW,W,NeoGeoDev wiki Memory mapped registers
+300001,REG_DIPSW,W,NeoGeoDev wiki Memory mapped registers; reads: the hard DIP switches; writes are shown as REG_WATCHDOG (symbols/register_aliases.csv)
 300081,REG_SYSTYPE,W,NeoGeoDev wiki Memory mapped registers
 320000,REG_SOUND,W,NeoGeoDev wiki Memory mapped registers
 320001,REG_STATUS_A,W,NeoGeoDev wiki Memory mapped registers

@@ -6,7 +6,7 @@ From reset to the first game. Tags: **C** read in the code and run in MAME, **W*
 ## 1. Reset (`Reset`, `$C11002`)
 
 The reset vector and the `ENTRY_RESET` slot both lead here. Interrupts masked (`sr` = `$2700`), the
-watchdog kicked (`REG_DIPSW` write), every interrupt acknowledged (`REG_IRQACK` = 7), the LSPC timer
+watchdog kicked (`REG_WATCHDOG`), every interrupt acknowledged (`REG_IRQACK` = 7), the LSPC timer
 off (`REG_LSPCMODE` = `$4000`), `a5` = `BiosWorkRam` (the base of every `-A5_BASE` access), then
 `PowerOnTest` (C).
 

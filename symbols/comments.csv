@@ -10,7 +10,7 @@ C0042C,"vector 15, uninitialised interrupt"
 C00432,"vector 24, spurious interrupt"
 C00480,"11 unused call slots up to $C004BC, each jmp to an rts; the same in all 19 SNK system ROMs"
 C11002,"interrupts off (level 7 mask, supervisor)"
-C11006,any write to REG_DIPSW kicks the watchdog
+C11006,any write to $300001 kicks the watchdog
 C1100C,acknowledge the three interrupt sources
 C11014,"timer interrupt off, auto-animation speed $40"
 C1101C,a5 points at the BIOS work RAM for the whole system ROM
@@ -679,13 +679,13 @@ C1308C,every slot table entry back to none ($FFFF)
 C13096,counted as a game
 C130AA,VRAM address = d4
 C130AE,pass 1: $5555 everywhere
-C130B6,a2 = REG_DIPSW: watchdog
+C130B6,a2 = REG_WATCHDOG
 C130BC,read back and compare
 C130C8,"write back: the read does not advance the address, the write does"
 C130CC,mismatch: BootError shows a0 (the address) and the values
 C130DA,pass 2: $AAAA
 C13102,"pass 3: an increasing count, which catches address faults"
-C13134,a2 = REG_DIPSW: watchdog on every word
+C13134,kicked on every word
 C1313A,return address in a6: the stack may be in the RAM under test
 C1313E,pass 1: $5555
 C13150,read back

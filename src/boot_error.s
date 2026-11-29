@@ -12,7 +12,7 @@ BootError:
 	move.w	d1,(ErrorRead-A5_BASE,a5)	| C16AFA
 	move.w	d6,(ErrorNumber-A5_BASE,a5)	| C16AFE
 	move.w	#0x7000,(REG_VRAMADDR).l	| C16B02  fix layer from $7000, all of it
-	move.b	d0,(REG_DIPSW).l	| C16B0A
+	move.b	d0,(REG_WATCHDOG).l	| C16B0A
 	move.w	#0x1,(REG_VRAMMOD).l	| C16B10
 	move.w	#0xF020,d0	| C16B18  tile $20 (space), palette $F
 	move.w	#0x4FF,d7	| C16B1C  $500 words
@@ -51,7 +51,7 @@ loc_C16B96:
 loc_C16BA2:
 	move.w	#0x7,(REG_IRQACK).l	| C16BA2
 loc_C16BAA:
-	move.b	d0,(REG_DIPSW).l	| C16BAA  forever, kicking the watchdog
+	move.b	d0,(REG_WATCHDOG).l	| C16BAA  forever, kicking the watchdog
 	bra.b	loc_C16BAA	| C16BB0
 | AesErrorColours [C] BootError on an AES (SystemType 0): one palette colour pair per error, 0 blue, 1 red, 2 green, 3 yellow, 4 magenta, 5 cyan; only 6 entries (errors 6-8 would read the code after it). MAME: boot_error_aes_colours (forced)
 AesErrorColours:
@@ -67,13 +67,13 @@ BootErrorAes:
 	movea.l	a0,a1	| C16BDE
 	move.w	#0x7FF,d7	| C16BE0
 loc_C16BE4:
-	move.b	d0,(REG_DIPSW).l	| C16BE4
+	move.b	d0,(REG_WATCHDOG).l	| C16BE4
 	move.l	d5,(a0)+	| C16BEA
 	dbra	d7,loc_C16BE4	| C16BEC
 	move.b	d0,(REG_PALBANK1).l	| C16BF0  then bank 1
 	move.w	#0x7FF,d7	| C16BF6
 loc_C16BFA:
-	move.b	d0,(REG_DIPSW).l	| C16BFA
+	move.b	d0,(REG_WATCHDOG).l	| C16BFA
 	move.l	d5,(a1)+	| C16C00
 	dbra	d7,loc_C16BFA	| C16C02
 	clr.w	(0x400000).l	| C16C06  colour 0 of palette 0 (the backdrop) black
@@ -86,7 +86,7 @@ ChecksumLoop:
 	movea.l	(CART_PROM_SIZE).w,a1	| C16C1E  up to CART_PROM_SIZE
 	moveq	#0x0,d0	| C16C22
 loc_C16C24:
-	move.b	d0,(REG_DIPSW).l	| C16C24  8-bit sum
+	move.b	d0,(REG_WATCHDOG).l	| C16C24  8-bit sum
 	add.b	(a0)+,d0	| C16C2A
 	cmpa.l	a0,a1	| C16C2C
 	bne.b	loc_C16C24	| C16C2E
@@ -103,7 +103,7 @@ ChecksumCompare:
 	movea.l	(CART_PROM_SIZE).w,a1	| C16C52  sum up to the P ROM size of the header
 	moveq	#0x0,d0	| C16C56
 loc_C16C58:
-	move.b	d0,(REG_DIPSW).l	| C16C58  kick the watchdog on every byte
+	move.b	d0,(REG_WATCHDOG).l	| C16C58  kick the watchdog on every byte
 	add.b	(a0)+,d0	| C16C5E
 	cmpa.l	a0,a1	| C16C60
 	bne.b	loc_C16C58	| C16C62

@@ -46,6 +46,10 @@
 	.equ	REG_IRQACK,0x3C000C
 	.equ	REG_TIMERSTOP,0x3C000E
 
+| write names of registers (symbols/register_aliases.csv)
+
+	.equ	REG_WATCHDOG,0x300001
+
 | Cartridge program header (symbols/cart_header.csv)
 
 	.equ	CART_VECTORS,0x000000

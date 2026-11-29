@@ -1,0 +1,2 @@
+addr,name,tag,use,note
+300001,REG_WATCHDOG,W,write,"writing any byte to $300001 kicks the watchdog (NeoGeoDev wiki, Memory mapped registers); reads of the same address are the hard DIP switches (REG_DIPSW). The source shows every write as REG_WATCHDOG, and the four lea that load it into a2 or a3 for kicks inside loops"

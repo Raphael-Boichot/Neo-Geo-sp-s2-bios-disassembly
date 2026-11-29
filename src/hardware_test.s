@@ -13,7 +13,7 @@ HardwareTest:
 	lea.l	(0x110000).l,a0	| C1707A  work RAM cleared from the top, 64 KB (as ClearRamAndVideo)
 	move.w	#0x1FF,d7	| C17080  512 x 8 x 16 bytes
 loc_C17084:
-	move.b	d0,(REG_DIPSW).l	| C17084
+	move.b	d0,(REG_WATCHDOG).l	| C17084
 	movem.l	d0-d3,-(a0)	| C1708A
 	movem.l	d0-d3,-(a0)	| C1708E
 	movem.l	d0-d3,-(a0)	| C17092
@@ -32,7 +32,7 @@ loc_C170BE:
 	movem.l	d0-d3,-(a0)	| C170C6
 	movem.l	d0-d3,-(a0)	| C170CA
 	dbra	d7,loc_C170BE	| C170CE
-	move.b	d0,(REG_DIPSW).l	| C170D2
+	move.b	d0,(REG_WATCHDOG).l	| C170D2
 	move.b	d0,(REG_PALBANK1).l	| C170D8
 	lea.l	(0x402000).l,a0	| C170DE
 	move.w	#0x7F,d7	| C170E4
@@ -132,7 +132,7 @@ FixSetPalette1:
 	move.w	d0,(a2)	| C17244
 	dbra	d7,FixSetPalette1	| C17246
 	rts	| C1724A
-| HwTestCrosshatchFrame [C] per frame: START (bit 0 of BIOS_STATCHANGE_RAW
+| HwTestCrosshatchFrame [C] per frame: START (bit 0 of BIOS_STATCHANGE_RAW, Start P1) goes to step 2
 HwTestCrosshatchFrame:
 	btst.b	#0x0,(BIOS_STATCHANGE_RAW-A5_BASE,a5)	| C1724C  START: next screen
 	beq.b	loc_C1725A	| C17252
@@ -623,13 +623,13 @@ loc_C1794A:
 	move.w	#0x7FF,d7	| C1796C
 	move.b	#0x55,d0	| C17970
 loc_C17974:
-	move.b	d0,(REG_DIPSW).l	| C17974
+	move.b	d0,(REG_WATCHDOG).l	| C17974
 	move.w	d0,(a0)+	| C1797A
 	dbra	d7,loc_C17974	| C1797C
 	movea.l	a1,a0	| C17980
 	move.w	#0x7FF,d7	| C17982
 loc_C17986:
-	move.b	d0,(REG_DIPSW).l	| C17986  check the $55s
+	move.b	d0,(REG_WATCHDOG).l	| C17986  check the $55s
 	move.w	(a0)+,d1	| C1798C
 	cmp.b	d1,d0	| C1798E
 	bne.w	HwTestMemCardError	| C17990
@@ -638,13 +638,13 @@ loc_C17986:
 	movea.l	a1,a0	| C1799C
 	move.b	#0xAA,d0	| C1799E
 loc_C179A2:
-	move.b	d0,(REG_DIPSW).l	| C179A2
+	move.b	d0,(REG_WATCHDOG).l	| C179A2
 	move.w	d0,(a0)+	| C179A8
 	dbra	d7,loc_C179A2	| C179AA
 	movea.l	a1,a0	| C179AE
 	move.w	#0x7FF,d7	| C179B0
 loc_C179B4:
-	move.b	d0,(REG_DIPSW).l	| C179B4  check the $AAs
+	move.b	d0,(REG_WATCHDOG).l	| C179B4  check the $AAs
 	move.w	(a0)+,d1	| C179BA
 	cmp.b	d1,d0	| C179BC
 	bne.w	HwTestMemCardError	| C179BE
@@ -652,7 +652,7 @@ loc_C179B4:
 	movea.l	a1,a0	| C179C6  address test: high byte, then low byte of each word's address
 	move.w	#0x3FF,d7	| C179C8
 loc_C179CC:
-	move.b	d0,(REG_DIPSW).l	| C179CC
+	move.b	d0,(REG_WATCHDOG).l	| C179CC
 	move.w	a0,d0	| C179D2
 	move.w	a0,d1	| C179D4
 	lsr.w	#0x8,d0	| C179D6
@@ -662,7 +662,7 @@ loc_C179CC:
 	movea.l	a1,a0	| C179E0
 	move.w	#0x3FF,d7	| C179E2
 loc_C179E6:
-	move.b	d0,(REG_DIPSW).l	| C179E6  check the address bytes
+	move.b	d0,(REG_WATCHDOG).l	| C179E6  check the address bytes
 	move.w	a0,d2	| C179EC
 	move.w	d2,d3	| C179EE
 	lsr.w	#0x8,d2	| C179F0
@@ -675,7 +675,7 @@ loc_C179E6:
 	dbra	d7,loc_C179E6	| C17A02
 	lea.l	(MemCardTestOkText,pc),a1	| C17A06  all passed: TEST OK
 	bra.b	loc_C17A10	| C17A0A
-| HwTestMemCardError [C] HwTestMemCardFrame: a mismatch, TEST ERROR, then the card is locked again
+| HwTestMemCardError [C] in HwTestMemCardFrame: a mismatch: TEST ERROR, then the card is locked again
 HwTestMemCardError:
 	lea.l	(MemCardTestErrorText,pc),a1	| C17A0C  a mismatch: TEST ERROR
 loc_C17A10:

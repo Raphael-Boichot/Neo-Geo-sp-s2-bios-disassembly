@@ -436,7 +436,7 @@ CardErrorSaveScreen:
 	move.w	#0x7000,-0x2(a1)	| C139A4
 	move.w	#0x4FF,d7	| C139AA
 loc_C139AE:
-	move.b	d0,(REG_DIPSW).l	| C139AE
+	move.b	d0,(REG_WATCHDOG).l	| C139AE
 	move.w	(a1),d0	| C139B4
 	move.w	d0,(a1)	| C139B6  the read does not advance the address: write the word back
 	move.w	d0,(a0)+	| C139B8
@@ -461,7 +461,7 @@ CardErrorRestoreScreen:
 	move.w	#0x7000,-0x2(a1)	| C13A0C  from fix address $7000, $500 words
 	move.w	#0x4FF,d7	| C13A12
 loc_C13A16:
-	move.b	d0,(REG_DIPSW).l	| C13A16
+	move.b	d0,(REG_WATCHDOG).l	| C13A16
 	move.w	(a0)+,(a1)	| C13A1C
 	dbra	d7,loc_C13A16	| C13A1E
 	move.l	(CardSavedColour1-A5_BASE,a5),(0x400002).l	| C13A22  and the two colours
@@ -470,7 +470,7 @@ loc_C13A16:
 	clr.b	(CardErrorScreenSaved-A5_BASE,a5)	| C13A36  one restore per save
 loc_C13A3A:
 	rts	| C13A3A
-| ClearFixLayer [C] resets the MESS_OUT buffer (BIOS_MESS_POINT = $10FF00) and fills the $500 fix-layer words from VRAM $7000 with $20 (space); kicks the watchdog (REG_DIPSW write) in the loop
+| ClearFixLayer [C] resets the MESS_OUT buffer (BIOS_MESS_POINT = $10FF00) and fills the $500 fix-layer words from VRAM $7000 with $20 (space); kicks the watchdog (REG_WATCHDOG) in the loop
 ClearFixLayer:
 	addq.b	#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)	| C13A3C
 	move.l	#MessBuffer,(BIOS_MESS_POINT-A5_BASE,a5)	| C13A40  empty the MESS_OUT list
@@ -480,7 +480,7 @@ ClearFixLayer:
 	move.w	#0x7000,-0x2(a1)	| C13A58
 	move.w	#0x4FF,d7	| C13A5E
 loc_C13A62:
-	move.b	d0,(REG_DIPSW).l	| C13A62
+	move.b	d0,(REG_WATCHDOG).l	| C13A62
 	move.w	d0,(a1)	| C13A68
 	dbra	d7,loc_C13A62	| C13A6A
 	subq.b	#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)	| C13A6E
@@ -542,7 +542,7 @@ loc_C13B02:
 	move.w	d0,(a0)	| C13B02
 	addq.l	#0x8,a0	| C13B04
 	dbra	d7,loc_C13B02	| C13B06
-	move.b	d0,(REG_DIPSW).l	| C13B0A
+	move.b	d0,(REG_WATCHDOG).l	| C13B0A
 	move.l	(CardDataStart-A5_BASE,a5),d6	| C13B10  blocks before the data area: (start - card) / 128
 	sub.l	a6,d6	| C13B14
 	lsr.w	#0x7,d6	| C13B16
@@ -601,7 +601,7 @@ loc_C13B9C:
 	move.w	d0,(a0)	| C13B9C
 	addq.l	#0x4,a0	| C13B9E
 	dbra	d7,loc_C13B9C	| C13BA0
-	move.b	d0,(REG_DIPSW).l	| C13BA4
+	move.b	d0,(REG_WATCHDOG).l	| C13BA4
 	move.l	(CardDataStart-A5_BASE,a5),d6	| C13BAA  blocks before the data area: (start - card) / 64
 	sub.l	a6,d6	| C13BAE
 	lsr.w	#0x6,d6	| C13BB0
@@ -696,7 +696,7 @@ loc_C13C8E:
 	move.w	d0,(a0)	| C13C8E
 	addq.l	#0x8,a0	| C13C90
 	dbra	d7,loc_C13C8E	| C13C92
-	move.b	d0,(REG_DIPSW).l	| C13C96
+	move.b	d0,(REG_WATCHDOG).l	| C13C96
 	move.l	(CardDataStart-A5_BASE,a5),d6	| C13C9C
 	sub.l	a6,d6	| C13CA0
 	lsr.w	#0x6,d6	| C13CA2
@@ -773,7 +773,7 @@ loc_C13D44:
 	bmi.w	loc_C13DC4	| C13D52
 	bne.w	loc_C13D8E	| C13D56
 loc_C13D5A:
-	move.b	d0,(REG_DIPSW).l	| C13D5A  8-bit: entry = file, NGH high, NGH low, one per byte (8 bytes)
+	move.b	d0,(REG_WATCHDOG).l	| C13D5A  8-bit: entry = file, NGH high, NGH low, one per byte (8 bytes)
 	move.w	(a0),d1	| C13D60
 	cmpi.b	#0xFF,d1	| C13D62  $FF: free entry
 	beq.b	loc_C13D82	| C13D66
@@ -791,7 +791,7 @@ loc_C13D82:
 	move.w	d5,(BIOS_CRDFILE-A5_BASE,a5)	| C13D88
 	rts	| C13D8C
 loc_C13D8E:
-	move.b	d0,(REG_DIPSW).l	| C13D8E  16-bit: file in the high byte, NGH in the next bytes (4 bytes per entry)
+	move.b	d0,(REG_WATCHDOG).l	| C13D8E  16-bit: file in the high byte, NGH in the next bytes (4 bytes per entry)
 	move.w	(a0),d1	| C13D94
 	lsr.w	#0x8,d1	| C13D96
 	cmpi.b	#0xFF,d1	| C13D98
@@ -811,7 +811,7 @@ loc_C13DB8:
 	move.w	d5,(BIOS_CRDFILE-A5_BASE,a5)	| C13DBE
 	rts	| C13DC2
 loc_C13DC4:
-	move.b	d0,(REG_DIPSW).l	| C13DC4  type $80: as 16-bit, on every second word (8 bytes per entry)
+	move.b	d0,(REG_WATCHDOG).l	| C13DC4  type $80: as 16-bit, on every second word (8 bytes per entry)
 	move.w	(a0),d1	| C13DCA
 	lsr.w	#0x8,d1	| C13DCC
 	cmpi.b	#0xFF,d1	| C13DCE
@@ -867,7 +867,7 @@ loc_C13E4C:
 	jsr	(CardNextBlockByte,pc)	| C13E58  then the next block of the chain (FAT)
 	cmpi.b	#0x3,d3	| C13E5C  0-2: end of the chain
 	bcs.w	loc_C13E6E	| C13E60
-	move.b	d0,(REG_DIPSW).l	| C13E64
+	move.b	d0,(REG_WATCHDOG).l	| C13E64
 	moveq	#0x3F,d6	| C13E6A
 	bra.b	loc_C13E4C	| C13E6C
 loc_C13E6E:
@@ -891,7 +891,7 @@ loc_C13E7E:
 	jsr	(CardNextBlockWord,pc)	| C13E94  next block of the chain
 	cmpi.b	#0x3,d3	| C13E98
 	bcs.w	loc_C13EAA	| C13E9C
-	move.b	d0,(REG_DIPSW).l	| C13EA0
+	move.b	d0,(REG_WATCHDOG).l	| C13EA0
 	moveq	#0x1F,d6	| C13EA6
 	bra.b	loc_C13E7E	| C13EA8
 loc_C13EAA:
@@ -925,7 +925,7 @@ loc_C13ED6:
 	jsr	(CardNextBlockSparse,pc)	| C13EEE
 	cmpi.b	#0x3,d3	| C13EF2
 	bcs.w	loc_C13F04	| C13EF6
-	move.b	d0,(REG_DIPSW).l	| C13EFA
+	move.b	d0,(REG_WATCHDOG).l	| C13EFA
 	moveq	#0x1F,d6	| C13F00
 	bra.b	loc_C13ED6	| C13F02
 loc_C13F04:
@@ -959,7 +959,7 @@ loc_C13F2A:
 	jsr	(CardFindFreeEntryByte,pc)	| C13F56  8-bit card: a free directory entry
 	tst.b	d0	| C13F5A
 	beq.b	loc_C13F66	| C13F5C
-| CardSaveFull [C] CardSaveData: no free block, BIOS_CRDRESULT = $84 (card full)
+| CardSaveFull [C] in CardSaveData: no free block, BIOS_CRDRESULT = $84 (card full)
 CardSaveFull:
 	move.b	#0x84,(BIOS_CRDRESULT-A5_BASE,a5)	| C13F5E  none, or no free block: $84, card full
 	rts	| C13F64
@@ -993,7 +993,7 @@ loc_C13FA4:
 	move.w	d3,d5	| C13FB0
 	add.w	d5,d5	| C13FB2
 	jsr	(CardBlockAddressByte,pc)	| C13FB4
-	move.b	d0,(REG_DIPSW).l	| C13FB8  watchdog
+	move.b	d0,(REG_WATCHDOG).l	| C13FB8  watchdog
 	moveq	#0x3F,d6	| C13FBE
 	bra.b	loc_C13F8A	| C13FC0
 loc_C13FC2:
@@ -1081,7 +1081,7 @@ loc_C140A6:
 loc_C140B0:
 	move.w	d3,d5	| C140B0
 	jsr	(CardBlockAddressWord,pc)	| C140B2
-	move.b	d0,(REG_DIPSW).l	| C140B6
+	move.b	d0,(REG_WATCHDOG).l	| C140B6
 	moveq	#0x1F,d6	| C140BC
 	bra.b	loc_C1404E	| C140BE
 loc_C140C0:
@@ -1183,7 +1183,7 @@ loc_C141CA:
 	lsr.w	#0x1,d3	| C141CA
 	move.w	d3,d5	| C141CC
 	jsr	(CardBlockAddressSparse,pc)	| C141CE  address of the new block
-	move.b	d0,(REG_DIPSW).l	| C141D2
+	move.b	d0,(REG_WATCHDOG).l	| C141D2
 	moveq	#0x1F,d6	| C141D8
 	bra.b	loc_C1415E	| C141DA
 loc_C141DC:
@@ -1280,7 +1280,7 @@ loc_C142C4:
 	bmi.w	loc_C143AC	| C142E4
 	bne.w	loc_C14340	| C142E8
 loc_C142EC:
-	move.b	d0,(REG_DIPSW).l	| C142EC  8-bit directory: count the used entries up to that index
+	move.b	d0,(REG_WATCHDOG).l	| C142EC  8-bit directory: count the used entries up to that index
 	move.w	(a0),d0	| C142F2
 	cmpi.b	#0xFF,d0	| C142F4
 	beq.b	loc_C142FE	| C142F8
@@ -1311,7 +1311,7 @@ loc_C14324:
 	move.w	(a0),d0	| C1433A
 	bra.w	loc_C1439E	| C1433C
 loc_C14340:
-	move.b	d0,(REG_DIPSW).l	| C14340  16-bit directory, 4-byte entries
+	move.b	d0,(REG_WATCHDOG).l	| C14340  16-bit directory, 4-byte entries
 	move.w	(a0),d0	| C14346
 	lsr.w	#0x8,d0	| C14348
 	cmpi.b	#0xFF,d0	| C1434A
@@ -1354,7 +1354,7 @@ loc_C1439E:
 	addq.w	#0x1,(BIOS_CRDSIZE-A5_BASE,a5)	| C143A6
 	rts	| C143AA
 loc_C143AC:
-	move.b	d0,(REG_DIPSW).l	| C143AC  type $80 directory, as 16-bit on every second word
+	move.b	d0,(REG_WATCHDOG).l	| C143AC  type $80 directory, as 16-bit on every second word
 	move.w	(a0),d0	| C143B2
 	lsr.w	#0x8,d0	| C143B4
 	cmpi.b	#0xFF,d0	| C143B6
@@ -1549,7 +1549,7 @@ CardFindFreeBlockByte:
 	moveq	#0x0,d3	| C1458A
 	move.w	(CardDirEntries-A5_BASE,a5),d7	| C1458C  at most CardDirEntries+1 entries
 loc_C14590:
-	move.b	d0,(REG_DIPSW).l	| C14590  the first FAT entry that is 0
+	move.b	d0,(REG_WATCHDOG).l	| C14590  the first FAT entry that is 0
 	move.w	(a1,d3.w),d0	| C14596
 	tst.b	d0	| C1459A
 	beq.b	loc_C145A4	| C1459C
@@ -1564,7 +1564,7 @@ CardFindFreeBlockWord:
 	moveq	#0x0,d3	| C145AA
 	move.w	(CardDirEntries-A5_BASE,a5),d7	| C145AC
 loc_C145B0:
-	move.b	d0,(REG_DIPSW).l	| C145B0  watchdog
+	move.b	d0,(REG_WATCHDOG).l	| C145B0  watchdog
 	move.w	(a1,d3.w),d0	| C145B6  two entries per word: high byte, then low byte
 	move.w	d0,d1	| C145BA
 	lsr.w	#0x8,d0	| C145BC  high byte free?
@@ -1587,7 +1587,7 @@ CardFindFreeBlockSparse:
 	moveq	#0x0,d3	| C145DA
 	move.w	(CardDirEntries-A5_BASE,a5),d7	| C145DC
 loc_C145E0:
-	move.b	d0,(REG_DIPSW).l	| C145E0  watchdog
+	move.b	d0,(REG_WATCHDOG).l	| C145E0  watchdog
 	add.w	d3,d3	| C145E6  type $80: as 16-bit, every second word
 	move.w	(a1,d3.w),d0	| C145E8
 	lsr.w	#0x1,d3	| C145EC
@@ -1691,7 +1691,7 @@ CardFindEntry:
 	movea.l	(CardDirectory-A5_BASE,a5),a0	| C146AC
 	move.w	(CardDirEntries-A5_BASE,a5),d7	| C146B0
 loc_C146B4:
-	move.b	d0,(REG_DIPSW).l	| C146B4
+	move.b	d0,(REG_WATCHDOG).l	| C146B4
 	move.w	(a0),d1	| C146BA  free entry ($FF)?
 	cmpi.b	#0xFF,d1	| C146BC
 	beq.b	loc_C146DC	| C146C0
@@ -1784,9 +1784,9 @@ loc_C14782:
 	move.b	#0x83,(BIOS_CRDRESULT-A5_BASE,a5)	| C14792  both bad: $83
 loc_C14798:
 	rts	| C14798
-| CardCheckFatRewrite [C] CardCheckFat: rewrites the second FAT copy from the first, with both checksums
+| CardCheckFatRewrite [C] in CardCheckFat: rewrites the second FAT copy from the first, with both checksums
 CardCheckFatRewrite:
-	move.b	d0,(REG_DIPSW).l	| C1479A  rewrite the second copy from the first, and both checksums
+	move.b	d0,(REG_WATCHDOG).l	| C1479A  rewrite the second copy from the first, and both checksums
 	jsr	(CardUnlock,pc)	| C147A0
 	movea.l	(CardFat-A5_BASE,a5),a0	| C147A4
 	movea.l	a0,a1	| C147A8
@@ -1806,7 +1806,7 @@ loc_C147BA:
 	move.w	d0,0x1C(a6)	| C147C8
 	rts	| C147CC
 loc_C147CE:
-	move.b	d0,(REG_DIPSW).l	| C147CE  first copy from the second, its checksum from +$1C
+	move.b	d0,(REG_WATCHDOG).l	| C147CE  first copy from the second, its checksum from +$1C
 	jsr	(CardUnlock,pc)	| C147D4
 	movea.l	(CardFat-A5_BASE,a5),a0	| C147D8
 	movea.l	a0,a1	| C147DC
@@ -1823,7 +1823,7 @@ loc_C147EC:
 	rts	| C147F8
 | CardFatSumByte [C] 8-bit card: d0 = sum of the low bytes of one FAT copy (CardFatSize bytes at a0)
 CardFatSumByte:
-	move.b	d0,(REG_DIPSW).l	| C147FA  watchdog
+	move.b	d0,(REG_WATCHDOG).l	| C147FA  watchdog
 	moveq	#0x0,d0	| C14800  sum of the low bytes, one per word
 	move.w	(CardFatSize-A5_BASE,a5),d7	| C14802
 	lsr.w	#0x1,d7	| C14806
@@ -1856,9 +1856,9 @@ loc_C14836:
 	move.b	#0x83,(BIOS_CRDRESULT-A5_BASE,a5)	| C14846  both bad: $83
 loc_C1484C:
 	rts	| C1484C
-| CardFatSumByteRewrite [C] CardFatSumByte: second FAT copy from the first, both checksums (8-bit card)
+| CardFatSumByteRewrite [C] in CardFatSumByte: second FAT copy from the first, both checksums (8-bit card)
 CardFatSumByteRewrite:
-	move.b	d0,(REG_DIPSW).l	| C1484E  second copy from the first, both checksums
+	move.b	d0,(REG_WATCHDOG).l	| C1484E  second copy from the first, both checksums
 	jsr	(CardUnlock,pc)	| C14854
 	movea.l	(CardFat-A5_BASE,a5),a0	| C14858
 	movea.l	a0,a1	| C1485C
@@ -1880,7 +1880,7 @@ loc_C1486E:
 	move.w	d0,0x1C(a6)	| C14880
 	rts	| C14884
 loc_C14886:
-	move.b	d0,(REG_DIPSW).l	| C14886  first copy from the second
+	move.b	d0,(REG_WATCHDOG).l	| C14886  first copy from the second
 	jsr	(CardUnlock,pc)	| C1488C
 	movea.l	(CardFat-A5_BASE,a5),a0	| C14890
 	movea.l	a0,a1	| C14894
@@ -1897,7 +1897,7 @@ loc_C148A4:
 	rts	| C148B0
 | CardFatSumWord [C] 16-bit card form of CardFatSumByte; ran in MAME on an emulated 16-bit card (card_word_*)
 CardFatSumWord:
-	move.b	d0,(REG_DIPSW).l	| C148B2  watchdog
+	move.b	d0,(REG_WATCHDOG).l	| C148B2  watchdog
 	moveq	#0x0,d0	| C148B8
 	move.w	(CardFatSize-A5_BASE,a5),d7	| C148BA
 	lsr.w	#0x1,d7	| C148BE
@@ -1933,9 +1933,9 @@ loc_C148F4:
 	move.b	#0x83,(BIOS_CRDRESULT-A5_BASE,a5)	| C14904
 loc_C1490A:
 	rts	| C1490A
-| CardFatSumWordRewrite [C] CardFatSumWord: second FAT copy from the first, the sum in both bytes of +$1A and +$1C (16-bit card)
+| CardFatSumWordRewrite [C] in CardFatSumWord: second FAT copy from the first, the sum in both bytes of +$1A and +$1C (16-bit card)
 CardFatSumWordRewrite:
-	move.b	d0,(REG_DIPSW).l	| C1490C  second copy from the first; the sum in both bytes of +$1A and +$1C
+	move.b	d0,(REG_WATCHDOG).l	| C1490C  second copy from the first; the sum in both bytes of +$1A and +$1C
 	jsr	(CardUnlock,pc)	| C14912
 	movea.l	(CardFat-A5_BASE,a5),a0	| C14916
 	movea.l	a0,a1	| C1491A
@@ -1962,7 +1962,7 @@ loc_C1492C:
 	move.w	d0,0x1C(a6)	| C14948
 	rts	| C1494C
 loc_C1494E:
-	move.b	d0,(REG_DIPSW).l	| C1494E  first copy from the second; +$1C's low byte copied to its high byte
+	move.b	d0,(REG_WATCHDOG).l	| C1494E  first copy from the second; +$1C's low byte copied to its high byte
 	jsr	(CardUnlock,pc)	| C14954
 	movea.l	(CardFat-A5_BASE,a5),a0	| C14958
 	movea.l	a0,a1	| C1495C
@@ -1985,7 +1985,7 @@ loc_C1496C:
 	rts	| C14984
 | CardFatSumSparse [C] card type $80 form of CardFatSumByte; ran in MAME on an emulated type $80 card (card_sparse_*)
 CardFatSumSparse:
-	move.b	d0,(REG_DIPSW).l	| C14986  watchdog
+	move.b	d0,(REG_WATCHDOG).l	| C14986  watchdog
 	moveq	#0x0,d0	| C1498C
 	move.w	(CardFatSize-A5_BASE,a5),d7	| C1498E
 	lsr.w	#0x1,d7	| C14992
@@ -2019,7 +2019,7 @@ loc_C149C4:
 loc_C149CC:
 	adda.l	(a0),a6	| C149CC  "SNK ROM " with an offset: the real header is further on
 loc_C149CE:
-	move.b	d0,(REG_DIPSW).l	| C149CE
+	move.b	d0,(REG_WATCHDOG).l	| C149CE
 	lea.l	0x40(a6),a0	| C149D4  NEO-GEO at +$40, one letter per 4 bytes
 	lea.l	(CardNeoGeoIdText,pc),a1	| C149D8
 	moveq	#0x7,d7	| C149DC
@@ -2091,7 +2091,7 @@ loc_C14A82:
 loc_C14A90:
 	move.l	#0x1000,d5	| C14A90  size: try every 4 KB ($1000 addresses = 2 KB of bytes) up to 32 KB
 loc_C14A96:
-	move.b	d0,(REG_DIPSW).l	| C14A96
+	move.b	d0,(REG_WATCHDOG).l	| C14A96
 	add.l	d5,d6	| C14A9C
 	cmpi.w	#0x8000,d6	| C14A9E  32 KB of addresses: the largest size
 	beq.b	loc_C14AC2	| C14AA2
@@ -2115,13 +2115,13 @@ loc_C14AC2:
 	move.w	d5,d7	| C14AD0
 	move.b	#0x55,d0	| C14AD2
 loc_C14AD6:
-	move.b	d0,(REG_DIPSW).l	| C14AD6
+	move.b	d0,(REG_WATCHDOG).l	| C14AD6
 	move.w	d0,(a0)+	| C14ADC
 	dbra	d7,loc_C14AD6	| C14ADE
 	movea.l	a6,a0	| C14AE2
 	move.w	d5,d7	| C14AE4
 loc_C14AE6:
-	move.b	d0,(REG_DIPSW).l	| C14AE6  check the $55s
+	move.b	d0,(REG_WATCHDOG).l	| C14AE6  check the $55s
 	move.w	(a0)+,d1	| C14AEC
 	cmp.b	d1,d0	| C14AEE
 	bne.w	loc_C14B66	| C14AF0
@@ -2130,13 +2130,13 @@ loc_C14AE6:
 	move.b	#0xAA,d0	| C14AFA
 	movea.l	a6,a0	| C14AFE
 loc_C14B00:
-	move.b	d0,(REG_DIPSW).l	| C14B00
+	move.b	d0,(REG_WATCHDOG).l	| C14B00
 	move.w	d0,(a0)+	| C14B06
 	dbra	d7,loc_C14B00	| C14B08
 	movea.l	a6,a0	| C14B0C
 	move.w	d5,d7	| C14B0E
 loc_C14B10:
-	move.b	d0,(REG_DIPSW).l	| C14B10  check the $AAs
+	move.b	d0,(REG_WATCHDOG).l	| C14B10  check the $AAs
 	move.w	(a0)+,d1	| C14B16
 	cmp.b	d1,d0	| C14B18
 	bne.w	loc_C14B66	| C14B1A
@@ -2147,7 +2147,7 @@ loc_C14B10:
 	subq.w	#0x1,d5	| C14B28
 	move.w	d5,d7	| C14B2A
 loc_C14B2C:
-	move.b	d0,(REG_DIPSW).l	| C14B2C  address test: high byte, then low byte of each word's address
+	move.b	d0,(REG_WATCHDOG).l	| C14B2C  address test: high byte, then low byte of each word's address
 	move.w	a0,d0	| C14B32
 	move.w	a0,d1	| C14B34
 	lsr.w	#0x8,d0	| C14B36
@@ -2157,7 +2157,7 @@ loc_C14B2C:
 	movea.l	a6,a0	| C14B40
 	move.w	d5,d7	| C14B42
 loc_C14B44:
-	move.b	d0,(REG_DIPSW).l	| C14B44  check the address bytes
+	move.b	d0,(REG_WATCHDOG).l	| C14B44  check the address bytes
 	move.w	a0,d2	| C14B4A
 	move.w	d2,d3	| C14B4C
 	lsr.w	#0x8,d2	| C14B4E
@@ -2185,7 +2185,7 @@ loc_C14B86:
 	move.w	#0x1,(CardType-A5_BASE,a5)	| C14B86  type 1: size in steps of 2 KB up to 16 KB of addresses
 	move.l	#0x800,d5	| C14B8C
 loc_C14B92:
-	move.b	d0,(REG_DIPSW).l	| C14B92
+	move.b	d0,(REG_WATCHDOG).l	| C14B92
 	add.l	d5,d6	| C14B98
 	cmpi.w	#0x4000,d6	| C14B9A  16 KB of addresses: the largest
 	beq.b	loc_C14BBE	| C14B9E
@@ -2209,13 +2209,13 @@ loc_C14BBE:
 	move.w	d5,d7	| C14BCC
 	move.w	#0x5555,d0	| C14BCE
 loc_C14BD2:
-	move.b	d0,(REG_DIPSW).l	| C14BD2  $5555 in every word
+	move.b	d0,(REG_WATCHDOG).l	| C14BD2  $5555 in every word
 	move.w	d0,(a0)+	| C14BD8
 	dbra	d7,loc_C14BD2	| C14BDA
 	movea.l	a6,a0	| C14BDE
 	move.w	d5,d7	| C14BE0
 loc_C14BE2:
-	move.b	d0,(REG_DIPSW).l	| C14BE2  check
+	move.b	d0,(REG_WATCHDOG).l	| C14BE2  check
 	move.w	(a0)+,d1	| C14BE8
 	cmp.w	d1,d0	| C14BEA
 	bne.w	loc_C14C4A	| C14BEC
@@ -2224,13 +2224,13 @@ loc_C14BE2:
 	move.w	#0xAAAA,d0	| C14BF6
 	movea.l	a6,a0	| C14BFA
 loc_C14BFC:
-	move.b	d0,(REG_DIPSW).l	| C14BFC  $AAAA
+	move.b	d0,(REG_WATCHDOG).l	| C14BFC  $AAAA
 	move.w	d0,(a0)+	| C14C02
 	dbra	d7,loc_C14BFC	| C14C04
 	movea.l	a6,a0	| C14C08
 	move.w	d5,d7	| C14C0A
 loc_C14C0C:
-	move.b	d0,(REG_DIPSW).l	| C14C0C  check
+	move.b	d0,(REG_WATCHDOG).l	| C14C0C  check
 	move.w	(a0)+,d1	| C14C12
 	cmp.w	d1,d0	| C14C14
 	bne.w	loc_C14C4A	| C14C16
@@ -2238,14 +2238,14 @@ loc_C14C0C:
 	movea.l	a6,a0	| C14C1E
 	move.w	d5,d7	| C14C20
 loc_C14C22:
-	move.b	d0,(REG_DIPSW).l	| C14C22  each word holds its address
+	move.b	d0,(REG_WATCHDOG).l	| C14C22  each word holds its address
 	move.w	a0,d0	| C14C28
 	move.w	d0,(a0)+	| C14C2A
 	dbra	d7,loc_C14C22	| C14C2C
 	movea.l	a6,a0	| C14C30
 	move.w	d5,d7	| C14C32
 loc_C14C34:
-	move.b	d0,(REG_DIPSW).l	| C14C34  check
+	move.b	d0,(REG_WATCHDOG).l	| C14C34  check
 	move.w	a0,d2	| C14C3A
 	move.w	(a0)+,d0	| C14C3C
 	cmp.w	d0,d2	| C14C3E
@@ -2265,7 +2265,7 @@ loc_C14C5C:
 	move.w	#0x80,(CardType-A5_BASE,a5)	| C14C5C  type $80: size in steps of 4 KB of addresses up to 32 KB
 	move.l	#0x1000,d5	| C14C62
 loc_C14C68:
-	move.b	d0,(REG_DIPSW).l	| C14C68
+	move.b	d0,(REG_WATCHDOG).l	| C14C68
 	add.l	d5,d6	| C14C6E
 	cmpi.w	#0x8000,d6	| C14C70  32 KB of addresses: the largest
 	beq.b	loc_C14C94	| C14C74
@@ -2289,14 +2289,14 @@ loc_C14C94:
 	move.w	d5,d7	| C14CA2
 	move.w	#0x5555,d0	| C14CA4
 loc_C14CA8:
-	move.b	d0,(REG_DIPSW).l	| C14CA8  $5555 in every second word
+	move.b	d0,(REG_WATCHDOG).l	| C14CA8  $5555 in every second word
 	move.w	d0,(a0)	| C14CAE
 	addq.l	#0x4,a0	| C14CB0
 	dbra	d7,loc_C14CA8	| C14CB2
 	movea.l	a6,a0	| C14CB6
 	move.w	d5,d7	| C14CB8
 loc_C14CBA:
-	move.b	d0,(REG_DIPSW).l	| C14CBA  check
+	move.b	d0,(REG_WATCHDOG).l	| C14CBA  check
 	move.w	(a0),d1	| C14CC0
 	addq.l	#0x4,a0	| C14CC2
 	cmp.w	d1,d0	| C14CC4
@@ -2306,14 +2306,14 @@ loc_C14CBA:
 	move.w	#0xAAAA,d0	| C14CD0
 	movea.l	a6,a0	| C14CD4
 loc_C14CD6:
-	move.b	d0,(REG_DIPSW).l	| C14CD6  $AAAA
+	move.b	d0,(REG_WATCHDOG).l	| C14CD6  $AAAA
 	move.w	d0,(a0)	| C14CDC
 	addq.l	#0x4,a0	| C14CDE
 	dbra	d7,loc_C14CD6	| C14CE0
 	movea.l	a6,a0	| C14CE4
 	move.w	d5,d7	| C14CE6
 loc_C14CE8:
-	move.b	d0,(REG_DIPSW).l	| C14CE8  check
+	move.b	d0,(REG_WATCHDOG).l	| C14CE8  check
 	move.w	(a0),d1	| C14CEE
 	addq.l	#0x4,a0	| C14CF0
 	cmp.w	d1,d0	| C14CF2
@@ -2322,7 +2322,7 @@ loc_C14CE8:
 	movea.l	a6,a0	| C14CFC
 	move.w	d5,d7	| C14CFE
 loc_C14D00:
-	move.b	d0,(REG_DIPSW).l	| C14D00  each word its address
+	move.b	d0,(REG_WATCHDOG).l	| C14D00  each word its address
 	move.w	a0,d0	| C14D06
 	move.w	d0,(a0)	| C14D08
 	addq.l	#0x4,a0	| C14D0A
@@ -2330,7 +2330,7 @@ loc_C14D00:
 	movea.l	a6,a0	| C14D10
 	move.w	d5,d7	| C14D12
 loc_C14D14:
-	move.b	d0,(REG_DIPSW).l	| C14D14  check
+	move.b	d0,(REG_WATCHDOG).l	| C14D14  check
 	move.w	a0,d2	| C14D1A
 	move.w	(a0),d0	| C14D1C
 	addq.l	#0x4,a0	| C14D1E
@@ -2632,7 +2632,7 @@ loc_C151E4:
 	jsr	(WaitFrameGetP1,pc)	| C151E4
 	btst.b	#0x5,d0	| C151E8
 	beq.b	loc_C151F0	| C151EC
-| CardUtilCopyDone [C] exit of CardUtilCopy (rts shared by its branches)
+| CardUtilCopyDone [C] in CardUtilCopy: exit, the rts its branches share
 CardUtilCopyDone:
 	rts	| C151EE
 loc_C151F0:
@@ -3135,7 +3135,7 @@ CardUtilResultMessage:
 	add.w	d0,d0	| C15836
 	add.w	d0,d0	| C15838
 	movea.l	(CardUtilErrorTexts,pc,d0.w),a2	| C1583A
-| CardUtilMessageWait [C] clears the fix layer, shows the text a2 and PUSH ANY BUTTON., waits for A-D; entered at loc_C1582C with a CARD result, which picks the text from CardUtilErrorTexts
+| CardUtilMessageWait [C] clears the fix layer, shows the text a2 and PUSH ANY BUTTON., waits for A-D; entered at CardUtilResultMessage with a CARD result, which picks the text from CardUtilErrorTexts
 CardUtilMessageWait:
 	jsr	(ClearFixLayer,pc)	| C1583E  the message, PUSH ANY BUTTON., wait for A-D
 	addq.b	#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)	| C15842
@@ -3534,7 +3534,7 @@ MonitorUninitialized:
 | MonitorSpurious [C] debug monitor, code $1C SPURIOUS INTERRUPT
 MonitorSpurious:
 	move.w	#0x1C,(MonitorCause).l	| C16236
-| MonitorEnter [C] common part of the debug monitor entries: interrupts off, registers saved, cause and register dump, then the command line
+| MonitorEnter [C] in MonitorSpurious: common part of the 8 debug monitor entries: interrupts off, registers saved, cause and register dump, then the command line
 MonitorEnter:
 	ori.w	#0x700,sr	| C1623E  interrupts off, registers saved
 	movem.l	d0-d7/a0-a6,(MonitorRegs).l	| C16242
@@ -3555,7 +3555,7 @@ loc_C16250:
 	move.w	(MonitorCause-A5_BASE,a5),d0	| C1628C
 	move.l	(a1,d0.w),(a0)+	| C16290
 	jsr	(MonitorShowRegisters,pc)	| C16294
-	move.b	d0,(REG_DIPSW).l	| C16298
+	move.b	d0,(REG_WATCHDOG).l	| C16298
 	clr.w	(MonitorCommand-A5_BASE,a5)	| C1629E  command 0 and the default addresses ($100000, VRAM 0)
 	move.l	#WorkRamStart,(MonitorMemAddress-A5_BASE,a5)	| C162A2
 	move.l	#WorkRamStart,(MonitorEditAddress-A5_BASE,a5)	| C162AA
@@ -3587,7 +3587,7 @@ loc_C162F8:
 	nop	| C16304
 	nop	| C16306
 	move.w	(REG_VRAMRW).l,(MonitorValue-A5_BASE,a5)	| C16308
-| MonitorCommandSetup [C] debug monitor: a command chosen, cursor on its first digit, digit count from MonitorDigitCount, the command line and name drawn
+| MonitorCommandSetup [C] in MonitorSpurious: debug monitor command chosen: cursor on its first digit, digit count from MonitorDigitCount, the command line and name drawn
 MonitorCommandSetup:
 	clr.w	(MonitorDigit-A5_BASE,a5)	| C16310  cursor on the first digit, the digit count of this command
 	move.b	(MonitorDigitCount,pc,d0.w),(MonitorDigitLo-A5_BASE,a5)	| C16314
@@ -3611,7 +3611,7 @@ MonitorCommandTexts:
 	dc.l	MonitorRunText
 | MonitorLoop [C] debug monitor main loop: waits for VBlank, MESS_OUT, reads the controllers; A selects the next of the 7 commands, other keys go to the command (MonitorCommandTable)
 MonitorLoop:
-	move.b	d0,(REG_DIPSW).l	| C16354  each pass: watchdog, interrupts acknowledged,
+	move.b	d0,(REG_WATCHDOG).l	| C16354  each pass: watchdog, interrupts acknowledged,
 	move.w	#0x7,(REG_IRQACK).l	| C1635A
 loc_C16362:
 	move.w	(REG_LSPCMODE).l,d0	| C16362  wait for the raster line counter (REG_LSPCMODE read) to reach the top

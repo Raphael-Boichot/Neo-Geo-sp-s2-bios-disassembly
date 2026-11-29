@@ -34,7 +34,7 @@ and end in an address error, then a reset. No system ROM code uses TRAP (I: not 
 
 ## Level 1: VBlank (`SystemInt1`, `$C11646`)
 
-1. Acknowledge (`REG_IRQACK` = 4) and kick the watchdog (`REG_DIPSW` write).
+1. Acknowledge (`REG_IRQACK` = 4) and kick the watchdog (`REG_WATCHDOG`).
 2. Unless `BIOS_INT1_SKIP` is set: save d0-d7/a0-a6, run `MessOut` (the queued fix-layer text and
    VRAM writes) and `SystemIo` (inputs, coins, LEDs, the clock, the test button), clear
    `FrameWaitFlag`, restore the registers.
@@ -78,6 +78,24 @@ off; no game checked does that, so SystemInt2 has only run when forced (README, 
 Most of these first acknowledge every pending interrupt (`REG_IRQACK` = 7) and mask them
 (`sr` = `$2700`): `Reset`, `CallUser`, `SystemReturn`, `BootError`, `HardwareTest`, `HowToPlay`,
 `TestModeEntry`, `Card1MRecover` and the debug monitor (C).
+
+## Watchdog (`REG_WATCHDOG`, `$300001`)
+
+The board has a hardware watchdog: unless the program writes a byte to `$300001` regularly, it resets
+the 68000 (W: NeoGeoDev wiki, Memory mapped registers). A program stuck in an endless loop therefore
+restarts the board by itself. Reading the same address gives the hard DIP switches, so the source
+names a write `REG_WATCHDOG` and a read `REG_DIPSW` (`symbols/register_aliases.csv`).
+
+- **The BIOS kicks it everywhere** (C): 106 writes and 4 `lea` that load the address into a2 or a3
+  for kicks inside loops. The first instructions of `Reset`, the VBlank handler `SystemInt1`, and
+  every long loop (RAM tests, card copies, `ClearFixLayer`, the hardware test screens; 55 in the
+  card code alone) write it. A game that keeps its own VBlank handler must kick it itself.
+- **One deliberate reset** (C): `ChecksumLoop`, behind the CHECKSUM_LOOP slot, sums the cartridge P
+  ROM while kicking, stores the sum, then loops without kicking until the watchdog resets the board.
+  In MAME (test build, scenario `checksum_loop`) the reset came 8 frames after the last kick.
+- **Crashes are caught another way**: every exception slot of this release is `jmp Reset` (above), so
+  a bus error, address error or illegal instruction restarts the board at once. The debug monitor
+  that would show the cause instead is still in the ROM but unreachable (README, Debug monitor).
 
 ## Sources
 

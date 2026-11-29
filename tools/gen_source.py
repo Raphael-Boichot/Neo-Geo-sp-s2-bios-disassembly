@@ -225,6 +225,17 @@ class Gen:
                 return f'({self.ram(v)}).l'
             return f'(0x{v:06X}).l'
         op = re.sub(r'\$([0-9a-f]+)\.([lw])', absol, op)
+        # a write to a register with a write name (register_aliases.csv): the destination operand of a
+        # move, or the only operand of clr / st / sf / tas
+        for v, alias in S.REGISTER_WRITE_ALIASES.items():
+            rd = f'({S.REGISTERS[v]}).l'
+            if mn.startswith('move') and re.search(r',\s*' + re.escape(rd) + '$', op):
+                op = op[:-len(rd)] + f'({alias}).l'
+            elif mn.split('.')[0] in ('clr', 'st', 'sf', 'tas') and op == rd:
+                op = f'({alias}).l'
+            elif mn.startswith('lea') and op.startswith(rd + ','):
+                # every lea of $300001 in SP-S2 loads a pointer that is only written (watchdog kicks)
+                op = f'({alias}).l' + op[len(rd):]
 
         def imm(mm):
             neg, v = mm.group(1), int(mm.group(2), 16)
@@ -367,6 +378,9 @@ def write_inc(path):
     with open(path, 'w') as f:
         f.write('| Neo Geo hardware registers (symbols/registers.csv)\n\n')
         for v, n in sorted(S.REGISTERS.items()):
+            f.write(f'\t.equ\t{n},0x{v:06X}\n')
+        f.write('\n| write names of registers (symbols/register_aliases.csv)\n\n')
+        for v, n in sorted(S.REGISTER_WRITE_ALIASES.items()):
             f.write(f'\t.equ\t{n},0x{v:06X}\n')
         f.write('\n| Cartridge program header (symbols/cart_header.csv)\n\n')
         for v, n in sorted(S.CART.items()):

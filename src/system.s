@@ -4,7 +4,7 @@
 | SystemInt1 [W] target of SYSTEM_INT1 (VBlank routine called by games)
 SystemInt1:
 	move.w	#0x4,(REG_IRQACK).l	| C11646  acknowledge VBlank
-	move.b	d0,(REG_DIPSW).l	| C1164E
+	move.b	d0,(REG_WATCHDOG).l	| C1164E
 	tst.b	(BIOS_INT1_SKIP).l	| C11654  set: only count the frame (power-on calendar test)
 	bne.b	loc_C11672	| C1165A
 	movem.l	d0-d7/a0-a6,-(a7)	| C1165C
@@ -97,7 +97,7 @@ loc_C1173A:
 	clr.b	(CompulsionStart-A5_BASE,a5)	| C1176A
 	move.b	#0x3,(BIOS_SYSRET_STATUS-A5_BASE,a5)	| C1176E  SYSTEM_RETURN code 3 at the next return
 	jsr	(CallDeductStartCredits,pc)	| C11774  take the credits, count the plays
-| CheckPlayerStartDone [C] exit of CheckPlayerStart (rts shared by its branches)
+| CheckPlayerStartDone [C] in CheckPlayerStart: exit, the rts its branches share
 CheckPlayerStartDone:
 	rts	| C11778
 | StartCreditCheck [C] MVS: checks the requested starts in BIOS_START_FLAG against the credits before CART_PLAYER_START
@@ -258,13 +258,13 @@ PowerOnTestOld:
 	moveq	#0x0,d0	| C11950
 	moveq	#0x7F,d7	| C11952
 loc_C11954:
-	move.b	d0,(REG_DIPSW).l	| C11954
+	move.b	d0,(REG_WATCHDOG).l	| C11954
 	add.b	(a0)+,d0	| C1195A
 	dbra	d7,loc_C11954	| C1195C
 	lea.l	(SystemIdText).l,a0	| C11960  then $C00082-$C1FFFF
 	move.l	#0x1FF7E,d7	| C11966
 loc_C1196C:
-	move.b	d0,(REG_DIPSW).l	| C1196C
+	move.b	d0,(REG_WATCHDOG).l	| C1196C
 	add.b	(a0)+,d0	| C11972
 	subq.l	#0x1,d7	| C11974
 	bne.b	loc_C1196C	| C11976
@@ -286,13 +286,13 @@ loc_C11984:
 	move.w	#0x7FF,d7	| C119C6
 	move.b	#0x55,d0	| C119CA
 loc_C119CE:
-	move.b	d0,(REG_DIPSW).l	| C119CE
+	move.b	d0,(REG_WATCHDOG).l	| C119CE
 	move.w	d0,(a0)+	| C119D4
 	dbra	d7,loc_C119CE	| C119D6
 	movea.l	a1,a0	| C119DA
 	move.w	#0x7FF,d7	| C119DC
 loc_C119E0:
-	move.b	d0,(REG_DIPSW).l	| C119E0
+	move.b	d0,(REG_WATCHDOG).l	| C119E0
 	move.w	(a0)+,d1	| C119E6
 	cmp.b	d1,d0	| C119E8
 	bne.w	PowerOnOldCardError	| C119EA
@@ -301,13 +301,13 @@ loc_C119E0:
 	movea.l	a1,a0	| C119F6
 	move.b	#0xAA,d0	| C119F8  then $AA,
 loc_C119FC:
-	move.b	d0,(REG_DIPSW).l	| C119FC
+	move.b	d0,(REG_WATCHDOG).l	| C119FC
 	move.w	d0,(a0)+	| C11A02
 	dbra	d7,loc_C119FC	| C11A04
 	movea.l	a1,a0	| C11A08
 	move.w	#0x7FF,d7	| C11A0A
 loc_C11A0E:
-	move.b	d0,(REG_DIPSW).l	| C11A0E
+	move.b	d0,(REG_WATCHDOG).l	| C11A0E
 	move.w	(a0)+,d1	| C11A14
 	cmp.b	d1,d0	| C11A16
 	bne.w	PowerOnOldCardError	| C11A18
@@ -315,7 +315,7 @@ loc_C11A0E:
 	movea.l	a1,a0	| C11A20  then the address test: high byte, then low byte of each word's address
 	move.w	#0x3FF,d7	| C11A22
 loc_C11A26:
-	move.b	d0,(REG_DIPSW).l	| C11A26
+	move.b	d0,(REG_WATCHDOG).l	| C11A26
 	move.w	a0,d0	| C11A2C
 	move.w	a0,d1	| C11A2E
 	lsr.w	#0x8,d0	| C11A30
@@ -325,7 +325,7 @@ loc_C11A26:
 	movea.l	a1,a0	| C11A3A
 	move.w	#0x3FF,d7	| C11A3C
 loc_C11A40:
-	move.b	d0,(REG_DIPSW).l	| C11A40
+	move.b	d0,(REG_WATCHDOG).l	| C11A40
 	move.w	a0,d2	| C11A46
 	move.w	d2,d3	| C11A48
 	lsr.w	#0x8,d2	| C11A4A
@@ -337,7 +337,7 @@ loc_C11A40:
 	bne.w	PowerOnOldCardError	| C11A58
 	dbra	d7,loc_C11A40	| C11A5C
 	bra.b	loc_C11A68	| C11A60  every test passed
-| PowerOnOldCardError [C] PowerOnTestOld: memory card error, d6 = 5, then BootError
+| PowerOnOldCardError [C] in PowerOnTestOld: memory card error, d6 = 5, then BootError
 PowerOnOldCardError:
 	moveq	#0x5,d6	| C11A62  card error
 loc_C11A64:

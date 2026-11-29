@@ -10,7 +10,7 @@ CardFormatHeaderByte:
 | Reset [W] target of the reset vector and ENTRY_RESET
 Reset:
 	move.w	#0x2700,sr	| C11002  interrupts off (level 7 mask, supervisor)
-	move.b	d0,(REG_DIPSW).l	| C11006  any write to REG_DIPSW kicks the watchdog
+	move.b	d0,(REG_WATCHDOG).l	| C11006  any write to $300001 kicks the watchdog
 	move.w	#0x7,(REG_IRQACK).l	| C1100C  acknowledge the three interrupt sources
 	move.w	#0x4000,(REG_LSPCMODE).l	| C11014  timer interrupt off, auto-animation speed $40
 	lea.l	(BiosWorkRam).l,a5	| C1101C  a5 points at the BIOS work RAM for the whole system ROM
@@ -29,7 +29,7 @@ ClearRamAndVideo:
 	lea.l	(0x110000).l,a0	| C11040  work RAM ends at $10FFFF: clear downwards from the top
 	move.w	#0x1FF,d7	| C11046  512 x 8 x 16 bytes = 64 KB
 loc_C1104A:
-	move.b	d0,(REG_DIPSW).l	| C1104A  kick the watchdog every 128 bytes
+	move.b	d0,(REG_WATCHDOG).l	| C1104A  kick the watchdog every 128 bytes
 	movem.l	d0-d3,-(a0)	| C11050
 	movem.l	d0-d3,-(a0)	| C11054
 	movem.l	d0-d3,-(a0)	| C11058
@@ -48,7 +48,7 @@ loc_C11084:
 	movem.l	d0-d3,-(a0)	| C1108C
 	movem.l	d0-d3,-(a0)	| C11090
 	dbra	d7,loc_C11084	| C11094
-	move.b	d0,(REG_DIPSW).l	| C11098
+	move.b	d0,(REG_WATCHDOG).l	| C11098
 	move.b	d0,(REG_PALBANK1).l	| C1109E  then palette bank 1
 	lea.l	(0x402000).l,a0	| C110A4
 	move.w	#0x7F,d7	| C110AA
@@ -58,7 +58,7 @@ loc_C110AE:
 	movem.l	d0-d3,-(a0)	| C110B6
 	movem.l	d0-d3,-(a0)	| C110BA
 	dbra	d7,loc_C110AE	| C110BE
-	move.b	d0,(REG_DIPSW).l	| C110C2
+	move.b	d0,(REG_WATCHDOG).l	| C110C2
 	jsr	(FixClear,pc)	| C110C8  fix layer to blank tiles
 	lea.l	(REG_VRAMRW).l,a1	| C110CC  VRAM address and data registers: a1 = REG_VRAMRW, 2(a1) = REG_VRAMMOD
 	move.w	#0x1,0x2(a1)	| C110D2  VRAM address auto-increment 1
@@ -66,7 +66,7 @@ loc_C110AE:
 	move.b	#0xFF,d1	| C110DA  d1 = $000000FF: the swaps alternate the words $00FF and $0000
 	move.w	#0x5F3,d7	| C110DE  1,524 x 16 words
 loc_C110E2:
-	move.b	d0,(REG_DIPSW).l	| C110E2
+	move.b	d0,(REG_WATCHDOG).l	| C110E2
 	move.w	d1,(a1)	| C110E8
 	swap	d1	| C110EA
 	move.w	d1,(a1)	| C110EC
@@ -108,7 +108,7 @@ BiosStart:
 	jsr	(ControllerSetup,pc)	| C1113E  reset the controller state
 | SystemModeDispatch [C] resets the stack, then jumps through SystemModeTable by the low byte of BIOS_SYSTEM_MODE
 SystemModeDispatch:
-	move.b	d0,(REG_DIPSW).l	| C11142
+	move.b	d0,(REG_WATCHDOG).l	| C11142
 	movea.l	#BiosWorkRam,a7	| C11148  back to the top of the stack on every pass
 	lea.l	(BiosWorkRam).l,a5	| C1114E
 	bclr.b	#0x7,(BIOS_SYSTEM_MODE-A5_BASE,a5)	| C11154  bit 7 clear: the system ROM is in control
@@ -219,7 +219,7 @@ SystemReturn:
 	move.b	#0xFF,(BIOS_FRAME_SKIP).l	| C112D2  no frame skip while the system ROM tidies up
 	move.w	#0x4000,(REG_LSPCMODE).l	| C112DA  timer interrupt off
 	bclr.b	#0x7,(BIOS_SYSTEM_MODE).l	| C112E2  bit 7 clear: the system ROM is back in control
-	move.b	d0,(REG_DIPSW).l	| C112EA
+	move.b	d0,(REG_WATCHDOG).l	| C112EA
 	move.w	#0x7,(REG_IRQACK).l	| C112F0  acknowledge interrupts, then enable them for one frame
 	move.w	#0x2000,sr	| C112F8
 	jsr	(WaitFrame,pc)	| C112FC

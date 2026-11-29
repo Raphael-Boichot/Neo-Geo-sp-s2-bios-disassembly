@@ -68,9 +68,30 @@ def load_scoped(name):
     return rows
 
 
+def load_write_aliases(name):
+    """symbols/register_aliases.csv: addr,name,tag,use,note - a second name for a register, used for
+    the instructions that write it (use = write): $300001 reads the DIP switches, a write kicks the
+    watchdog. The address must already have a name in registers.csv."""
+    rows = {}
+    path = os.path.join(ROOT, name)
+    if not os.path.exists(path):
+        return rows
+    with open(path, newline='') as f:
+        for r in csv.DictReader(f):
+            a = int(r['addr'], 16)
+            if a not in REGISTERS or r['use'] != 'write' or a in rows:
+                raise SystemExit(f'{name}: bad alias {r["name"]} at {a:06X}')
+            if r['tag'] not in ('W', 'C', 'I', '?'):
+                raise SystemExit(f'{name}: bad tag {r["tag"]!r} at {a:06X}')
+            rows[a] = r['name']
+    return rows
+
+
+REGISTER_WRITE_ALIASES = load_write_aliases('register_aliases.csv')
 RAM_SCOPED = load_scoped('ram_scoped.csv')
 _seen = {}
-for _file, _table in (('rom_names.csv', ROM_NAMES), ('registers.csv', REGISTERS), ('ram.csv', RAM),
+for _file, _table in (('rom_names.csv', ROM_NAMES), ('registers.csv', REGISTERS),
+                      ('register_aliases.csv', REGISTER_WRITE_ALIASES), ('ram.csv', RAM),
                       ('cart_header.csv', CART), ('ram_scoped.csv', {a: n for a, _, _, n in RAM_SCOPED})):
     for _name in _table.values():
         if _name in _seen:   # one assembler symbol: a clash makes the generator fall back to raw words

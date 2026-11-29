@@ -96,13 +96,13 @@ loc_C11BD6:
 	moveq	#0x0,d0	| C11C32
 	moveq	#0x7F,d7	| C11C34
 loc_C11C36:
-	move.b	d0,(REG_DIPSW).l	| C11C36
+	move.b	d0,(REG_WATCHDOG).l	| C11C36
 	add.b	(a0)+,d0	| C11C3C
 	dbra	d7,loc_C11C36	| C11C3E
 	lea.l	(SystemIdText).l,a0	| C11C42  then SystemIdText ($C00082) to the end of the ROM: the checksum word $C00080 is left out
 	move.l	#0x1FF7E,d7	| C11C48  $1FF7E bytes: $C00082-$C1FFFF
 loc_C11C4E:
-	move.b	d0,(REG_DIPSW).l	| C11C4E
+	move.b	d0,(REG_WATCHDOG).l	| C11C4E
 	add.b	(a0)+,d0	| C11C54
 	subq.l	#0x1,d7	| C11C56
 	bne.b	loc_C11C4E	| C11C58
@@ -124,13 +124,13 @@ loc_C11C66:
 	move.w	#0x7FF,d7	| C11CA8  2K words
 	move.b	#0x55,d0	| C11CAC  write $55 to the whole range, then check it
 loc_C11CB0:
-	move.b	d0,(REG_DIPSW).l	| C11CB0
+	move.b	d0,(REG_WATCHDOG).l	| C11CB0
 	move.w	d0,(a0)+	| C11CB6
 	dbra	d7,loc_C11CB0	| C11CB8
 	movea.l	a1,a0	| C11CBC
 	move.w	#0x7FF,d7	| C11CBE
 loc_C11CC2:
-	move.b	d0,(REG_DIPSW).l	| C11CC2
+	move.b	d0,(REG_WATCHDOG).l	| C11CC2
 	move.w	(a0)+,d1	| C11CC8
 	cmp.b	d1,d0	| C11CCA
 	bne.w	BootErrorMemCard	| C11CCC
@@ -139,13 +139,13 @@ loc_C11CC2:
 	movea.l	a1,a0	| C11CD8
 	move.b	#0xAA,d0	| C11CDA  then $AA
 loc_C11CDE:
-	move.b	d0,(REG_DIPSW).l	| C11CDE
+	move.b	d0,(REG_WATCHDOG).l	| C11CDE
 	move.w	d0,(a0)+	| C11CE4
 	dbra	d7,loc_C11CDE	| C11CE6
 	movea.l	a1,a0	| C11CEA
 	move.w	#0x7FF,d7	| C11CEC
 loc_C11CF0:
-	move.b	d0,(REG_DIPSW).l	| C11CF0
+	move.b	d0,(REG_WATCHDOG).l	| C11CF0
 	move.w	(a0)+,d1	| C11CF6
 	cmp.b	d1,d0	| C11CF8
 	bne.w	BootErrorMemCard	| C11CFA
@@ -153,7 +153,7 @@ loc_C11CF0:
 	movea.l	a1,a0	| C11D02  then the address test: each word gets its address high byte, then low byte
 	move.w	#0x3FF,d7	| C11D04  1K pairs of words
 loc_C11D08:
-	move.b	d0,(REG_DIPSW).l	| C11D08
+	move.b	d0,(REG_WATCHDOG).l	| C11D08
 	move.w	a0,d0	| C11D0E
 	move.w	a0,d1	| C11D10
 	lsr.w	#0x8,d0	| C11D12
@@ -163,7 +163,7 @@ loc_C11D08:
 	movea.l	a1,a0	| C11D1C
 	move.w	#0x3FF,d7	| C11D1E
 loc_C11D22:
-	move.b	d0,(REG_DIPSW).l	| C11D22
+	move.b	d0,(REG_WATCHDOG).l	| C11D22
 	move.w	a0,d2	| C11D28
 	move.w	d2,d3	| C11D2A
 	lsr.w	#0x8,d2	| C11D2C
@@ -208,7 +208,7 @@ BootErrorCalendar:
 	jmp	(BootError).l	| C11D8E
 | WaitRtcPulse [C] waits for a rising edge of bit 6 of REG_STATUS_A (calendar pulse, wiki register page)
 WaitRtcPulse:
-	move.b	d0,(REG_DIPSW).l	| C11D94
+	move.b	d0,(REG_WATCHDOG).l	| C11D94
 	move.b	d0,d2	| C11D9A  d2 = previous value of the status byte
 	move.b	(REG_STATUS_A).l,d0	| C11D9C
 	move.b	d0,d1	| C11DA2
@@ -384,7 +384,7 @@ loc_C11FD2:
 	addq.w	#0x4,d1	| C11FDA
 	move.b	#0x1,(REG_SOUND).l	| C11FDC  sound command 1: prepare for a ROM switch
 loc_C11FE4:
-	move.b	d0,(REG_DIPSW).l	| C11FE4
+	move.b	d0,(REG_WATCHDOG).l	| C11FE4
 	move.b	(REG_SOUND).l,d0	| C11FEA  reply 1: the Z80 is waiting in its RAM
 	subq.b	#0x1,d0	| C11FF0
 	beq.b	loc_C12002	| C11FF2
@@ -405,7 +405,7 @@ Z80Check:
 	bsr.w	DelayLonger	| C1201A
 	move.w	#0xC350,d7	| C1201E  50,000 reads at most
 loc_C12022:
-	move.b	d0,(REG_DIPSW).l	| C12022
+	move.b	d0,(REG_WATCHDOG).l	| C12022
 	move.b	(REG_SOUND).l,d0	| C12028
 	subq.b	#0x1,d0	| C1202E
 	beq.b	loc_C1203E	| C12030
@@ -727,7 +727,7 @@ SaveGameBackupData:
 	movea.l	a1,a2	| C1235A
 	adda.l	d0,a2	| C1235C
 loc_C1235E:
-	move.b	d0,(REG_DIPSW).l	| C1235E  watchdog on every byte
+	move.b	d0,(REG_WATCHDOG).l	| C1235E  watchdog on every byte
 	move.b	(a1)+,(a0)+	| C12364
 	cmpa.l	a2,a1	| C12366
 	bcs.b	loc_C1235E	| C12368
@@ -807,7 +807,7 @@ loc_C1241E:
 	movea.l	a1,a2	| C1244C
 	adda.l	d0,a2	| C1244E
 loc_C12450:
-	move.b	d0,(REG_DIPSW).l	| C12450  watchdog on every byte
+	move.b	d0,(REG_WATCHDOG).l	| C12450  watchdog on every byte
 	move.b	(a0)+,(a1)+	| C12456
 	cmpa.l	a2,a1	| C12458
 	bcs.b	loc_C12450	| C1245A
@@ -944,7 +944,7 @@ ClearBackupRam:
 	move.l	d0,d3	| C1260E
 	move.w	#0x3FF,d7	| C12610
 loc_C12614:
-	move.b	d0,(REG_DIPSW).l	| C12614
+	move.b	d0,(REG_WATCHDOG).l	| C12614
 	movem.l	d0-d3,-(a0)	| C1261A
 	movem.l	d0-d3,-(a0)	| C1261E
 	movem.l	d0-d3,-(a0)	| C12622
@@ -1019,7 +1019,7 @@ loc_C126F8:
 	move.w	sr,d1	| C12718
 	move.w	#0x2700,sr	| C1271A  on: everything stops, interrupts off, until it is turned off
 loc_C1271E:
-	move.b	d0,(REG_DIPSW).l	| C1271E
+	move.b	d0,(REG_WATCHDOG).l	| C1271E
 	move.b	(REG_DIPSW).l,d0	| C12724
 	andi.b	#0x80,d0	| C1272A
 	beq.b	loc_C1271E	| C1272E
@@ -1286,7 +1286,7 @@ loc_C12A28:
 	move.b	(REG_STATUS_B).l,d0	| C12A28  and with a memory card in
 	andi.b	#0x30,d0	| C12A2E
 	beq.b	loc_C12A36	| C12A32
-| Card1MSaveCabinetDone [C] exit of Card1MSaveCabinet: not the title or demo, no SELECT P1, or no matching 1M card
+| Card1MSaveCabinetDone [C] in Card1MSaveCabinet: exit: not the title or demo, no SELECT P1, or no matching 1M card
 Card1MSaveCabinetDone:
 	rts	| C12A34
 loc_C12A36:
@@ -1343,7 +1343,7 @@ loc_C12ACA:
 	mulu.w	d0,d1	| C12AF0
 	lea.l	0x100(a6),a0	| C12AF2
 	adda.l	d1,a0	| C12AF6
-	lea.l	(REG_DIPSW).l,a3	| C12AF8  a3 = watchdog
+	lea.l	(REG_WATCHDOG).l,a3	| C12AF8  a3 = watchdog
 	movem.l	d0/a0-a6,-(a7)	| C12AFE
 	move.b	d0,(a3)	| C12B02
 	jsr	(ReadCalendar,pc)	| C12B04  date and time first
@@ -1375,7 +1375,7 @@ loc_C12B6A:
 	jsr	(MessOut,pc)	| C12B74  drawn at once
 	move.l	#0xF4240,d7	| C12B78  about a second of wait, with the watchdog
 loc_C12B7E:
-	move.b	d0,(REG_DIPSW).l	| C12B7E
+	move.b	d0,(REG_WATCHDOG).l	| C12B7E
 	subq.l	#0x1,d7	| C12B84
 	bne.b	loc_C12B7E	| C12B86
 	jmp	(SystemReturn).l	| C12B88  back through SYSTEM_RETURN (the game continues its demo)

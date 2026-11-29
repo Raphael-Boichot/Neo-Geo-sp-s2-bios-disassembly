@@ -212,21 +212,25 @@ program header):
 | 245 | Breakers Revenge | `breakrev` | BIOS call scan, timer IRQ check |
 | 247 | Battle Flip Shot | `flipshot` | BIOS call scan, timer IRQ check |
 | 249 | Captain Tomaday | `ctomaday` | BIOS call scan, timer IRQ check |
+| 250 | Metal Slug X | `mslugx` | BIOS call scan, timer IRQ check |
 | 252 | Ganryu | `ganryu` | BIOS call scan, timer IRQ check |
 | 253 | Garou: Mark of the Wolves | `garou` | BIOS call scan, timer IRQ check; program ROMs encrypted (NEO-SMA): scanned from MAME's decrypted program region (debugger `saver`) |
 | 256 | Metal Slug 3 | `mslug3` | BIOS call scan, timer IRQ check; NEO-SMA encrypted, scanned from MAME's decrypted program region |
 | 259 | Bang Beads | `bangbead` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
+| 263 | Metal Slug 4 | `mslug4` | BIOS call scan, timer IRQ check |
 | 266 | Matrimelee | `matrim` | BIOS call scan, timer IRQ check; encrypted second bank, scanned from MAME's decrypted program region |
+| 268 | Metal Slug 5 | `mslug5` | BIOS call scan, timer IRQ check; encrypted, scanned from MAME's decrypted program region |
+| 268 | Metal Slug 5 (JAMMA PCB) | `ms5pcb` | BIOS call scan of the decrypted program only: the board runs its own system ROM `sp-4x.sp1` (docs/versions.md) |
 | 236 | The Irritating Maze | `irrmaze` | BIOS call scan only: it runs on its own system ROM `236-bios.sp1` (docs/versions.md) |
 | - | (no cartridge) | `neogeo` | 1M card recovery (Service held at power-on), hardware test crosshatch |
 
 ## BIOS calls used by games
 
 `tools/scan_bios_calls.py` counts references to each BIOS call slot in a game's program ROM
-(MAME order, P1 and the second bank P2 when the set has one). The 14 sets with a P2 (Alpha
+(MAME order, P1 and the second bank P2 when the set has one). The 15 sets with a P2 (Alpha
 Mission II, Fatal Fury, Ghost Pilots, King of the Monsters, King of the Monsters 2, Sengoku, Top
 Player's Golf, Thrash Rally, Andro Dunos, Art of Fighting 3, Blazing Star, Fatal Fury Special,
-Fatal Fury 3, Metal Slug 2) have no BIOS call reference in it:
+Fatal Fury 3, Metal Slug 2, Metal Slug 4) have no BIOS call reference in it:
 every count below is in P1. Checked so far,
 by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 
@@ -304,11 +308,14 @@ by NGH number (the game's number in its cartridge header, `CART_NGH` at `$108`):
 | 245 | Breakers Revenge | 3 | 3 | 1 | 0 | 0 | 4 | 1 | 0 | 2 | 1 | 3 |
 | 247 | Battle Flip Shot | 4 | 1 | 2 | 0 | 0 | 4 | 1 | 0 | 4 | 21 | 2 |
 | 249 | Captain Tomaday | 5 | 1 | 3 | 0 | 0 | 5 | 1 | 0 | 3 | 10 | 2 |
+| 250 | Metal Slug X | 7 | 1 | 1 | 0 | 0 | 8 | 1 | 0 | 2 | 1 | 2 |
 | 252 | Ganryu | 4 | 1 | 2 | 1 | 0 | 4 | 2 | 0 | 3 | 4 | 2 |
 | 253 | Garou: Mark of the Wolves (decrypted) | 6 | 1 | 7 | 0 | 0 | 6 | 4 | 0 (1 in data) | 2 | 0 | 2 |
 | 256 | Metal Slug 3 (decrypted; the region holds the vector table twice, so some counts include a copy) | 17 | 2 | 1 | 0 | 0 | 12 | 2 | 0 | 1 | 0 | 0 |
 | 259 | Bang Beads | 5 | 1 | 3 | 0 | 0 | 5 | 1 | 0 | 3 | 2 | 2 |
+| 263 | Metal Slug 4 | 11 | 1 | 1 | 0 | 1 | 8 | 1 | 0 | 1 | 0 | 0 |
 | 266 | Matrimelee (decrypted) | 3 | 1 | 1 | 0 | 1 | 12 | 4 | 0 | 1 | 0 | 0 |
+| 268 | Metal Slug 5 (decrypted; the JAMMA PCB program gives the same counts) | 11 | 1 | 1 | 0 | 1 | 8 | 1 | 0 | 1 | 0 | 0 |
 | 236 | The Irritating Maze (its own system ROM) | 5 | 1 | 7 | 0 | 1 | 0 | 0 | 0 | 46 | 37 | 0 |
 
 Every game also holds `ENTRY_RESET` and `SYSTEM_INT1` once (its own vector table; King of the Monsters,
@@ -399,7 +406,7 @@ HOW_TO_PLAY. The three games that call it (NAM-1975, Mahjong Kyoretsuden, Baseba
 Professional) do so after START with the timer off (last `REG_LSPCMODE` write `$4000` or `$0800`).
 Riding Hero contains a `$00D0` write that did not run in this window. None of the twelve sets added
 later (NGH 011-024 and the Last Resort prototype) turns the timer interrupt on or calls HOW_TO_PLAY.
-Of the 48 sets after them (NGH 008-266), Galaxy Fight, Karnov's Revenge and Metal Slug 2 (`$5383E`) set it up every frame of play
+Of the 51 sets after them (NGH 008-268), Galaxy Fight, Karnov's Revenge and Metal Slug 2 (`$5383E`) set it up every frame of play
 (from its banked code at `$2D486C`), Ghostlop turns it on in its attract, Thrash Rally turns it on (`$0830`, from its START on), with its
 own HBL handler in work RAM, and Bang Beads sets it up every frame of play (`$3C0006-$3C000A` from
 `$56DE`; its HBL handler at `$2A4` acknowledges and runs its own code); none calls HOW_TO_PLAY (`tools/mame_bios_calls.sh`, 6,000 frames with

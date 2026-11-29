@@ -75,7 +75,7 @@ for monitor builds (docs/boot.md). MAME's AES development set has a jumper input
 
 **`ScaleTableA`, `ScaleTableB` and `AbsSineTable` are for the games (C).** The three tables are
 byte for byte the same at `$C02000`, `$C03000` and `$C04000` in all 19 ROMs, even in the versions
-whose code moved, and no system ROM reads them. 41 of the 104 games of this project load them with
+whose code moved, and no system ROM reads them. 45 of the 110 games of this project load them with
 `lea $C02000` / `$C03000` / `$C04000` (`$C04200` too; The Irritating Maze too, on its own system ROM, which
 holds the same tables); in MAME Sengoku 2 read them 6,457, 6,457 and
 2,537 times in its first 2,400 frames. They are a service of the system ROM at fixed addresses, like

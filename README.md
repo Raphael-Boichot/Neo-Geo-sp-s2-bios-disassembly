@@ -22,9 +22,11 @@ the base of a custom system ROM.
   labels left are branch targets inside routines.
 - **Seen running.** 89 % of the instructions ran in 94 MAME scenarios (10 games, and a board with
   no cartridge). 70.7 % ran without any forcing; the rest needed faked faults, forced settings or test builds.
+- **Tried with 145 games.** Every game was scanned for BIOS calls and played on SP-S2 in MAME:
+  [the game list](docs/games.md#the-games) and [what the games revealed](#games-and-the-bios).
 - **Explained.** Twelve reference pages in [`docs/`](docs/README.md), plus the sections below.
 
-Status on 2026-11-28; the full level table (L0-L6) is at the end, under
+Status on 2026-11-29; the full level table (L0-L6) is at the end, under
 [Disassembly status](#disassembly-status).
 
 ## Quick start
@@ -77,6 +79,10 @@ A few findings that surprised us along the way:
   `jmp` that skips it ([Test mode settings](#test-mode-settings)).
 - **Hidden book keeping.** The BIOS counts game starts per hour of the day for every game, but the
   test mode never shows them ([docs/backup_ram.md](docs/backup_ram.md)).
+- **What 145 games do with the BIOS.** Some take credits themselves (on every START, for a P2 join or
+  for a versus mode), 19 program raster effects with their own timer handler, ADK and Data East games
+  share their own BIOS-call code, and one game, The Last Blade 2, calls the BIOS from its second
+  program bank ([Games and the BIOS](#games-and-the-bios)).
 - **Cabinet backup on a RAM card.** A 1 Mbit RAM card can store a board's settings and book keeping
   and restore them later. MAME has no such card, so the MAME scripts emulate one
   ([1M memory card](#1m-memory-card-cabinet-backup-and-recovery)).
@@ -136,8 +142,19 @@ new routine prints a line under the test menu; the boot sequence and the hardwar
 ## Games and the BIOS
 
 A BIOS only shows what it does when games use it, so 145 games were scanned for BIOS calls and played
-in MAME on SP-S2 (plus four sets that bring their own system ROM). The whole survey, with the game list
-and the call counts per game, is in [docs/games.md](docs/games.md). In short:
+in MAME on SP-S2 (plus four sets that bring their own system ROM). Everything is on one page,
+[docs/games.md](docs/games.md):
+
+| To see | Go to |
+|---|---|
+| the list of the 145 games tested, by NGH number with their MAME set names | [The games](docs/games.md#the-games) |
+| the BIOS calls each game references, and which ran | [BIOS call counts](docs/games.md#bios-call-counts) |
+| which games take credits themselves, and when | [Who takes the credit](docs/games.md#who-takes-the-credit) |
+| which games program the timer interrupt | [The timer interrupt](docs/games.md#the-timer-interrupt) |
+| vector tables, studio code, MESS_OUT users, second banks, betting games | [Other habits](docs/games.md#other-habits) |
+| how the games were scanned and played (encrypted sets included) | [How the survey was done](docs/games.md#how-the-survey-was-done) |
+
+The main discoveries:
 
 - **Credits.** Most games leave the credit to the BIOS START handling. Some take it themselves with
   CREDIT_CHECK and CREDIT_DOWN: on every START (Aero Fighters 2 and 3, Pop 'n Bounce), for a P2 join

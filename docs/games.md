@@ -8,6 +8,11 @@ the Metal Slug 5, SvC Chaos and KOF 2003 JAMMA boards, [versions.md](versions.md
 
 Tags as in [README.md](../README.md): **C** seen in the code and, where it says so, in MAME; **I** inferred.
 
+**On this page:** [how the survey was done](#how-the-survey-was-done) ·
+[who takes the credit](#who-takes-the-credit) · [the timer interrupt](#the-timer-interrupt) ·
+[HOW_TO_PLAY](#how_to_play) · [other habits](#other-habits) · [the game list](#the-games) ·
+[BIOS call counts per game](#bios-call-counts)
+
 ## How the survey was done
 
 - **Static scan.** `tools/scan_bios_calls.py` counts the 32-bit addresses of the BIOS call slots

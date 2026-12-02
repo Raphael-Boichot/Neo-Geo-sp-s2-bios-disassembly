@@ -1,6 +1,6 @@
 # Interrupts and vector tables
 
-Tags: **C** read in the code and run in MAME, **W** public reference (NeoGeoDev wiki), **I** inferred.
+Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** public reference (NeoGeoDev wiki), **I** inferred.
 
 ## Two vector tables
 

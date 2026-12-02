@@ -3,7 +3,7 @@
 How an MVS turns coins into credits and credits into games. On an AES (`BIOS_MVS_FLAG` 0) none of
 this runs: the credit routines return at once and a START always starts.
 
-Tags: **C** read in the code and run in MAME, **W** public reference (NeoGeoDev wiki), **I** inferred.
+Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** public reference (NeoGeoDev wiki), **I** inferred.
 
 ## Coins (every VBlank, `SystemIoMvs`)
 

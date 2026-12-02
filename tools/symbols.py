@@ -5,8 +5,8 @@ Files (one row per address, `addr,name,tag,note`, addr in hex without `$`):
   symbols/ram.csv         work RAM ($100000-$10FFFF) and backup RAM ($D00000-$D0FFFF)
   symbols/registers.csv   memory-mapped registers
   symbols/cart_header.csv cartridge program header fields read by the BIOS
-Tags: W = public documentation (NeoGeoDev wiki), C = read in the code or seen in
-MAME, I = inferred, ? = doubt.
+Tags: W = public documentation (NeoGeoDev wiki), C = confirmed: read in the code or seen in
+MAME (the docs say MAME when it ran), I = inferred, ? = doubt.
 """
 import csv
 import os

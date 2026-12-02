@@ -3,7 +3,7 @@
 The memory card at `$800000` holds game saves (the CARD BIOS call) and, on a 1 Mbit card, the board's
 own settings (the cabinet backup, README). This page is about the game saves.
 
-Tags: **C** read in the code and run in MAME, **W** public reference (NeoGeoDev wiki), **I** inferred.
+Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** public reference (NeoGeoDev wiki), **I** inferred.
 MAME emulates only the 2 KB 8-bit card; the two 16-bit kinds were run on cards emulated with memory
 taps (`tools/mame_inputs.lua`: `CARD1M`, `CARD1M_SPARSE`).
 

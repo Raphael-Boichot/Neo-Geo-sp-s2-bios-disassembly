@@ -2,7 +2,7 @@
 
 The 64 KB backup RAM at `$D00000` (battery-backed on the MVS board) as SP-S2 uses it: the map, the
 record layouts, the defaults written by a clear, and per variable the routines that wrote and read it
-in 38 MAME runs. Tags as in [README.md](../README.md): **C** code read and run in MAME, **I** inferred.
+in 38 MAME runs. Tags as in [README.md](../README.md): **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **I** inferred.
 
 ## Map
 

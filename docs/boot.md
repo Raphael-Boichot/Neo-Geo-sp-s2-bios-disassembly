@@ -1,6 +1,6 @@
 # Boot
 
-From reset to the first game. Tags: **C** read in the code and run in MAME, **W** public reference
+From reset to the first game. Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** public reference
 (NeoGeoDev wiki), **I** inferred.
 
 ## 1. Reset (`Reset`, `$C11002`)

@@ -1,6 +1,6 @@
 # Test mode
 
-The MVS operator screens. Tags: **C** read in the code and run in MAME, **W** public reference
+The MVS operator screens. Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** public reference
 (NeoGeoDev wiki), **I** inferred. Every screen and key was run in MAME
 (`tools/test_mode_scenarios.py`); pictures and the details of each settings page are in the README
 (Screens, Test mode settings).

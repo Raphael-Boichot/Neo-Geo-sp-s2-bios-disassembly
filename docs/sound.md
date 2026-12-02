@@ -1,8 +1,7 @@
 # Sound commands
 
 The 68000 talks to the Z80 sound CPU through one byte each way. Which Z80 program answers depends on
-the board ROM selection: the board's own `sm1.sm1` or the cartridge's M1 ROM. Tags: **C** read in the
-code and run in MAME, **W** public reference (NeoGeoDev wiki), **I** inferred.
+the board ROM selection: the board's own `sm1.sm1` or the cartridge's M1 ROM. Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** public reference (NeoGeoDev wiki), **I** inferred.
 
 ## The channel
 

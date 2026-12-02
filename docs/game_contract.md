@@ -1,7 +1,7 @@
 # What the system ROM expects from a game
 
 The cartridge header, the USER requests, the SYSTEM_RETURN codes, the BIOS calls and the BIOS RAM a
-game shares with the system ROM. Tags: **C** read in the code and run in MAME, **W** public
+game shares with the system ROM. Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** public
 reference (NeoGeoDev wiki), **I** inferred. The names are the wiki's (`symbols/cart_header.csv`,
 `symbols/ram.csv`).
 

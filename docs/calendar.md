@@ -4,7 +4,7 @@ The MVS board has an NEC uPD4990A calendar chip. The system ROM uses it for the 
 (BIOS_YEAR..BIOS_SECOND, the book keeping days and months), and its 1-second pulse checks the
 VBlank timing at power-on. AES consoles have no calendar.
 
-Tags as in the rest of the repository: **C** read in the code and run in MAME, **W** from a public
+Tags as in the rest of the repository: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** from a public
 reference (NeoGeoDev wiki, the chip's datasheet), **I** inferred.
 
 ## Lines

@@ -22,7 +22,8 @@ the base of a custom system ROM.
   labels left are branch targets inside routines.
 - **Seen running.** 89 % of the instructions ran in 94 MAME scenarios (10 games, and a board with
   no cartridge). 70.7 % ran without any forcing; the rest needed faked faults, forced settings or test builds.
-- **Tried with 145 games.** Every game was scanned for BIOS calls and played on SP-S2 in MAME:
+- **Tried with 145 games.** Every game was scanned for BIOS calls and booted and exercised on SP-S2 in MAME
+  (standard 6,000-frame runs):
   [the game list](docs/games.md#the-games) and [what the games revealed](#games-and-the-bios).
 - **Explained.** Twelve reference pages in [`docs/`](docs/README.md), plus the sections below.
 
@@ -87,7 +88,7 @@ A few findings that surprised us along the way:
   and restore them later. MAME has no such card, so the MAME scripts emulate one
   ([1M memory card](#1m-memory-card-cabinet-backup-and-recovery)).
 
-Tags used everywhere: **C** confirmed (code read, and run in MAME where possible), **W** from a public
+Tags used everywhere: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** from a public
 reference (NeoGeoDev wiki, data sheets), **I** inferred, **?** doubtful.
 
 ## ROM map
@@ -141,18 +142,18 @@ new routine prints a line under the test menu; the boot sequence and the hardwar
 
 ## Games and the BIOS
 
-A BIOS only shows what it does when games use it, so 145 games were scanned for BIOS calls and played
-in MAME on SP-S2 (plus four sets that bring their own system ROM). Everything is on one page,
+A BIOS only shows what it does when games use it, so 145 games were scanned for BIOS calls and booted
+and exercised in MAME on SP-S2 (standard 6,000-frame runs with coins, STARTs and buttons) (plus four sets that bring their own system ROM). Everything is on one page,
 [docs/games.md](docs/games.md):
 
 | To see | Go to |
 |---|---|
 | the list of the 145 games tested, by NGH number with their MAME set names | [The games](docs/games.md#the-games) |
-| the BIOS calls each game references, and which ran | [BIOS call counts](docs/games.md#bios-call-counts) |
+| the BIOS call slots each game references (raw address matches), and which calls ran | [BIOS call references](docs/games.md#bios-call-references-raw-address-matches) |
 | which games take credits themselves, and when | [Who takes the credit](docs/games.md#who-takes-the-credit) |
 | which games program the timer interrupt | [The timer interrupt](docs/games.md#the-timer-interrupt) |
 | vector tables, studio code, MESS_OUT users, second banks, betting games | [Other habits](docs/games.md#other-habits) |
-| how the games were scanned and played (encrypted sets included) | [How the survey was done](docs/games.md#how-the-survey-was-done) |
+| how the games were scanned and exercised (encrypted sets included) | [How the survey was done](docs/games.md#how-the-survey-was-done) |
 
 The main discoveries:
 

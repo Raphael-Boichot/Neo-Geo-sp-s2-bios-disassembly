@@ -212,7 +212,9 @@ From an outside review of the tools (2026-11-21), each point checked against the
       in MAME and compares six screens (start-up, eyecatcher, Sengoku 2 title and demo, test menu with
       its date masked, hardware test) with the pixel hashes of `tests/smoke.csv`; deterministic over runs
 - [ ] Not possible here: checks on a real board (cards, calendar, backup RAM timing), and the cartridge
-      link (MAME 0.264 has no HD6301)
+      link (MAME 0.264 has no HD6301); all behaviour evidence so far is MAME. When a board is available, keep
+      its results as a separate layer (e.g. `tests/hardware.csv`: board model and revision, ROM SHA-1s,
+      setup, test, expected result from the docs, observed result, date), never merged into the MAME tags
 
 ## Rules
 

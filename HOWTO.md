@@ -4,8 +4,8 @@
 
 - Python 3 with Capstone: `pip install capstone`
 - GNU binutils for the 68000: `sudo apt install binutils-m68k-linux-gnu`
-- z80asm for the board sound program `sm1.sm1`: `sudo apt install z80asm`
   (provides `m68k-linux-gnu-as`, `-ld`, `-objdump`)
+- z80asm for the board sound program `sm1.sm1`: `sudo apt install z80asm`
 - `make` (optional: the commands below can be typed by hand)
 - For running a build: MAME (`neogeo` driver). For hardware: a 27C1024 EPROM or a flash adapter.
 
@@ -70,7 +70,8 @@ Then `make source` and `make check`.
 
 - All names are in `symbols/*.csv` (`addr,name,tag,note`, address in hex): `rom_names.csv` (ROM labels),
   `ram.csv` (work and backup RAM), `registers.csv`, `cart_header.csv` (cartridge program header fields).
-  Tags: W (NeoGeoDev wiki), C (read in the code or seen in MAME), I (inferred), ? (doubt).
+  Tags: W (NeoGeoDev wiki), C (confirmed: read in the code or seen in MAME; the docs say MAME when it
+  ran), I (inferred), ? (doubt). The same definition holds in every file (`tools/check_repo.py` checks it).
   `tools/symbols.py` refuses duplicate addresses or names and unknown tags.
 - `symbols/modules.csv` lists the module files of `src/` by start address; `src/sp-s2.s` includes them
   in order. A boundary must be an instruction or data start (`make source` stops otherwise).

@@ -5,12 +5,12 @@
 2. doubts.csv: every row names an existing I or ? entry, every I entry has a row
 3. sources: every label of symbols/rom_names.csv is in src/, every sm1 name in sm1/src/sm1.asm;
    symbols/bram_access.csv covers the backup RAM in order with known names and routines
-4. documents: relative links and images exist; `Name` (`$addr`) pairs agree with the symbol files;
+4. documents: relative links and images exist; one definition of the C tag; `Name` (`$addr`) pairs agree with the symbol files;
    backticked CamelCase names exist in a symbol file; the access table of docs/backup_ram.md matches
    symbols/bram_access.csv
 5. counts stated in README.md, ROADMAP.md and docs/ against the symbol files, src/ram.inc, the
    scenario lists and coverage/; regions.csv tags against rom_names.csv; stale module descriptions
-6. tools: every Python file compiles, every shell script parses; the tracer finds no overlapping
+6. tools (and the boot checksum tool rejects a bad byte at $80 or $81): every Python file compiles, every shell script parses; the tracer finds no overlapping
    instructions and no speculative entry outside the known list (when roms/sp-s2.sp1 is present)
 7. forbidden words in tracked files and commit messages
 
@@ -276,6 +276,28 @@ if os.path.exists('roms/sp-s2.sp1'):
     for a, _ in t.speculative:
         if a not in KNOWN_SPECULATIVE:
             bad(f'tracer: new speculative entry ${a:06X} (type it with a hint, or add it to KNOWN_SPECULATIVE)')
+
+# the boot checksum tool on the built ROM (skipped without build/sp-s2.sp1): it must accept the ROM
+# and reject it when either stored byte ($80 or $81 of the native image) is wrong
+if os.path.exists('build/sp-s2.sp1'):
+    good = open('build/sp-s2.sp1', 'rb').read()
+    for label, offs in (('both correct', ()), ('$80 bad', (0x80,)), ('$81 bad', (0x81,)), ('both bad', (0x80, 0x81))):
+        img = bytearray(good)
+        for o in offs:
+            img[o ^ 1] ^= 0xFF          # MAME order: native byte o is file byte o ^ 1
+        path = os.path.join(tmp, 'cs.sp1')
+        open(path, 'wb').write(img)
+        rc = subprocess.run([sys.executable, 'tools/romtool.py', 'checksum', path], capture_output=True).returncode
+        if (rc == 0) != (not offs):
+            bad(f'romtool.py checksum: {label}: exit status {rc}')
+
+# one definition of the C tag in every document that defines the tags
+CANON = 'confirmed: read in the code or seen in MAME'
+for p in ['README.md', 'HOWTO.md'] + sorted(glob.glob('docs/*.md')):
+    txt = re.sub(r'\s+', ' ', open(p).read())
+    if re.search(r'\*\*C\*\* [a-z]', txt) or 'Tags: W (' in txt:
+        if CANON not in txt:
+            bad(f'{p}: the C tag is not defined as "{CANON}"')
 
 print('7. forbidden words')
 # the words are kept out of this file: the pattern is decoded from hex at run time

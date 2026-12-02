@@ -2,7 +2,7 @@
 
 The other SNK system ROMs are not disassembled here. They are used to understand SP-S2: whether a
 routine of SP-S2 is common to every version or special to it, and what the code that SP-S2 never runs
-was for. Tags: **C** checked (bytes, references, MAME), **W** public reference, **I** inferred.
+was for. Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran (and compared bytes for the other ROMs), **W** public reference, **I** inferred.
 
 ## The ROMs compared
 
@@ -31,8 +31,18 @@ instructions or more), ROM addresses masked; `symbols/other_bios_routines.csv` h
 | `neo-po.bin` | AES Japan | AES, Japan | 168 / 34 / 104 |
 | `neodebug.bin` | AES Development System ROM | AES, Japan | 160 / 42 / 104 |
 
-"Changed" is a match of 0.8 to 0.99 (some instructions differ); "not found" includes routines that
-were rewritten. SP-S2 is closest to the first US and European MVS versions. The MV1B and MV1C
+How the score is computed (`tools/compare_bios.py`): both ROMs are traced with the same tracer (the
+other one without hints). Each named SP-S2 routine becomes its list of instructions as text, from its
+label to the next name, with every ROM address, branch target and pc-relative displacement replaced by a
+placeholder (RAM addresses too for the loose score). Candidate places in the other ROM are the traced
+instruction sequences that start with the same 5 masked instructions (or, below 5, an exact match);
+when the best is under 0.9 the whole ROM is searched for the routine's first bytes at even offsets and
+decoded from there. The score is difflib's `SequenceMatcher.ratio()` between the two instruction lists
+(2 x matching instructions / total), the best of up to 50 candidates; "ram" marks a 1.00 that also has
+the same RAM addresses. "Identical" is 1.00, "changed" a best score of 0.8 to 0.99 (some instructions
+differ), "not found" below 0.8 or no candidate, which includes routines that were rewritten. The
+scores compare instruction shapes, not meaning: two routines can score 1.00 with different data
+behind their addresses (I). SP-S2 is closest to the first US and European MVS versions. The MV1B and MV1C
 versions start their code at `$C10000` instead of `$C11000`.
 
 **The Irritating Maze brings its own system ROM (C).** `irrmaze` (NGH 236) runs on `236-bios.sp1`, a

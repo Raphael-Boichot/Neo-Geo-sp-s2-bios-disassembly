@@ -43,8 +43,10 @@ def main():
             native[0x80] = native[0x81] = want
             open(path, 'wb').write(swap(bytes(native)))
             print('rewritten')
-        elif native[0x80] != want:
-            sys.exit(1)
+        else:
+            bad = [f'${o:X}' for o in (0x80, 0x81) if native[o] != want]
+            if bad:
+                sys.exit(f'checksum byte(s) at native offset {" and ".join(bad)} differ from ${want:02X}')
     else:
         sys.exit(__doc__)
 

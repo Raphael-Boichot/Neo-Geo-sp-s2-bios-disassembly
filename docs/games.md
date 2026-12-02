@@ -6,16 +6,16 @@ credits without the BIOS, who programs the timer interrupt, and the habits that 
 shared code. Four more sets carry their own system ROM and were only scanned (The Irritating Maze and
 the Metal Slug 5, SvC Chaos and KOF 2003 JAMMA boards, [versions.md](versions.md)).
 
-Tags as in [README.md](../README.md): **C** seen in the code and, where it says so, in MAME; **I** inferred.
+Tags as in [README.md](../README.md): **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran; **I** inferred.
 
 **On this page:** [how the survey was done](#how-the-survey-was-done) ·
 [who takes the credit](#who-takes-the-credit) · [the timer interrupt](#the-timer-interrupt) ·
 [HOW_TO_PLAY](#how_to_play) · [other habits](#other-habits) · [the game list](#the-games) ·
-[BIOS call counts per game](#bios-call-counts)
+[BIOS call references per game](#bios-call-references-raw-address-matches)
 
 ## How the survey was done
 
-- **Static scan.** `tools/scan_bios_calls.py` counts the 32-bit addresses of the BIOS call slots
+- **Static scan.** `tools/scan_bios_calls.py` counts, as raw byte matches, the 32-bit addresses of the BIOS call slots
   (`$C00402-$C004DA`) in each program ROM: P1 (`.p1`, `.ep1`, or a name with `p1` such as `zin-p1.bin`)
   and the second bank P2 (`.p2`, `.sp2`). A count is a reference (a `jsr`, `jmp`, `lea` or a
   pointer), not a call that runs; a match at an odd offset cannot be code and is data.
@@ -286,10 +286,14 @@ set names:
 | - | (no cartridge) | `neogeo` | 1M card recovery (Service held at power-on), hardware test crosshatch |
 | 3E7 | V-Liner (the header NGH is not BCD) | `vliner` | BIOS call scan, timer IRQ check (a betting game: no CREDIT_CHECK, no CARD) |
 
-## BIOS call counts
+## BIOS call references (raw address matches)
 
-References per call slot in the program ROM (P1, plus P2 where the row says so; decrypted region for
-the encrypted sets). A count includes wrappers and pointers; the CREDIT_DOWN column says which ran.
+Each number is how many times the 32-bit address of that call slot appears in the program ROM (P1,
+plus P2 where the row says so; the decrypted region for the encrypted sets). It is a raw byte match,
+not a decoded call: it counts `jsr`/`jmp`/`lea` operands, wrapper tables and pointers, and could count
+an even-offset data constant that happens to hold the address; matches at odd offsets cannot be code
+and are noted in the row. What really ran is the MAME evidence: the CREDIT_DOWN column says which ran,
+and the sections above give the calls seen with `tools/mame_bios_calls.sh`.
 
 | NGH | Game | SYSTEM_RETURN | SYSTEM_IO | CREDIT_CHECK | CREDIT_DOWN | READ_CALENDAR | CARD | CARD_ERROR | HOW_TO_PLAY | FIX_CLEAR | LSP_1ST | MESS_OUT |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

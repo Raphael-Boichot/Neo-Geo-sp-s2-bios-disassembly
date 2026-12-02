@@ -1,7 +1,7 @@
 # Written reference
 
 One page per subsystem of the SP-S2 system ROM, from the code (`src/`, `symbols/`) and the MAME runs.
-Tags on every claim: **C** read in the code and run in MAME, **W** public reference (NeoGeoDev wiki,
+Tags on every claim: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** public reference (NeoGeoDev wiki,
 data sheets), **I** inferred.
 
 | Page | Subject |

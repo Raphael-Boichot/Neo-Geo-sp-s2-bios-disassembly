@@ -2,7 +2,7 @@
 
 MAME's `neogeo.zip` holds the system ROMs of many boards and three more ROMs that sit on the MVS
 motherboard whatever cartridge is in. With the system ROM they are the board's own software and data.
-Tags: **C** checked here (code, dump, MAME), **W** public reference (NeoGeoDev wiki), **I** inferred.
+Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran (and dump bytes for the board ROMs), **W** public reference (NeoGeoDev wiki), **I** inferred.
 
 ## Four ROMs, four chips
 

@@ -21,19 +21,22 @@ the base of a custom system ROM.
   (`symbols/doubts.csv` is empty). Every work RAM and backup RAM variable is named; the automatic
   labels left are branch targets inside routines.
 - **Seen running.** 89 % of the instructions ran in 94 MAME scenarios (10 games, and a board with
-  no cartridge). 70.7 % ran without any forcing; the rest needed faked faults, forced settings or test builds.
-- **Tried with 145 games.** Every game was scanned for BIOS calls and booted and exercised on SP-S2 in MAME
+  no cartridge). 70.7 % ran without any forcing, 63.6 % when the runs of
+  the hidden-programs test build are left out as well; the rest needed faked faults, forced settings or test builds.
+- **Tried with 145 games.** Every game was scanned for BIOS calls, and all but one (Pochi and Nyaa) were booted and exercised on SP-S2 in MAME
   (standard 6,000-frame runs):
   [the game list](docs/games.md#the-games) and [what the games revealed](#games-and-the-bios).
 - **Explained.** Twelve reference pages in [`docs/`](docs/README.md), plus the sections below.
 
-Status on 2026-11-29; the full level table (L0-L6) is at the end, under
+Status on 2026-12-21; the full level table (L0-L6) is at the end, under
 [Disassembly status](#disassembly-status).
 
 ## Quick start
 
-The ROM is **not** in the repository (SNK copyright): put your own dump of `sp-s2.sp1` in `roms/`.
-You need Python 3 with `capstone`, GNU binutils for m68k (`binutils-m68k-linux-gnu`) and `z80asm`.
+No ROM image is in the repository, but the source and the tile sheets hold the full contents of SNK's
+ROMs, so `make check` rebuilds the four images without any dump (see [Licence](#licence)). Your own dump of
+`sp-s2.sp1` in `roms/` is only needed to regenerate the source (`make source`) and for the analysis tools.
+You need Python 3 with `capstone` and `pillow` (`pip install -r requirements.txt`), GNU binutils for m68k (`binutils-m68k-linux-gnu`) and `z80asm`.
 
 ```
 make check    # build/sp-s2.sp1, SHA-1 must be 4f5ed7105b7128794654ce82b51723e16e389543
@@ -74,7 +77,7 @@ A few findings that surprised us along the way:
   are both in this European ROM. They show only when the country code is forced
   ([Region screens](#region-screens-after-the-eyecatcher)).
 - **A special case for one game.** When DEMO SOUND is set to WITHOUT, the BIOS patches Magician
-  Lord's own soft DIP to silence it. The other early games read the setting directly from backup
+  Lord's own soft DIP to silence it. Four other early games were seen reading the setting directly from backup
   RAM ([docs/game_contract.md](docs/game_contract.md)).
 - **An abandoned settings page.** An older cabinet settings screen is still in the ROM after the
   `jmp` that skips it ([Test mode settings](#test-mode-settings)).
@@ -142,7 +145,7 @@ new routine prints a line under the test menu; the boot sequence and the hardwar
 
 ## Games and the BIOS
 
-A BIOS only shows what it does when games use it, so 145 games were scanned for BIOS calls and booted
+A BIOS only shows what it does when games use it, so 145 games were scanned for BIOS calls and 144 of them booted
 and exercised in MAME on SP-S2 (standard 6,000-frame runs with coins, STARTs and buttons) (plus four sets that bring their own system ROM). Everything is on one page,
 [docs/games.md](docs/games.md):
 
@@ -175,8 +178,8 @@ The main discoveries:
 
 `SystemInt2` (`$C118CA`, slot `$C0043E`) is the level 2 entry of the system ROM's own vector table:
 it acknowledges the LSPC timer interrupt and turns it off (`REG_LSPCMODE = $4000`). It only runs when
-a timer interrupt arrives while the system ROM vectors are mapped (C). Every BIOS path that maps them
-first masks interrupts and, except one, writes `REG_LSPCMODE = $4000` or runs before the game starts.
+a timer interrupt arrives while the system ROM vectors are mapped (C). Every BIOS path that maps them,
+except one, turns the timer off first (`REG_LSPCMODE = $4000`), keeps interrupts masked, or runs before a game starts.
 The exception is HOW_TO_PLAY (`$C18914`): it maps the system ROM vectors at `$C18956` and lowers the
 mask at `$C18962` without touching `REG_LSPCMODE`. A game that leaves a raster (timer) effect on and
 calls HOW_TO_PLAY gets its next timer interrupt here, which shuts the timer off for the BIOS screen (I).
@@ -218,7 +221,7 @@ a value (held: repeat), Left/Right pick a column or digit, C goes back, D sets (
   `GameSoftDips` on C). Run with Sengoku 2 (counts, lists, two pages), Riding Hero and Top Player's
   Golf (times), Alpha Mission II (counts and lists).
 - **BOOK KEEPING**: CABINET/COIN, CABINET/PLAY and one line per game; each page shows the last 7 days
-  (36-day rings in backup RAM) and, with A, January-June and July-December with the TOTAL.
+  (36-day rings in backup RAM) and, with A, January-June and July-December (with a TOTAL on the game pages).
   Run with a backup RAM after three played credits (AV.TIME uses `DivU32`), and over several dates
   (`book_days_*` then `test_book_keeping_days`): the date set back a month in test mode and a credit
   played, then back a day, then today. At power-on the BIOS opens a new day record (and a month
@@ -262,7 +265,8 @@ with an emulated card):
 
 1. **Format**: in SETTING UP THE CODE NUMBER, D with the card inserted (`CodeNumberWrite`) tests the
    card's 64K words, writes `NEO-GEO` (one letter per word at +$40), the region, type `$20` (+$10),
-   the code (+$70) and a cabinet count of 0 (+$74). A card already of type `$2x` only gets the code.
+   the code (+$70) and a cabinet count of 0 (+$74). A card already of type `$2x` is not tested or formatted again, but it gets the code and its cabinet
+   count goes back to 0, so the cabinets stored on it are no longer offered.
 2. **Save**: during the title or demo, SELECT P1 with that card in a board whose `CodeNumber`
    matches (`Card1MSaveCabinet`, `$C12A18`): the board takes the next cabinet number
    (`CabinetNumber`, up to 10), and its date, `$D0011A` (`$25` words), `$D00200` (soft DIPs and game
@@ -330,7 +334,7 @@ scenarios `boot_error_*`: forced runs, they show what the code does when the fau
 | 4 | video RAM (`VramTest`) | VIDEO RAM ERROR, address, written, read |
 | 5 | VBlanks between two calendar pulses not 57-63 | CALENDAR ERROR |
 | 6 | system ROM checksum | SYSTEM ROM ERROR |
-| 7 | RAM test of an unformatted 2 KB card | MEMORY CARD ERROR |
+| 7 | RAM test of an unformatted card (its first 2K words) | MEMORY CARD ERROR |
 | 8 | no reply from the Z80 (`Z80Check`) | Z80 ERROR |
 
 On an AES (`SystemType` 0) the same errors fill the screen with one colour instead
@@ -340,7 +344,7 @@ until a switch is turned off; the backup RAM is then cleared (`WorkRamTestLoop`,
 `work_ram_test_loop`, not forced).
 
 Two leftovers sit in this code: an older copy of the power-on tests right after `SystemInt2`
-(`PowerOnTestOld`, error numbers shifted by one) and a checksum routine that compares instead of
+(`PowerOnTestOld`, with its own error numbers) and a checksum routine that compares instead of
 storing (`ChecksumCompare`); nothing reaches either.
 
 ![Boot error screens (faults faked in MAME)](docs/boot_errors.png)
@@ -483,7 +487,7 @@ own dumps in `roms/` (git-ignored).
 | [`gfx/sfix/`](gfx/sfix/) | The board fix ROM `sfix.sfix` as 16 indexed tile sheets (`make` rebuilds it) |
 | [`sm1/`](sm1/) | The board Z80 sound program `sm1.sm1`: `src/sm1.asm` (generated), `names.csv`, `hints.txt`, `comments.csv` (line comments), MAME coverage |
 | [`src/neogeo.inc`](src/neogeo.inc), [`src/ram.inc`](src/ram.inc) | Registers, cartridge header, `A5_BASE`/`A4_BASE`; every RAM address used |
-| [`Makefile`](Makefile) | `make`, `make check`, `make fixsum`, `make source`, `make sfix-source` |
+| [`Makefile`](Makefile) | `make`, `make check`, `make fixsum`, `make custom`, `make verify`, `make source`, `make sfix-source` |
 | [`tools/gen_source.py`](tools/gen_source.py) | Writes `src/` from the ROM and loops until the rebuild is identical |
 | [`tools/trace.py`](tools/trace.py) | Recursive-descent tracer (Capstone): code, data and free bytes |
 | [`tools/symbols.py`](tools/symbols.py) | Loads and checks the names in `symbols/*.csv` (duplicates, tags) |
@@ -545,18 +549,18 @@ own dumps in `roms/` (git-ignored).
 ## Disassembly status
 
 The project follows a ladder of levels, from "it rebuilds" (L0) to "we understand it" (L6). L0, L1,
-L4 and L5 are done. L2 (code run) is measured, L3 (names) is done except branch labels, and L6
-(understanding) is well under way.
+L4 and L5 are done. L2 (code run) is measured, L3 (names) is done except branch labels, and the L6
+written reference is done.
 
 | Level | State |
 |---|---|
 | L0 source rebuilds the ROM | done: SHA-1 `4f5ed710...` and boot checksum `$4D`; 9,278 instructions, 2 kept as raw words because GNU as would encode them as `moveq` |
 | L1 every byte typed | done by the tracer: code 33,046 B, data 21,303 B (text as `.ascii`, ROM pointers as `dc.l label`), free 76,723 B; three numeric tables identified (scaling tables at `$C02000`/`$C03000`, sine table at `$C04000`; C: tables for the games, docs/versions.md); the unreferenced controller test and memory card utility traced from their pointer tables, and the debug monitor from its 8 exception entry points (`tools/hints.txt`) |
-| L2 code traced and run | 15 code-pointer tables followed; indirect jumps: `jmp (a6)` at `$C131A8` (return through a6 during the RAM test) the only one left (`tools/stats.py`); the card utility dispatch at `$C150A6` is found by the tracer. MAME, 94 scenarios with 10 games and with no cartridge (Sengoku 2: boot, coins and START, hardware test, every test-mode screen with every key and book keeping over three dates (`tools/test_mode_scenarios.py`), calendar set, memory card blank/formatted, played by a bot to level 2 then save, load and delete, and with its header ID patched to NEO-CLN or to N 0 O 0 G 0 O 0; the hidden-programs build: card utility with COPY between two cards, write-protected card, controller test; NAM-1975: HOW_TO_PLAY, and HOW_TO_PLAY with the timer interrupt forced on; Magician Lord: start; King of the Monsters 2: P2 join, continue, co-op start; King of the Monsters: co-op start; League Bowling: game type choice (CREDIT_DOWN), blank card (CARD_ERROR formats it), write-protected card; Riding Hero, Top Player's Golf, Alpha Mission II: soft DIP editor; Sengoku 2 and no cartridge: the 1M card cabinet backup with an emulated card; forced (`tools/fault_scenarios.py`): the 9 boot errors and the AES form, the debug monitor (test build, every command), the checksum slot and the card fill loop (test builds; also on emulated 16-bit and type $80 cards), CREDIT_DOWN in Top Player's Golf and Baseball Stars with the US country code, the FBI and JAPAN ONLY screens after the eyecatcher): 8,259 of 9,278 instructions ran (89.0 %), 6,563 without the forced runs; nothing ran outside the static trace. All 8 CARD functions and HOW_TO_PLAY ran; the work RAM test loop ran (all hard DIPs on). Never run: the monitor entries for MONITOR ENTRY, uninitialised and spurious interrupts, the older power-on tests (`PowerOnTestOld`), `ChecksumCompare` and the older cabinet page `CabinetSettingsOld` (219 instructions nothing reaches) |
+| L2 code traced and run | 15 code-pointer tables followed; indirect jumps: `jmp (a6)` at `$C131A8` (return through a6 during the RAM test) the only one left (`tools/stats.py`); the card utility dispatch at `$C150A6` is found by the tracer. MAME, 94 scenarios with 10 games and with no cartridge (Sengoku 2: boot, coins and START, hardware test, every test-mode screen with every key and book keeping over three dates (`tools/test_mode_scenarios.py`), calendar set, memory card blank/formatted, played by a bot to level 2 then save, load and delete, and with its header ID patched to NEO-CLN or to N 0 O 0 G 0 O 0; the hidden-programs build: card utility with COPY between two cards, write-protected card, controller test; NAM-1975: HOW_TO_PLAY, and HOW_TO_PLAY with the timer interrupt forced on; Magician Lord: start; King of the Monsters 2: P2 join, continue, co-op start; King of the Monsters: co-op start; League Bowling: game type choice (CREDIT_DOWN), blank card (CARD_ERROR formats it), write-protected card; Riding Hero, Top Player's Golf, Alpha Mission II: soft DIP editor; Sengoku 2 and no cartridge: the 1M card cabinet backup with an emulated card; forced (`tools/fault_scenarios.py`): the 9 boot errors and the AES form, the debug monitor (test build, every command), the checksum slot and the card fill loop (test builds; also on emulated 16-bit and type $80 cards), CREDIT_DOWN in Top Player's Golf and Baseball Stars with the US country code, the FBI and JAPAN ONLY screens after the eyecatcher): 8,259 of 9,278 instructions ran (89.0 %), 6,563 without the forced runs (5,902, 63.6 %, without the hidden-programs build either); nothing ran outside the static trace. All 8 CARD functions and HOW_TO_PLAY ran; the work RAM test loop ran (all hard DIPs on). Never run: the monitor entries for MONITOR ENTRY, uninitialised and spurious interrupts, the older power-on tests (`PowerOnTestOld`), `ChecksumCompare` and the older cabinet page `CabinetSettingsOld` (219 instructions nothing reaches) |
 | L3 names | 604 routines, tables and data blocks named (C 573, I 0, W 31) in `symbols/rom_names.csv`; every I and RAM I with its doubt and how to settle it in `symbols/doubts.csv`: the 17 BIOS call slots (wiki names, W) and their targets, and the 8 CARD functions; all ran in MAME (SYSTEM_INT2 only when forced, the checksum slot only from a test build); boot path, system modes and the hand-off to the game, VBlank and SYSTEM_IO, start buttons, credits and their deduction, slot switching, calendar chip (and the NEO-CLN cartridge calendar), test mode (every routine, table and text of `test_mode.s`), the 1M card cabinet backup, hardware test, the unreferenced controller test and memory card utility, the boot errors, the debug monitor, the card error handlers, the card format and file system helpers (three card types), the slot scan and slot table merge, coins and the software clock, the controller reading, the MESS_OUT command handlers, the most-called helpers (C from code reading, MAME screens and coverage); some I. 18 branch targets are named where it helps reading (frame loops, shared exits, error paths, the shared exception reset and the reserved-slot `rts`; their note starts "in Routine:" when they sit inside one). The other 1,017 `loc_` labels (branch targets inside routines) are still automatic: no `sub_`, `dat_` or `tbl_` left |
 | L4 RAM and registers | done: no raw RAM, register or cartridge-header operand left; `x(a5)` written `(NAME-A5_BASE,a5)`; backup RAM through a4 = `$D08000` written `(NAME-A4_BASE,a4)`, a4 proven by the generator or, for the 8 cabinet row handlers reached through a table, by reading the callers (`a4` hints). All 274 RAM names used are defined (274 names over 227 addresses; 14 scoped rows reuse a name on another range): `symbols/ram.csv` has 160 names (W 60 from the NeoGeoDev wiki, C 100, I 0) and `symbols/ram_scoped.csv` 128 names valid in one part of the code only (`symbols/ram_scoped.csv`: the BIOS reuses `$10FC00-$10FD7F` and the card screen variables per screen). backup RAM map in `docs/backup_ram.md`; 18 cartridge header fields named |
 | L5 editable tree | done: 14 modules (`symbols/modules.csv`), no numeric ROM address left, free space as `.org`. Relocation proven in MAME (`tools/relocation_test.py`): with two NOPs at `Reset` and a new routine called from `TestMenu`, 38,961 bytes move and the BIOS still boots, plays the boot animation, starts Sengoku 2, runs the test menu (with the new line) and the hardware test |
-| L6 understanding | started: boot sequence, every test-mode and hardware-test screen (with their settings), the 1M card cabinet backup, the hidden programs, card save/load/delete and card errors, boot errors, the debug monitor, HOW_TO_PLAY, CREDIT_DOWN and SYSTEM_INT2 run in MAME and linked to their routines (README sections above); screen texts match the ROM text tables (for example book keeping "CABINET/COIN" at `$C1AEB2`); written reference in [`docs/`](docs/README.md), 12 pages (boot, game contract, credits, calendar, memory card, test mode, interrupts, sound commands, the board ROMs, the backup RAM, the other SNK versions, the games survey) |
+| L6 understanding | written reference done: boot sequence, every test-mode and hardware-test screen (with their settings), the 1M card cabinet backup, the hidden programs, card save/load/delete and card errors, boot errors, the debug monitor, HOW_TO_PLAY, CREDIT_DOWN and SYSTEM_INT2 run in MAME and linked to their routines (README sections above); screen texts match the ROM text tables (for example book keeping "CABINET/COIN" at `$C1AEB2`); written reference in [`docs/`](docs/README.md), 12 pages (boot, game contract, credits, calendar, memory card, test mode, interrupts, sound commands, the board ROMs, the backup RAM, the other SNK versions, the games survey) |
 
 ## Sources
 
@@ -568,9 +572,15 @@ L4 and L5 are done. L2 (code run) is measured, L3 (names) is done except branch 
 - Method from the [Game Boy Printer](https://github.com/Raphael-Boichot/Game-Boy-Printer-disassembly) and
   [Game Boy Camera](https://github.com/Raphael-Boichot/Game-Boy-Camera-disassembly) disassemblies (levels L0-L6, C / I / ? tags).
 
+## UniBIOS: no disassembly here
+
+The UniBIOS is not disassembled in this repository, and will not be, according to the wishes of its author,
+Razoola. The tools here would make it easy: this is a choice, not a technical limit. Please do not
+propose UniBIOS code, listings or labels.
+
 ## Licence
 
 The tools, labels, comments and documents are GPLv3 (`LICENSE`). The ROM contents remain SNK's and
 are not covered by that licence: the instructions and data in `src/` and `sm1/src/`, the tile sheets
-in `gfx/sfix/` and every ROM image the Makefile rebuilds. No ROM image is in the repository
-(`.gitignore`); the build needs your own dumps.
+in `gfx/sfix/` and every ROM image the Makefile rebuilds. No ROM image is
+in the repository (`.gitignore`), but the build recreates the four images from these files, without any dump.

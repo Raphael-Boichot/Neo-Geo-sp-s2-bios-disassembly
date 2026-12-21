@@ -5,7 +5,7 @@ C0040E,"vector 3, address error"
 C00414,"vector 4, illegal instruction"
 C0041A,"vector 8, privilege violation"
 C00420,"vector 9, trace"
-C00426,"vectors 5-7, 10-14, 16-23, 27-63: every other exception"
+C00426,"vectors 5-7, 10-14, 16-23, 27-31: every other exception"
 C0042C,"vector 15, uninitialised interrupt"
 C00432,"vector 24, spurious interrupt"
 C00480,"11 unused call slots up to $C004BC, each jmp to an rts; the same in all 19 SNK system ROMs"
@@ -20,16 +20,16 @@ C11038,d0-d3 = 0: four longs cleared per movem
 C11040,work RAM ends at $10FFFF: clear downwards from the top
 C11046,512 x 8 x 16 bytes = 64 KB
 C1104A,kick the watchdog every 128 bytes
-C11074,palette bank 0
+C11074,palette bank 1 ($3A000F)
 C1107A,palette RAM: $400000-$401FFF
 C11080,128 x 4 x 16 bytes = 8 KB
-C1109E,then palette bank 1
+C1109E,then palette bank 0 ($3A001F)
 C110C8,fix layer to blank tiles
 C110CC,"VRAM address and data registers: a1 = REG_VRAMRW, 2(a1) = REG_VRAMMOD"
 C110D2,VRAM address auto-increment 1
-C110D8,"first data word 0, at the VRAM address FixClear left"
+C110D8,"a data word 0, not an address (a1 is REG_VRAMRW): written at $7020, where FixClear stopped"
 C110DA,d1 = $000000FF: the swaps alternate the words $00FF and $0000
-C110DE,"1,524 x 16 words"
+C110DE,"1,524 x 16 words = $5F40, from $7021: over the fix layer, then (the address wraps at $8000) SCB1 up to $4F60. $4F61-$6FFF is not cleared; an address write was probably meant (I)"
 C1112C,clear the sprite control blocks
 C11136,empty the MESS_OUT command list
 C1113E,reset the controller state
@@ -45,7 +45,7 @@ C11196,"USER request 0 (init), BIOS_SYSTEM_MODE low byte 0"
 C111A0,frame skip 10
 C111AE,"0 system ROM eyecatcher, 1 the game's own, 2 none"
 C111B8,USER request 1: the game draws its eyecatcher
-C111C2,status 1 for the SYSTEM_RETURN that follows the eyecatcher
+C111C2,"mode byte = 1 (BIOS_SYSTEM_MODE); BIOS_SYSRET_STATUS, the next byte, is not written here"
 C111D2,no eyecatcher: straight to status 2
 C111EA,only for a cartridge with the slot-number ID (docs/boot.md)
 C111FC,system ROM vectors and fix while SLOT n is shown
@@ -181,6 +181,7 @@ C117B6,"not enough: the second half of StartFlagResult, 0"
 C117D8,AES: no credits to check
 C117DC,P3 and P4 never pay
 C117E0,free play: every request is granted
+C117EC,"a P1 request that is refused leaves 0 credits for the P2 check: P2 is then refused too, even with credits left"
 C117F6,"title or demo, P1 asks nothing:"
 C11802,"check DEC1, then DEC2 (fall through)"
 C1180A,clears X for the sbcd
@@ -201,19 +202,19 @@ C118B6,"SELECT P2: code 5, previous game"
 C118C0,the game stops its demo
 C118CA,acknowledge the timer interrupt
 C118D2,and turn it off
-C118DC,the AES power-on test (no cartridge): error numbers one above BootErrorMessages
+C118DC,"the AES power-on test (no cartridge), with its own error numbers: 1 work RAM"
 C118DE,test 1: the 64 KB of work RAM
-C118EC,"test 2: palette RAM, bank 1 then bank 0"
+C118EC,"2: palette RAM, bank 0 then bank 1 (one number for both)"
 C118F8,4K words per bank
-C11912,bank 1 again
-C11918,test 3: VRAM
+C11912,bank 0 again
+C11918,3: VRAM
 C11920,VRAM auto-increment 1
 C11926,low VRAM: words $0000-$7FFF
 C11930,high VRAM from $8000: $600 words
 C1193E,"the checksum test, as in PowerOnTest"
 C1194C,checksum of the 128 vector bytes
 C11960,then $C00082-$C1FFFF
-C11978,test 4: the system ROM checksum
+C11978,4: the system ROM checksum
 C11984,"the card test, as in PowerOnTest"
 C119A0,"$81: a card is inserted but not formatted, so it can be overwritten"
 C119AC,"card writable, normal access"
@@ -233,10 +234,10 @@ C11AE8,both coin lockouts reset
 C11AF4,"d6: number of the test, shown by BootError on a failure"
 C11AFC,32K words: the 64 KB of work RAM
 C11B04,"test 1: backup RAM, writable for the test"
-C11B16,test 2: palette RAM with bank 1 selected
+C11B16,test 2: palette RAM with bank 0 selected (COLOR RAM BANK0 ERROR)
 C11B1E,4K words: one 8 KB bank
-C11B2C,test 3: the same addresses with bank 0
-C11B3E,bank 1 again
+C11B2C,test 3: the same addresses with bank 1
+C11B3E,bank 0 again
 C11B44,test 4: VRAM
 C11B4C,VRAM auto-increment 1
 C11B52,low VRAM: words $0000-$7FFF
@@ -370,7 +371,7 @@ C12184,the game's day ring moves on (36 days)
 C121A6,that record cleared and dated
 C121AA,and the game's day count + 1
 C121B0,"next slot, up to the slot count"
-C121C6,a game is using the backup RAM: leave it writable
+C121C6,set: the system ROM itself is working in the backup RAM and leaves it writable
 C121CE,otherwise write-protect it
 C121D6,from BookSlot onwards
 C121F0,empty slot: next
@@ -546,7 +547,7 @@ C12A36,SELECT P1 pressed
 C12A44,"the card: NEO-GEO at +$40, one letter per 4 bytes"
 C12A60,type byte $2x: a 1M cabinet card
 C12A6E,its code number must be this board's
-C12A78,"this board already has a cabinet number: save over it, if the card knows it"
+C12A78,"this board already has a cabinet number: save over it unless it is above the count of the card (+$74). A number equal to the count passes too, and the count is then not raised: after the card was formatted again (count 0), cabinet 0 is saved but Card1MRecover does not list it"
 C12A8A,"no number yet: the card's next free one, up to 10 cabinets"
 C12A94,interrupts off; card writable
 C12AB2,the number into backup RAM
@@ -561,7 +562,7 @@ C12B4A,palette 0 colour 1 $0EEE
 C12B60,"Japan: SAVE OK, other countries: DATA HAS BEEN STORED..."
 C12B70,clears the high byte of BIOS_MESS_POINT (already 0): BIOS_MESS_BUSY was probably meant
 C12B74,drawn at once
-C12B78,"about a second of wait, with the watchdog"
+C12B78,"a wait of 1,000,000 loops (about 2.8 s by the cycle count at 12 MHz), with the watchdog"
 C12B88,back through SYSTEM_RETURN (the game continues its demo)
 C12B8E,a3: the watchdog
 C12B90,d7 words
@@ -653,7 +654,7 @@ C12EF8,"days per month, index 0 = leap February"
 C12F04,binary year 0-99
 C12F16,"month x 16, the weekday is added below"
 C12F1C,February of a year divisible by 4: index 0 (29 days)
-C12F38,day beyond the month: invalid
+C12F38,day beyond the month: invalid. Day 00 is not refused
 C12F40,d7 = days since January 1st
 C12F46,d3 = 0 in a leap year
 C12F4E,add the days of every month before this one
@@ -832,10 +833,11 @@ C13C5C,"8 words of two spaces: the user name,"
 C13C6A,"NEO-GEO and the region, as on the other cards"
 C13C82,the directory: one entry every 8 bytes
 C13C8A,directory entries free
+C13CA2,"/ 64, as on an 8-bit card, although a block is 128 addresses here: twice too many blocks are marked used"
 C13CA8,"first FAT copy, then the second"
 C13CCC,"checksums: the first in the high byte of +$1C, the second in its low byte"
 C13CEE,every second word (4-byte step)
-C13D0C,clear every second word
+C13D0C,"clear every second word: CardFatSize / 2 words over twice CardFatSize addresses, so past the end of this copy"
 C13D28,used blocks for the header area
 C13D32,BIOS_CRDFILE: a bit per file found
 C13D38,header check: not formatted ($81) or ROM card returns
@@ -1015,10 +1017,11 @@ C148E6,second copy against the low byte
 C148FA,"2: rewrite the second; 1: the first; 3: both bad, $83"
 C1490C,second copy from the first; the sum in both bytes of +$1A and +$1C
 C1493E,the sum in both bytes
+C14944,on this kind of card +$1A and +$18 are the same word (A1 not decoded): the user name flag is overwritten
 C1494E,first copy from the second; +$1C's low byte copied to its high byte
 C14976,the good (low) byte into both bytes
 C14986,watchdog
-C14996,"every second word, both bytes"
+C14996,"every second word, both bytes; twice CardFatSize addresses are covered, so the sum of the first copy takes in the second"
 C149A6,"""SNK ROM "" at the start of the card?"
 C149B8,followed by 0: $85 (read-only)
 C149C4,"no NEO-GEO text: $81, not formatted"
@@ -1032,8 +1035,8 @@ C14A12,"the type from +$12: 0 8-bit, 1 16-bit; then its layout"
 C14A26,"type $80: size from +$14, the byte layout on every second word"
 C14A3A,"""SNK ROM "" at the start?"
 C14A3E,card type 0 until found otherwise
-C14A50,the size word after it; 0: d6 = 0
-C14A56,"an offset to the real card, and its type"
+C14A50,"the size word after the text. An SNK bug: it is read through a1, which points into this ROM after SnkRomCardId, not through a0, the card (CardCheckHeader reads a0)"
+C14A56,"the same for the offset (a6 += $00FFD643, an odd address) and the type ($3831)"
 C14A60,card writable
 C14A66,"$AAAA at +0, $5555 at +4"
 C14A70,read back $AAAA: a 16-bit card
@@ -1064,7 +1067,7 @@ C14C4A,failed: d6 = 0
 C14C4E,type $80: confirm with $5555
 C14C5C,type $80: size in steps of 4 KB of addresses up to 32 KB
 C14C70,32 KB of addresses: the largest
-C14C9A,then the RAM test on every second word
+C14C9A,"then the RAM test on every second word: d6 / 2 words, 4 addresses apart, so twice the size found"
 C14CA8,$5555 in every second word
 C14CBA,check
 C14CD6,$AAAA
@@ -1139,7 +1142,7 @@ C1554A,"A again (card still in): CARD 4, delete"
 C1554E,B: back
 C15562,CARD 4: delete
 C1556C,an error: its message
-C15574,deleted: back to the menu
+C15574,deleted: back to the list of data names
 C15578,5. FILE USER'S NAME: a card must be in
 C1559C,"CARD 7: the name on the card, or 16 spaces"
 C155C4,cursor on the first character and on the first letter key
@@ -1191,7 +1194,7 @@ C1598E,"the text, then the RETURN line"
 C159AC,erase the old cursor (space)
 C159BC,draw the new one (tile $11)
 C159D4,fix $70C9 + 3 x line
-C16198,cause code 0: the monitor called directly
+C16198,"cause code 0, MONITOR ENTRY: the bus error entry (the development ROM points its bus error slot here)"
 C161A8,"interrupts off, every register saved"
 C161B4,address/bus error: the extra frame words on the first line
 C161C6,"VRAM $7085, inline text"
@@ -1205,7 +1208,7 @@ C16288,"the cause text, then every register"
 C1629E,"command 0 and the default addresses ($100000, VRAM 0)"
 C162BE,trace bit set in the saved SR: start on the TRACE command
 C162CE,commands 2-4 (modify) read the current value first
-C16310,"cursor on the first digit, the digit count of this command"
+C16310,cursor on the first digit of this command (MonitorFirstDigit)
 C1631C,the command line and the command's name
 C16354,"each pass: watchdog, interrupts acknowledged,"
 C16362,wait for the raster line counter (REG_LSPCMODE read) to reach the top
@@ -1221,7 +1224,7 @@ C163EE,below 0: the last digit
 C163F2,past the last: digit 0
 C16400,up/down: the address by that digit's step
 C1640E,the step of the selected digit
-C16418,down: subtract
+C16418,up (bit 0): subtract; down: add
 C16422,24-bit address
 C16442,C: dump 8 lines of 8 bytes from the address
 C16456,"inline list: bytes, end $FF; VRAM $7070"
@@ -1275,8 +1278,8 @@ C16794,entry 19: blank
 C1679E,the name's text
 C167AA,the 4 bytes of the value
 C167B8,left/right through MonitorRegisterDigitMoves
-C167F6,"up/down on the name: the previous or next register (19: d0-a7, SR, PC ...)"
-C1680A,"down: +1, up: -1"
+C167F6,"up/down on the name: the next or previous register (19: d0-d7, a0-a6, SSP, USP, PC, SR)"
+C1680A,"up (bit 0): +1, down: -1"
 C16818,below 0: the last register (18)
 C1681C,past 18: register 0
 C1682A,the saved value of that register
@@ -1297,9 +1300,9 @@ C16992,4 bytes = 8 hex digits per register
 C169A2,a space between registers
 C169AA,$FF ends the row
 C169B6,draw at once (interrupts may be off)
-C169CA,"then three lines of 4 registers from d4, then SR and PC"
+C169CA,"then three lines of 4 registers from d4 (d4-d7, a0-a3, a4-a6 and SSP), then USP, PC and SR"
 C169FA,command 5: next line
-C16A04,last line: two longs (SR and PC) and a word
+C16A04,last line: two longs (USP and PC) and a word (SR)
 C16A38,"$FF ends the row, command 0 ends the list"
 C16A42,draw at once
 C16A4C,"pointer 0, format, autoincrement,"
@@ -1328,8 +1331,8 @@ C16B90,"end code, then command 0"
 C16B9E,drawn at once (interrupts are off)
 C16BAA,"forever, kicking the watchdog"
 C16BCA,4 bytes per error: two colours
-C16BD2,bank 0: the whole palette RAM
-C16BF0,then bank 1
+C16BD2,bank 1: the whole palette RAM
+C16BF0,then bank 0
 C16C06,colour 0 of palette 0 (the backdrop) black
 C16C0E,cartridge vectors at 0: the P ROM from address 0
 C16C1E,up to CART_PROM_SIZE
@@ -1417,7 +1420,8 @@ C17568,"inline list: format, then VRAM address $72B4 and inline text"
 C1757E,the digit 1-6
 C17584,command 0: end
 C17590,"first counter: latch $EF, screen position $7314"
-C175A4,"second counter: the BCD count's digits swapped,"
+C175A4,"second counter: the ten's complement of the BCD count (it runs down while the first runs up),"
+C175A8,its low digit in both places
 C175B0,"latch $DF, screen position $73B4"
 C175B8,"latches idle, then the data, then the counter's latch"
 C175C6,segments active low
@@ -1602,9 +1606,9 @@ C183AC,$0FFF: full size
 C183B8,SCB3 at $8200: Y position and height 0
 C183C2,SCB4 at $8400: X position
 C183C6,"$BE00: X = $17C, off the screen"
-C183CE,SCB1 from $0000: the first tile word of each sprite
+C183CE,"SCB1 from $0000: sprite 0 only (64 words: 32 tiles, tile word and attribute word)"
 C183D4,tile $FF
-C183D8,auto-increment 2: every second word (the tile words)
+C183D8,auto-increment 2: every second word (the 32 tile words)
 C183E4,high nibble first
 C183EA,"d0 = high digit, d1 = low nibble"
 C183F6,'0'-'9'
@@ -1624,7 +1628,7 @@ C184E6,next row of ControllerTypeTable for the next pass
 C18500,a short wait for the input lines (DelayShort lands here)
 C18514,"a0: the four player blocks, 6 bytes apart"
 C18520,output $12: select the first input set
-C18526,START/SELECT bits of P1 and P2
+C18526,START/SELECT bits of P3 and P4
 C1852C,d5 = P2 (high word) and P1 (low word) of this set
 C1853A,first set into the high nibble
 C1853C,output $1B: select the second input set
@@ -1633,10 +1637,10 @@ C18556,d2 = both nibbles: STATCURNT (inverted below)
 C1855C,1 = pressed
 C1855E,d3 = newly pressed
 C18568,a mahjong controller on P1 or P2: read its extra rows
-C1857C,P1: keep START/SELECT of P1 and P2 only (mask $CF)
+C1857C,"P1: mask $CF drops the START/SELECT bits of P3 (4, 5) when no expanded controller is there"
 C18584,then P2 from the high words
-C1858E,mask $3F for P2's pass
-C18596,"a held mahjong key cancels P1 START (bit 1), P2 (bit 3)"
+C1858E,"mask $3F for P2's pass: drops those of P4 (6, 7)"
+C18596,"a held mahjong key cancels P1 SELECT (bit 1), then P2 SELECT (bit 3)"
 C185AA,BIOS_STATCURNT_RAW / CHANGE_RAW: every bit
 C185B2,STATCURNT / STATCHANGE: START bits only ($55)
 C185C2,outputs off
@@ -1659,8 +1663,8 @@ C18662,"then the expanded block at +$C, if connected"
 C1866C,1 = pressed
 C1866E,the previous state
 C18672,unchanged: count down the repeat delay
-C1867C,repeat every 8 frames
-C18684,changed: 16 frames before the first repeat
+C1867C,repeat every 9 frames (8 down to -1)
+C18684,changed: the first repeat comes 17 frames later (16 down to -1)
 C1868A,repeat byte = current state
 C18690,no repeat this frame
 C18694,"+1 previous, +2 current"
@@ -1712,7 +1716,7 @@ C18852,"bytes, d7 of them"
 C1885C,words: until the end code or for a count
 C18864,words until the end code
 C1886E,d7 words
-C18876,"auto-increment $20: down the column, one fix row per character"
+C18876,"auto-increment $20: along the row, one fix column per character"
 C1887C,d2 high byte: parameter = tile page / palette
 C18882,upper halves
 C18886,next row for the lower halves
@@ -1810,7 +1814,7 @@ C1940E,16 bits wide ($5555 / $AAAA on adjacent words)?
 C19420,"then $5555, $AAAA and address tests over 64K words"
 C19494,"format it: NEO-GEO at +$40, the region,"
 C194B2,"type $20, user name flag 0"
-C194DE,"the code at +$70, no cabinet stored (+$74 = 0)"
+C194DE,"the code at +$70, and the cabinet count +$74 = 0: on a card already of type $2x the stored cabinets are no longer listed"
 C194F2,"this board: the code, and no cabinet number yet"
 C19516,CODE NUMBER HAS BEEN SET. (Japanese for a Japanese ROM)
 C19538,3 seconds
@@ -2029,7 +2033,7 @@ C1AA1E,page 0: the last 7 days
 C1AA2E,"the grid, then the PLAY column titles"
 C1AA4E,page 0: days
 C1AA58,page 1: January-June
-C1AA62,page 2: July-December and TOTAL
+C1AA62,page 2: July-December (no TOTAL line on the cabinet pages)
 C1AA6C,"each frame: C returns, A the next page"
 C1AA7A,C: back
 C1AA82,"A: next page, after page 2 page 0"

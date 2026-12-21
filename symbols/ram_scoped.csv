@@ -8,7 +8,7 @@ addr,name,tag,first,last,note
 10FD0A,CardFat,C,C132B4,C14EA1,"address of the first FAT copy (the second follows at +CardFatSize)"
 10FD0E,CardFatSize,C,C132B4,C14EA1,"size of one FAT copy in card bytes"
 10FD10,CardDataStart,C,C132B4,C14EA1,"address of the first data block"
-10FD14,CardType,C,C132B4,C14EA1,"CardDetect: 0 8-bit card, 1 16-bit card, $80 16-bit card on every other word; IsSnkRomCard writes the ROM card's value"
+10FD14,CardType,C,C132B4,C14EA1,"CardDetect: 0 8-bit card, 1 16-bit card, $80 16-bit card on every other word; CardCheckHeader writes the ROM card's value"
 10FD15,CardTypeLo,C,C132B4,C14EA1,"low byte of CardType, tested by the CARD functions (0, positive, negative)"
 10FD16,CardSize,C,C132B4,C14EA1,"card size from CardDetect (0 = none), written into the card header by CardFormat"
 10FD4E,CardSavedColour1,C,C132B4,C14EA1,"CardErrorSaveScreen: colours $400002-$400005 saved while a message is shown"
@@ -32,11 +32,11 @@ addr,name,tag,first,last,note
 10FD6A,MonitorEditVram,C,C16198,C16AD9,"MODIFY V-RAM: VRAM address (long, kept in $0000-$7400 and $8000-$857F)"
 10FD6B,MonitorEditVramBytes,C,C16198,C16AD9,"the 3 address bytes of MonitorEditVram"
 10FD6C,MonitorEditVramWord,C,C16198,C16AD9,"low word of MonitorEditVram, written to REG_VRAMADDR"
-10FD6E,MonitorRegisterIndex,C,C16198,C16AD9,"MODIFY REGISTER: register picked (0-$12: d0-a7, SR, PC)"
+10FD6E,MonitorRegisterIndex,C,C16198,C16AD9,"MODIFY REGISTER: register picked (0-$12: d0-d7, a0-a6, SSP, USP, PC, SR)"
 10FD70,MonitorValue,C,C16198,C16AD9,"value being edited (word for memory and VRAM, long for a register)"
 10FD74,MonitorCommand,C,C16198,C16AD9,"command number 0-6 (DISPLAY MEMORY .. RUN), A picks the next"
 10FD76,MonitorDigit,C,C16198,C16AD9,"digit under the cursor (word)"
-10FD77,MonitorDigitLo,C,C16198,C16AD9,"low byte of MonitorDigit, set from the digit tables"
+10FD77,MonitorDigitLo,C,C16198,C16AD9,"low byte of MonitorDigit, set from MonitorFirstDigit and the digit tables"
 10FD78,MonitorFrames,C,C16198,C16AD9,"frame counter of MonitorLoop"
 10FD79,MonitorFramesLo,C,C16198,C16AD9,"low byte of MonitorFrames: bit 4 blinks the digit cursor"
 10FD00,ErrorAddress,C,C16ADA,C17061,"BootError: address of the failing word (a0), printed on the error screen"
@@ -108,7 +108,7 @@ addr,name,tag,first,last,note
 10FEB4,DataListLine,C,C1513E,C1539F,
 10FEB6,DataListCursor,C,C1513E,C1539F,
 10FEB8,DataListCursorNew,C,C1513E,C1539F,
-10FEB2,CopyAllPtr,C,C153A0,C1543F,"card utility COPY: pointer into the title table kept across the card swap"
+10FEB2,CopyAllPtr,C,C153A0,C1543F,"card utility COPY: end of the saved data in the card buffer, where the user name is loaded; kept across the card swap to save the name"
 10FEB6,CopyAllResult,C,C153A0,C1543F,card utility COPY: CARD result kept across the card swap
 10FEB0,DataListLast,C,C15440,C15577,
 10FEB2,DataListPageFirst,C,C15440,C15577,

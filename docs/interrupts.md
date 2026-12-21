@@ -26,11 +26,12 @@ the cartridge's whenever game code runs.
 
 Every exception slot (`$C00408-$C00432`) is `jmp Reset`: in this release any exception restarts the
 system. A debug monitor with one entry per exception sits unused at `$C16198` (README, Debug
-monitor); a development build presumably pointed these slots at it (I).
+monitor); the development ROM and the Japanese hotel ROM point these slots at theirs (C, [versions.md](versions.md)).
 
-The table stops after vector 31: `$C00080` holds the checksum byte and `$C00082` the ID text. So
-the TRAP vectors (32-47) would read the text: TRAP #0 would jump to `$4D4D4E45`, an odd address,
-and end in an address error, then a reset. No system ROM code uses TRAP (I: not run).
+The table stops after vector 31: `$C00080` holds the checksum byte and `$C00082` the ID text. Only
+`$000000-$00007F` is switched between the two tables ([NeoGeoDev wiki, Vector table
+swap](https://wiki.neogeodev.org/index.php/Vector_table_swap), W), so the TRAP vectors (32-47, from `$80`) always come
+from the cartridge. No system ROM code uses TRAP (C: code read).
 
 ## Level 1: VBlank (`SystemInt1`, `$C11646`)
 
@@ -75,9 +76,10 @@ off; no game checked does that, so SystemInt2 has only run when forced (README, 
 | `$C16C12` | `ChecksumLoop` (CHECKSUM_LOOP, never called) | cartridge, to sum its P ROM | C (test build) |
 | `$C16C46` | `ChecksumCompare` (unreachable) | cartridge | I |
 
-Most of these first acknowledge every pending interrupt (`REG_IRQACK` = 7) and mask them
-(`sr` = `$2700`): `Reset`, `CallUser`, `SystemReturn`, `BootError`, `HardwareTest`, `HowToPlay`,
-`TestModeEntry`, `Card1MRecover` and the debug monitor (C).
+Not all of them mask interrupts first (C: code read). `SystemReturn` acknowledges every pending interrupt
+(`REG_IRQACK` = 7), sets `sr` = `$2000` and waits one frame before it maps the system table (`$C112F0-$C11300`);
+`CardStillInserted` also maps it with `sr` = `$2000` (`$C11512-$C1151A`). `Card1MRecover` maps it in its first
+instruction and `BootError` only acknowledges: both rely on the mask set earlier in the boot.
 
 ## Watchdog (`REG_WATCHDOG`, `$300001`)
 

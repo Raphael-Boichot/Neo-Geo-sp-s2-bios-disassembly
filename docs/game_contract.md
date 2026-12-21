@@ -30,7 +30,7 @@ All C (code; each routine has run in MAME except `ChecksumLoop`, which only ran 
 
 | Request | From | Meaning | `BIOS_USER_MODE` |
 |---|---|---|---|
-| 0 | `SystemMode0` | init: the first time this game is seen in this slot; the game sets its defaults in its backup block | 0 |
+| 0 | `SystemMode0` | init: the first time this game is seen on this board (a game moved to another slot keeps its settings); the game sets its defaults in its backup block | 0 |
 | 1 | `SystemMode1` | the game's own eyecatcher (`CART_EYECATCH_FLAG` 1) | 0 |
 | 2 | `SystemMode2` | demo | 1 |
 | 3 | `SystemMode2` | title: credits in and GAME START COMPULSION on | 1 |
@@ -133,7 +133,7 @@ settings index in `SlotTable` (0-7), given by `RegisterNewGame`.
 | `$10FDC4-$10FDD1` | `BIOS_CRDF`.. `BIOS_CRDFILE` | game (CARD) | W, C |
 | `$10FDD2-$10FDD8` | `BIOS_YEAR`.. `BIOS_SECOND` | READ_CALENDAR | W, C |
 | `$10FDDA-$10FDDB` | `BIOS_SELECT_TIMER`, `BIOS_COMPULSION_FRAME_TIMER` | system ROM | W, C |
-| `$10FEC5` | `BIOS_TITLE_MODE` | game (title) | W, C |
+| `$10FEC5` | `BIOS_TITLE_MODE` | game (title); the system ROM sets it when it ends the demo for the title and clears it after code 3 | W, C |
 
 Everything else from `$10F300` up is the system ROM's own work area (`symbols/ram.csv`,
 `symbols/ram_scoped.csv`).

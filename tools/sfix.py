@@ -55,7 +55,12 @@ def extract(rom, out):
             for y in range(8):
                 for x in range(8):
                     im.putpixel(((i & 15) * 8 + x, (i >> 4) * 8 + y), px[y][x])
-        im.save(os.path.join(out, f'bank_{bank:X}.png'), bits=4, optimize=True)
+        path = os.path.join(out, f'bank_{bank:X}.png')
+        if os.path.exists(path):        # same pixels: keep the file (PNG bytes depend on the Pillow version)
+            old = Image.open(path)
+            if old.mode == 'P' and old.size == im.size and old.tobytes() == im.tobytes():
+                continue
+        im.save(path, bits=4, optimize=True)
 
 
 def build(src, out):

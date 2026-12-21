@@ -141,7 +141,7 @@ CreditCheck:
 	move.b	(REG_DIPSW).l,d0	| C117E0  free play: every request is granted
 	andi.b	#0x40,d0	| C117E6
 	beq.b	loc_C11814	| C117EA
-	move.b	(Credits).l,d0	| C117EC
+	move.b	(Credits).l,d0	| C117EC  a P1 request that is refused leaves 0 credits for the P2 check: P2 is then refused too, even with credits left
 	lea.l	(BIOS_CREDIT_DEC1-A5_BASE,a5),a0	| C117F2
 	cmpi.b	#0x1,(BIOS_USER_MODE-A5_BASE,a5)	| C117F6  title or demo, P1 asks nothing:
 	bne.b	loc_C11802	| C117FC
@@ -228,22 +228,22 @@ SystemInt2:
 	move.w	#0x2,(REG_IRQACK).l	| C118CA  acknowledge the timer interrupt
 	move.w	#0x4000,(REG_LSPCMODE).l	| C118D2  and turn it off
 	rte	| C118DA
-| PowerOnTestOld [C] unreferenced in SP-S2 and every MVS version: the AES power-on test. The three AES ROMs reach it from Reset when the cartridge header check fails (no NEO-GEO at $100 or a bad security block at the pointer $182), i.e. with no game; the same bytes in all 18 other SNK ROMs. It tests work RAM, palettes, VRAM, checksum and card, with error numbers shifted by one from BootErrorMessages, and ends in BootError even when everything passes (nothing to boot). Never ran in MAME
+| PowerOnTestOld [C] unreferenced in SP-S2 and every MVS version: the AES power-on test. The three AES ROMs reach it from Reset when the cartridge header check fails (no NEO-GEO at $100 or a bad security block at the pointer $182), i.e. with no game; the same bytes in all 18 other SNK ROMs. It tests work RAM, palettes, VRAM, checksum and card, with its own error numbers (1 work RAM, 2 palettes, 3 VRAM, 4 checksum, 5 card), not those of BootErrorMessages, and ends in BootError even when everything passes (nothing to boot). Never ran in MAME
 PowerOnTestOld:
-	moveq	#0x1,d6	| C118DC  the AES power-on test (no cartridge): error numbers one above BootErrorMessages
+	moveq	#0x1,d6	| C118DC  the AES power-on test (no cartridge), with its own error numbers: 1 work RAM
 	lea.l	(WorkRamStart).l,a0	| C118DE  test 1: the 64 KB of work RAM
 	move.w	#0x7FFF,d5	| C118E4
 	jsr	(MemTestBlock,pc)	| C118E8
-	moveq	#0x2,d6	| C118EC  test 2: palette RAM, bank 1 then bank 0
+	moveq	#0x2,d6	| C118EC  2: palette RAM, bank 0 then bank 1 (one number for both)
 	lea.l	(0x400000).l,a0	| C118EE
 	move.w	#0xFFF,d5	| C118F4
-	move.b	d0,(REG_PALBANK1).l	| C118F8  4K words per bank
+	move.b	d0,(REG_PALBANK0).l	| C118F8  4K words per bank
 	jsr	(MemTestBlock,pc)	| C118FE
 	lea.l	(0x400000).l,a0	| C11902
-	move.b	d0,(REG_PALBANK0).l	| C11908
+	move.b	d0,(REG_PALBANK1).l	| C11908
 	jsr	(MemTestBlock,pc)	| C1190E
-	move.b	d0,(REG_PALBANK1).l	| C11912  bank 1 again
-	moveq	#0x3,d6	| C11918  test 3: VRAM
+	move.b	d0,(REG_PALBANK0).l	| C11912  bank 0 again
+	moveq	#0x3,d6	| C11918  3: VRAM
 	lea.l	(REG_VRAMRW).l,a1	| C1191A
 	move.w	#0x1,0x2(a1)	| C11920  VRAM auto-increment 1
 	moveq	#0x0,d4	| C11926  low VRAM: words $0000-$7FFF
@@ -268,7 +268,7 @@ loc_C1196C:
 	add.b	(a0)+,d0	| C11972
 	subq.l	#0x1,d7	| C11974
 	bne.b	loc_C1196C	| C11976
-	moveq	#0x4,d6	| C11978  test 4: the system ROM checksum
+	moveq	#0x4,d6	| C11978  4: the system ROM checksum
 	cmp.b	(SystemRomChecksum).l,d0	| C1197A
 	bne.w	loc_C11A64	| C11980
 loc_C11984:

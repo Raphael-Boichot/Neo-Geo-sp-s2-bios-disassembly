@@ -23,7 +23,7 @@ loc_C17084:
 	movem.l	d0-d3,-(a0)	| C170A2
 	movem.l	d0-d3,-(a0)	| C170A6
 	dbra	d7,loc_C17084	| C170AA
-	move.b	d0,(REG_PALBANK0).l	| C170AE  then both palette banks
+	move.b	d0,(REG_PALBANK1).l	| C170AE  then both palette banks
 	lea.l	(0x402000).l,a0	| C170B4  from the top of the bank, 8 KB
 	move.w	#0x7F,d7	| C170BA
 loc_C170BE:
@@ -33,7 +33,7 @@ loc_C170BE:
 	movem.l	d0-d3,-(a0)	| C170CA
 	dbra	d7,loc_C170BE	| C170CE
 	move.b	d0,(REG_WATCHDOG).l	| C170D2
-	move.b	d0,(REG_PALBANK1).l	| C170D8
+	move.b	d0,(REG_PALBANK0).l	| C170D8
 	lea.l	(0x402000).l,a0	| C170DE
 	move.w	#0x7F,d7	| C170E4
 loc_C170E8:
@@ -353,12 +353,12 @@ IoCheckShowLed1:
 	move.b	#0xEF,d1	| C17594
 	move.w	#0x7314,d2	| C17598
 	bra.w	loc_C175B8	| C1759C
-| IoCheckShowLed2 [C] the LED test count on the second LED counter (latch $DF, digit order reversed) and on screen
+| IoCheckShowLed2 [C] the ten's complement of the LED test count, its low digit twice, on the second LED counter (latch $DF): it runs down while the first runs up; also on screen
 IoCheckShowLed2:
 	move.b	(IoCheckLedCount-A5_BASE,a5),d0	| C175A0
-	nbcd.b	d0	| C175A4  second counter: the BCD count's digits swapped,
+	nbcd.b	d0	| C175A4  second counter: the ten's complement of the BCD count (it runs down while the first runs up),
 	move.b	d0,d1	| C175A6
-	andi.b	#0xF,d1	| C175A8
+	andi.b	#0xF,d1	| C175A8  its low digit in both places
 	lsl.b	#0x4,d0	| C175AC
 	or.b	d1,d0	| C175AE
 	move.b	#0xDF,d1	| C175B0  latch $DF, screen position $73B4

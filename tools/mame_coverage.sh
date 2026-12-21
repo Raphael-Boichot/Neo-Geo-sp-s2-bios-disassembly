@@ -25,6 +25,8 @@ if [ -n "$BRAMLOG_DIR" ]; then
   rm -rf "$W"; echo "$(wc -l <"$BRAMLOG_DIR/$name.csv") $BRAMLOG_DIR/$name.csv"; exit 0
 fi
 mkfifo "$W/trace"
+mkdir -p "$R/coverage"
+OUT="$R/coverage/$name.new"             # becomes NAME.txt only when the run succeeds
 python3 -I -c '
 import sys
 seen = set()
@@ -32,7 +34,7 @@ for line in open(sys.argv[1], "rb"):
     if line[6:7] == b":":
         seen.add(line[:6].decode())
 open(sys.argv[2], "w").write("".join(a + "\n" for a in sorted(seen) if a.startswith(("C0", "C1"))))
-' "$W/trace" "$R/coverage/$name.txt" &
+' "$W/trace" "$OUT" &
 AGG=$!
 mkdir -p "$R/coverage"
 LOG="$R/coverage/$name.log"               # MAME's output, kept when the run fails
@@ -46,13 +48,14 @@ wait $AGG
 kill $UNBLOCK 2>/dev/null || true          # otherwise it waits forever for a reader and holds our output
 rm -rf "$W"
 # fail closed: MAME must exit normally (the trace script ends it with machine:exit()) and the trace
-# must hold system ROM addresses; otherwise the coverage file is removed and the log kept
-n=$(wc -l <"$R/coverage/$name.txt")
+# must hold system ROM addresses; otherwise the previous coverage file stays and the log is kept
+n=$(wc -l <"$OUT")
 if [ "$rc" -ne 0 ] || [ "$n" -lt ${MIN_ADDRESSES:-20} ]; then
   echo "coverage run $name FAILED: MAME exit status $rc, $n addresses; log in coverage/$name.log" >&2
   tail -5 "$LOG" >&2
-  rm -f "$R/coverage/$name.txt"
+  rm -f "$OUT"
   exit 1
 fi
+mv "$OUT" "$R/coverage/$name.txt"
 rm -f "$LOG"
 echo "$n $R/coverage/$name.txt"

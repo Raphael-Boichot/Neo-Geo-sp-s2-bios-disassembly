@@ -62,7 +62,7 @@ BootErrorAes:
 	add.w	d6,d6	| C16BCA  4 bytes per error: two colours
 	add.w	d6,d6	| C16BCC
 	move.l	(AesErrorColours,pc,d6.w),d5	| C16BCE
-	move.b	d0,(REG_PALBANK0).l	| C16BD2  bank 0: the whole palette RAM
+	move.b	d0,(REG_PALBANK1).l	| C16BD2  bank 1: the whole palette RAM
 	lea.l	(0x400000).l,a0	| C16BD8
 	movea.l	a0,a1	| C16BDE
 	move.w	#0x7FF,d7	| C16BE0
@@ -70,7 +70,7 @@ loc_C16BE4:
 	move.b	d0,(REG_WATCHDOG).l	| C16BE4
 	move.l	d5,(a0)+	| C16BEA
 	dbra	d7,loc_C16BE4	| C16BEC
-	move.b	d0,(REG_PALBANK1).l	| C16BF0  then bank 1
+	move.b	d0,(REG_PALBANK0).l	| C16BF0  then bank 0
 	move.w	#0x7FF,d7	| C16BF6
 loc_C16BFA:
 	move.b	d0,(REG_WATCHDOG).l	| C16BFA

@@ -2,7 +2,7 @@
 
 ## 1. Requirements
 
-- Python 3 with Capstone: `pip install capstone`
+- Python 3 with Capstone and Pillow: `pip install -r requirements.txt` (the versions this was last checked with)
 - GNU binutils for the 68000: `sudo apt install binutils-m68k-linux-gnu`
   (provides `m68k-linux-gnu-as`, `-ld`, `-objdump`)
 - z80asm for the board sound program `sm1.sm1`: `sudo apt install z80asm`
@@ -25,6 +25,7 @@ boot checksum (`stored $4D $4D, computed $4D`). It also builds the board fix ROM
 By hand:
 
 ```
+mkdir -p build
 m68k-linux-gnu-as -m68000 --register-prefix-optional -I src -o build/sp-s2.o src/sp-s2.s
 m68k-linux-gnu-ld -Ttext=0xC00000 -e 0xC00402 --oformat binary -o build/sp-s2.bin build/sp-s2.o
 python3 tools/romtool.py swap build/sp-s2.bin build/sp-s2.sp1
@@ -42,8 +43,9 @@ make source        # OVERWRITES src/sp-s2.s and src/neogeo.inc
 python3 tools/stats.py roms/sp-s2.sp1
 ```
 
-`gen_source.py` traces the code, writes the source and loops (assemble, compare) until the image is
-identical; it prints the instructions it had to keep as raw words. `stats.py` prints the counts used in
+`make source` first checks that the dump is SP-S2. `gen_source.py` traces the code, writes the source and loops (assemble, compare) until the image is
+identical; it prints the instructions it had to keep as raw words. It works in a temporary folder and only
+replaces `src/` when the result rebuilds the ROM: after an error `src/` is untouched. `stats.py` prints the counts used in
 the README level table.
 
 The board fix ROM: put `sfix.sfix` (from MAME's `neogeo.zip`) in `roms/`, then `make sfix-source`
@@ -91,17 +93,23 @@ Then `make source` and `make check`.
 
 1. In a copy of `src/`, put new code in a free block, e.g. just before `.org 0x11000,0xFF` (the 52,480-byte gap at
    `$C04300`). Free space is written as `.org <next block>,0xFF`, so added code uses it up and the
-   next block stays in place; the assembler stops if a block overflows. Code can also be inserted in
-   the middle of the main code: everything is symbolic, and `tools/relocation_test.py` shows a build
-   where 38,961 bytes moved and everything still runs in MAME (C).
+   next block stays in place; the assembler stops if a block overflows. Put large additions there and
+   call them with `jsr (Label).l`. Code can also be inserted in the middle of the main code: everything is
+   symbolic, and `tools/relocation_test.py` shows a build where 38,961 bytes moved and everything still
+   runs in MAME (C). The room there is limited: calls written `(Label,pc)` reach 32 KB, so before
+   `Card`, `MessOut`, `TestMenu`, `ReadCalendar` or `BootError` only about 1 KB fits (1,082 bytes measured).
+   Beyond that the assembler stops with "value out of range": make those calls `(Label).l`. Insert nothing
+   before `SystemIdText` (`$C00082`): the checksum loop starts there with a fixed length.
 2. Hook it: change a `jmp` in the BIOS call table or a `jsr` in the code to your label. Keep every
    BIOS call slot at its address: games call `$C00402-$C004DA` directly.
-3. `make fixsum`: rewrites the checksum bytes `$C00080/$C00081`, otherwise the BIOS stops at boot with
-   "SYSTEM ROM ERROR".
+3. `make custom SRC=mysrc` assembles your copy, checks the size (128 KB) and rewrites the checksum bytes
+   `$C00080/$C00081`, without which the BIOS stops at boot with "SYSTEM ROM ERROR". The result is
+   `build/custom/sp-s2.sp1`. (`make fixsum` does the same to `build/sp-s2.sp1`, built from `src/`, and the
+   next `make` after a change in `src/` rebuilds it without the fix.)
 4. Run it in MAME: replace `sp-s2.sp1` in a copy of `neogeo.zip` and start a game with `-bios euro`.
    MAME prints `sp-s2.sp1 WRONG CHECKSUMS` and still runs it (C: MAME 0.264). Example:
    `python3 tools/relocation_test.py build/reloc` builds `build/reloc/sp-s2.sp1`.
-5. Hardware: program `build/sp-s2.sp1` into a 27C1024 (byte order as on disk, already MAME/EPROM order)
+5. Hardware: program `build/custom/sp-s2.sp1` into a 27C1024 (byte order as on disk, already MAME/EPROM order)
    for socketed boards, or a flash adapter. Use a fast part (100 ns or better advised).
 
 ## 7. Screenshots in MAME (headless)

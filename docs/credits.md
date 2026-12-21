@@ -1,7 +1,9 @@
 # Coins, credits and start buttons
 
-How an MVS turns coins into credits and credits into games. On an AES (`BIOS_MVS_FLAG` 0) none of
-this runs: the credit routines return at once and a START always starts.
+How an MVS turns coins into credits and credits into games. On an AES (`BIOS_MVS_FLAG` 0) coins
+are not read, CREDIT_CHECK returns at once and a START always starts. **CREDIT_DOWN has no such test**: it goes on
+to the credits, the book keeping and the backup RAM, which an AES does not have, so a game must test
+`BIOS_MVS_FLAG` itself before calling it (C: code of SP-S2; not run on an AES).
 
 Tags: **C** confirmed: read in the code or seen in MAME, the text says MAME when it ran, **W** public reference (NeoGeoDev wiki), **I** inferred.
 
@@ -71,7 +73,9 @@ and sets `CompulsionStart` until the start is taken (C for the code; I for the P
 
 `CreditCheck` (`$C117CE`, BIOS call `CREDIT_CHECK`): MVS and no free play only. The game puts the
 credits it wants per player in `BIOS_CREDIT_DEC1`/`DEC2`; the routine clears `DEC3`/`DEC4`, then
-checks P1 against `Credits` and P2 against what is left, clearing a request that cannot be met. On
+checks P1 against `Credits` and P2 against what is left, clearing a request that cannot be met. When P1's request
+is refused, what is left counts as 0, so a P2 request is refused too, even if the credits would cover it
+(`$C11810`, C: code read). On
 the title with P1 asking nothing, P2's request counts double (a two-player start, as above) (C).
 
 `CreditDown` (`$C11820`, BIOS call `CREDIT_DOWN`): for P1 and P2 with a non-zero `DEC` byte, takes

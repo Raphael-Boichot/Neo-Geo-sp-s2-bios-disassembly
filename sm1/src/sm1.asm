@@ -1840,7 +1840,7 @@ ClearRepeatIfOwner:
 ; SoftReset [C] command 3: SoftResetFlag = 1, clears the reply and the code, jp Reset (MAME: the next instruction traced is $0000, in the newly selected ROM)
 SoftReset:
 	di	; 0CFC
-	ld a,001h	; 0CFD  SoftResetFlag = 1: Init knows it was a soft reset
+	ld a,001h	; 0CFD  SoftResetFlag = 1 (nothing in this ROM reads it, and Init clears it)
 	ld (SoftResetFlag),a	; 0CFF
 	xor a	; 0D02
 	out (PORT_REPLY),a	; 0D03  reply 0, acknowledge, restart the program

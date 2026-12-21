@@ -26,7 +26,7 @@ loc_C18FA4:
 	movem.l	d0-d3,-(a0)	| C18FC2
 	movem.l	d0-d3,-(a0)	| C18FC6
 	dbra	d7,loc_C18FA4	| C18FCA
-	move.b	d0,(REG_PALBANK0).l	| C18FCE  both palette banks cleared
+	move.b	d0,(REG_PALBANK1).l	| C18FCE  both palette banks cleared
 	lea.l	(0x402000).l,a0	| C18FD4
 	move.w	#0x7F,d7	| C18FDA
 loc_C18FDE:
@@ -36,7 +36,7 @@ loc_C18FDE:
 	movem.l	d0-d3,-(a0)	| C18FEA
 	dbra	d7,loc_C18FDE	| C18FEE
 	move.b	d0,(REG_WATCHDOG).l	| C18FF2
-	move.b	d0,(REG_PALBANK1).l	| C18FF8
+	move.b	d0,(REG_PALBANK0).l	| C18FF8
 	lea.l	(0x402000).l,a0	| C18FFE
 	move.w	#0x7F,d7	| C19004
 loc_C19008:
@@ -376,7 +376,7 @@ loc_C194BE:
 	move.b	d0,(REG_CRDUNLOCK1).l	| C194CC
 	move.b	d0,(REG_CRDUNLOCK2).l	| C194D2
 	lea.l	(0x800000).l,a6	| C194D8
-	move.l	(CodeNumberEdit-A5_BASE,a5),d0	| C194DE  the code at +$70, no cabinet stored (+$74 = 0)
+	move.l	(CodeNumberEdit-A5_BASE,a5),d0	| C194DE  the code at +$70, and the cabinet count +$74 = 0: on a card already of type $2x the stored cabinets are no longer listed
 	andi.l	#0xF0F0F0F,d0	| C194E2
 	move.l	d0,0x70(a6)	| C194E8
 	move.w	#0x0,0x74(a6)	| C194EC
@@ -1925,7 +1925,7 @@ BookKeepingSelect:
 	cmpi.w	#0x1,d0	| C1A8CC
 	beq.w	BookCabinetPlay	| C1A8D0
 	bra.w	BookGame	| C1A8D4
-| BookCabinetCoin [C] CABINET/COIN page: COIN1, COIN2, SERVICE for the last 7 days; A pages to January-June, July-December + TOTAL
+| BookCabinetCoin [C] CABINET/COIN page: COIN1, COIN2, SERVICE for the last 7 days; A pages to January-June, then July-December
 BookCabinetCoin:
 	lea.l	(BramA4Base).l,a4	| C1A8D8
 	lea.l	(BookRecords-A5_BASE,a5),a1	| C1A8DE  the 36-day ring in date order, then the 12 months
@@ -2053,7 +2053,7 @@ loc_C1AA58:
 	moveq	#0x1,d7	| C1AA5C
 	subq.w	#0x1,d0	| C1AA5E
 	beq.b	loc_C1AA68	| C1AA60
-	lea.l	0x60(a2),a2	| C1AA62  page 2: July-December and TOTAL
+	lea.l	0x60(a2),a2	| C1AA62  page 2: July-December (no TOTAL line on the cabinet pages)
 	moveq	#0x7,d7	| C1AA66
 loc_C1AA68:
 	jsr	(BookDrawPlayMonths,pc)	| C1AA68
@@ -2877,7 +2877,7 @@ loc_C1B50E:
 	movem.l	d0-d3,-(a0)	| C1B52C
 	movem.l	d0-d3,-(a0)	| C1B530
 	dbra	d7,loc_C1B50E	| C1B534
-	move.b	d0,(REG_PALBANK0).l	| C1B538
+	move.b	d0,(REG_PALBANK1).l	| C1B538
 	lea.l	(0x402000).l,a0	| C1B53E
 	move.w	#0x7F,d7	| C1B544
 loc_C1B548:
@@ -2887,7 +2887,7 @@ loc_C1B548:
 	movem.l	d0-d3,-(a0)	| C1B554
 	dbra	d7,loc_C1B548	| C1B558
 	move.b	d0,(REG_WATCHDOG).l	| C1B55C
-	move.b	d0,(REG_PALBANK1).l	| C1B562
+	move.b	d0,(REG_PALBANK0).l	| C1B562
 	lea.l	(0x402000).l,a0	| C1B568
 	move.w	#0x7F,d7	| C1B56E
 loc_C1B572:

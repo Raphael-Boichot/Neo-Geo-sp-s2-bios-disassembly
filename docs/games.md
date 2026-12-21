@@ -1,7 +1,7 @@
 # Games and the BIOS
 
-A system ROM only shows what it is for when games use it. This page collects what 145 games running
-on SP-S2 do with it: which BIOS calls they reference, which ones they really make in MAME, who takes
+A system ROM only shows what it is for when games use it. This page collects what 145 games
+do with it on SP-S2 (all scanned, 144 run: Pochi and Nyaa was only scanned): which BIOS calls they reference, which ones they really make in MAME, who takes
 credits without the BIOS, who programs the timer interrupt, and the habits that give away a studio's
 shared code. Four more sets carry their own system ROM and were only scanned (The Irritating Maze and
 the Metal Slug 5, SvC Chaos and KOF 2003 JAMMA boards, [versions.md](versions.md)).
@@ -55,7 +55,7 @@ and CREDIT_DOWN, on an AES (`BIOS_MVS_FLAG` 0) 1 subtracted from the game's own 
 not yet in), Andro Dunos, Ganryu (`$22DE` / `$22E8`, called through `lea $C00456,a6`), Gururin (in its
 mode `$101300` = 2), the Magical Drops and Windjammers, Minnasanno Okagesamadesu and Bakatonosama
 Mahjong Manyuki (their wrappers; the runs used a joystick, not the mahjong panel), Ninja Commando,
-Over Top, Pleasure Goal, Pulstar, Strikers 1945 Plus, Tecmo World Soccer '96, and the World Heroes
+Over Top, Pleasure Goal, Pochi and Nyaa (not run at all), Pulstar, Strikers 1945 Plus, Tecmo World Soccer '96, and the World Heroes
 games. **A wrapper nothing calls:** Blue's Journey (`$9872`), Magician Lord, Thrash Rally (`$A204`).
 **No CREDIT_DOWN at all:** most games, among them every King of Fighters, Samurai Shodown, Metal Slug,
 Art of Fighting and Fatal Fury.

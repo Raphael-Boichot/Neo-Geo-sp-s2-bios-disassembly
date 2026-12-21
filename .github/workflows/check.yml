@@ -1,0 +1,13 @@
+# The four ROM images rebuilt from the sources (no dump needed), and the consistency of the repository
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y binutils-m68k-linux-gnu z80asm python3-venv
+      - run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - run: make PY=.venv/bin/python check consistency

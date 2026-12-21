@@ -33,9 +33,9 @@ LspFirst:
 	move.w	#0xBE00,d0	| C183C2  SCB4 at $8400: X position
 	move.w	#0x1FF,d1	| C183C6  $BE00: X = $17C, off the screen
 	jsr	(FillVramWords,pc)	| C183CA
-	move.w	#0x0,-0x2(a0)	| C183CE  SCB1 from $0000: the first tile word of each sprite
+	move.w	#0x0,-0x2(a0)	| C183CE  SCB1 from $0000: sprite 0 only (64 words: 32 tiles, tile word and attribute word)
 	move.w	#0xFF,d0	| C183D4  tile $FF
-	move.w	#0x2,0x2(a0)	| C183D8  auto-increment 2: every second word (the tile words)
+	move.w	#0x2,0x2(a0)	| C183D8  auto-increment 2: every second word (the 32 tile words)
 	moveq	#0x1F,d1	| C183DE
 	bra.b	FillVramWords	| C183E0
 | ByteToHex [C] d0 byte -> two ASCII hex digits (high in d0, low in d1)
@@ -141,7 +141,7 @@ ReadControllers:
 	moveq	#0x0,d1	| C1851E
 	move.b	#0x12,(a2)	| C18520  output $12: select the first input set
 	bsr.b	DelayShort	| C18524
-	move.b	(REG_STATUS_B).l,d1	| C18526  START/SELECT bits of P1 and P2
+	move.b	(REG_STATUS_B).l,d1	| C18526  START/SELECT bits of P3 and P4
 	move.b	(REG_P2CNT).l,d5	| C1852C  d5 = P2 (high word) and P1 (low word) of this set
 	swap	d5	| C18532
 	move.b	(REG_P1CNT).l,d5	| C18534
@@ -165,15 +165,15 @@ ReadControllers:
 loc_C18578:
 	jsr	(ReadMahjongRows,pc)	| C18578
 loc_C1857C:
-	move.b	#0xCF,d7	| C1857C  P1: keep START/SELECT of P1 and P2 only (mask $CF)
+	move.b	#0xCF,d7	| C1857C  P1: mask $CF drops the START/SELECT bits of P3 (4, 5) when no expanded controller is there
 	jsr	(UpdatePlayerInputs,pc)	| C18580
 	swap	d4	| C18584  then P2 from the high words
 	swap	d5	| C18586
 	swap	d6	| C18588
 	lea.l	(BIOS_P2STATUS-A5_BASE,a5),a0	| C1858A
-	move.b	#0x3F,d7	| C1858E  mask $3F for P2's pass
+	move.b	#0x3F,d7	| C1858E  mask $3F for P2's pass: drops those of P4 (6, 7)
 	jsr	(UpdatePlayerInputs,pc)	| C18592
-	lea.l	(BIOS_P1STATUS-A5_BASE,a5),a0	| C18596  a held mahjong key cancels P1 START (bit 1), P2 (bit 3)
+	lea.l	(BIOS_P1STATUS-A5_BASE,a5),a0	| C18596  a held mahjong key cancels P1 SELECT (bit 1), then P2 SELECT (bit 3)
 	moveq	#0x1,d0	| C1859A
 	jsr	(MahjongStartFilter,pc)	| C1859C
 	lea.l	(BIOS_P2STATUS-A5_BASE,a5),a0	| C185A0
@@ -249,7 +249,7 @@ UpdatePlayerInputs:
 	tst.b	(a0)	| C18666
 	beq.b	loc_C186A6	| C18668
 	move.b	d5,d0	| C1866A
-| UpdateInputBlock [C] previous, current, change and repeat bytes of one input block; repeat after 16 frames, then every 8
+| UpdateInputBlock [C] previous, current, change and repeat bytes of one input block; the first repeat 17 frames after a change, then every 9
 UpdateInputBlock:
 	not.b	d0	| C1866C  1 = pressed
 	move.b	0x2(a0),d1	| C1866E  the previous state
@@ -257,10 +257,10 @@ UpdateInputBlock:
 	bne.b	loc_C18684	| C18674
 	subq.b	#0x1,0x5(a0)	| C18676
 	bpl.b	loc_C18690	| C1867A
-	move.b	#0x8,0x5(a0)	| C1867C  repeat every 8 frames
+	move.b	#0x8,0x5(a0)	| C1867C  repeat every 9 frames (8 down to -1)
 	bra.b	loc_C1868A	| C18682
 loc_C18684:
-	move.b	#0x10,0x5(a0)	| C18684  changed: 16 frames before the first repeat
+	move.b	#0x10,0x5(a0)	| C18684  changed: the first repeat comes 17 frames later (16 down to -1)
 loc_C1868A:
 	move.b	d0,0x4(a0)	| C1868A  repeat byte = current state
 	bra.b	loc_C18694	| C1868E
@@ -486,7 +486,7 @@ loc_C18874:
 	rts	| C18874
 | MessOutText8x16 [C] MESS_OUT command 9: a row of 8x16 ASCII text, upper then lower half (MessOutText8x16Row)
 MessOutText8x16:
-	move.w	#0x20,0x2(a4)	| C18876  auto-increment $20: down the column, one fix row per character
+	move.w	#0x20,0x2(a4)	| C18876  auto-increment $20: along the row, one fix column per character
 	move.b	d1,d2	| C1887C  d2 high byte: parameter = tile page / palette
 	lsl.w	#0x8,d2	| C1887E
 	movea.l	a1,a2	| C18880

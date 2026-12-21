@@ -59,9 +59,9 @@ loc_C0041A:
 	jmp	(Reset).l	| C0041A  vector 8, privilege violation
 loc_C00420:
 	jmp	(Reset).l	| C00420  vector 9, trace
-| ExceptionReset [C] jmp Reset shared by the exception vectors 5-7, 10-14, 16-23 and 27-63 (every exception the release does not handle)
+| ExceptionReset [C] jmp Reset shared by the exception vectors 5-7, 10-14, 16-23 and 27-31 of this ROM (every exception the release does not handle); most games point their unused vectors here too
 ExceptionReset:
-	jmp	(Reset).l	| C00426  vectors 5-7, 10-14, 16-23, 27-63: every other exception
+	jmp	(Reset).l	| C00426  vectors 5-7, 10-14, 16-23, 27-31: every other exception
 loc_C0042C:
 	jmp	(Reset).l	| C0042C  vector 15, uninitialised interrupt
 loc_C00432:

@@ -42,10 +42,10 @@ addr,name,tag,note
 10FE8C,FrameWaitFlag,C,"set by WaitFrame, cleared by SystemInt1 (VBlank) after MessOut and SystemIo"
 10FD81,BIOS_SYSRET_STATUS,W,"NeoGeoDev wiki BIOS RAM locations: function code that SYSTEM_RETURN runs (0-6, SystemReturnModes); the low byte of the word BIOS_SYSTEM_MODE"
 10FEE4,BIOS_INT1_FRAME_COUNTER,W,NeoGeoDev wiki BIOS RAM locations: frame counter of SystemInt1
-10FEE3,BIOS_INT1_SKIP,W,"NeoGeoDev wiki BIOS RAM locations: when non-zero, SystemInt1 only does the calendar check"
+10FEE3,BIOS_INT1_SKIP,W,"NeoGeoDev wiki BIOS RAM locations: when non-zero, SystemInt1 only acknowledges, kicks the watchdog and counts the frame (set by the power-on calendar test)"
 10FE88,BIOS_FRAME_COUNTER,W,NeoGeoDev wiki BIOS RAM locations: long incremented by every SystemIo call
 10FDDB,BIOS_COMPULSION_FRAME_TIMER,W,NeoGeoDev wiki BIOS RAM locations: frame countdown (59) of the start compulsion; BIOS_SELECT_TIMER counts the seconds
-D00034,Credits,C,"BCD credit count: CountCoin adds the credits of a coin rate (at most 99), DeductPlayerCredit and CreditDownPlayer take 1 (MAME: 07 -> 06 on a start); CreditCheck compares it; Sengoku 2 reads it directly (MAME logs)"
+D00034,Credits,C,"BCD credit count: CountCoin adds the credits of a coin rate (at most 99), CountService 1; DeductPlayerCredit takes 1, CreditDownPlayer the number in BIOS_CREDIT_DEC1/2 (MAME: 07 -> 06 on a start); CreditCheck compares it; Sengoku 2 reads it directly (MAME logs)"
 D00108,CurrentSlot,C,backup RAM: slot number written by SwitchSlot together with REG_SLOT; SystemMode2 prints it as SLOT n
 D00124,SlotTable,C,"8 entries of 4 bytes: NGH and game index ($FFFF = none yet) of each slot, then the games kept past the slot count; the date of each entry $20 bytes further (LastBootDate format). Seen in MAME with the slots_* chain"
 10F300,BiosWorkRam,C,"start of the BIOS work RAM, loaded into a5 (A5_BASE) by every BIOS entry"
@@ -122,7 +122,7 @@ D00320,GameBackupData,C,"$1000 bytes per game index: copy of the game's backup a
 10FEBF,BIOS_BRAM_USED,W,"NeoGeoDev wiki BIOS RAM locations: 1 while the system ROM is using backup RAM (unlocked), 0 otherwise"
 10FEC0,HowToPlayAnimPtr,C,"HowToPlay: start of the script part to repeat (an entry below $100 sets the count, $FF goes back here)"
 10FEC4,HowToPlayAnimTimer,C,HowToPlay: repeats left of the script part at HowToPlayAnimPtr
-10FEC5,BIOS_TITLE_MODE,W,NeoGeoDev wiki BIOS RAM locations: set to 1 by newer games in their USER title command; CheckSettingMode and DemoEndCheck test it
+10FEC5,BIOS_TITLE_MODE,W,"NeoGeoDev wiki BIOS RAM locations: set to 1 by newer games in their USER title command, and by DemoEndCheck when it ends the demo for the title; DemoEndCheck tests it, system mode 3 clears it"
 10FEC6,MessOutStackPtr,C,"MESS_OUT call stack pointer (MessOutCall pushes the list pointer, MessOutReturn pops it); MessOut resets it to MessOutStack"
 10FECA,MessOutStack,C,MESS_OUT call stack (MessOutCall / MessOutReturn)
 10FEDB,SlotSwitching,C,1 while SoundSlotSwitch parks the Z80 and while YOUR CARD IS STILL INSERTED switches the ROMs; read only by PlayCoinSound: no coin sound then
@@ -139,7 +139,7 @@ D00320,GameBackupData,C,"$1000 bytes per game index: copy of the game's backup a
 10FEEE,SysP2Status,C,the system ROM's copy of the P2 input block (CopyControllerState)
 10FF00,MessBuffer,C,start of the MESS_OUT command buffer: BIOS_MESS_POINT is reset to it; the system screens also build their lists here
 10FCD9,WorkIndexLo,C,low byte of WorkIndex
-10FCF4,CardHeaderType,C,$FF after Card starts; the byte at header +$10 of a card whose header has the NEO-GEO text (IsSnkRomCard). $10 or more: CARD answers $85; a 1M cabinet card has $20 (written by CodeNumberWrite); CodeNumber refuses a card whose high nibble is not 0 or 2. MAME: card1m_* and test_code_number_*
+10FCF4,CardHeaderType,C,$FF after Card starts; the byte at header +$10 of a card whose header has the NEO-GEO text (CardCheckHeader). $10 or more: CARD answers $85; a 1M cabinet card has $20 (written by CodeNumberWrite); CodeNumber refuses a card whose high nibble is not 0 or 2. MAME: card1m_* and test_code_number_*
 10FD8A,BIOS_GAME_DIP_06,C,"byte 6 of BIOS_GAME_DIP (the first soft DIP option): NextSlot sets it to 1 when the game's SlotTable NGH is $0005 (Magician Lord, whose first option is DEMO SOUND, 1 = OFF) and the cabinet's DEMO SOUND is WITHOUT (DemoSoundOff)"
 100013,CardFillTitleLast,C,last byte of the title CardFillTest copies to WorkRamStart; +1 on each save
 108000,CardFillFile,C,file number counter of CardFillTest (0-15)

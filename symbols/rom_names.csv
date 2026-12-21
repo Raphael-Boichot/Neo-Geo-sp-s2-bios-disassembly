@@ -71,7 +71,7 @@ C1835E,FixClear,W,target of FIX_CLEAR
 C1839A,LspFirst,W,target of LSP_1ST (clear sprites)
 C1871E,MessOut,W,target of MESS_OUT
 C18462,ControllerSetup,W,target of CONTROLLER_SETUP
-C11A84,PowerOnTest,C,"boot tests: LED latches, then work RAM, backup RAM, palette banks 1/0 and VRAM (test number in d6), calendar, system ROM checksum, memory card; errors go to BootError"
+C11A84,PowerOnTest,C,"boot tests: LED latches, then work RAM, backup RAM, palette banks 0/1 and VRAM (test number in d6), calendar, system ROM checksum, memory card; errors go to BootError"
 C11BA8,WorkRamTestLoop,C,when REG_DIPSW reads 0 (all hard DIPs on): shows WORK RAM TEST and repeats the RAM tests until a DIP is turned off
 C11D44,BootErrorMemCard,C,"d6 = 7 (MEMORY CARD ERROR), then BootError"
 C11D8C,BootErrorCalendar,C,"d6 = 5 (CALENDAR ERROR) when BIOS_INT1_FRAME_COUNTER between two calendar pulses is outside $39-$3F (57-63 frames, about 1 s), then BootError"
@@ -84,7 +84,7 @@ C130AA,VramTest,C,"VRAM test through REG_VRAMRW, d4 start address, d5 count"
 C184F0,Delay,C,link of the delay chain (DelayLonger > Delay > DelayShort > DelayShorter > DelayReturn): each level is one bsr deeper
 C16ADA,BootError,C,error screen: message BootErrorMessages[d6]; for d6 < 5 also prints the failing address and data
 C16AB6,BootErrorMessages,C,"pointers to the boot error texts: 0 WORK RAM, 1 BACKUP RAM, 2 COLOR RAM BANK0, 3 COLOR RAM BANK1, 4 VIDEO RAM, 5 CALENDAR, 6 SYSTEM ROM, 7 MEMORY CARD"
-C11038,ClearRamAndVideo,C,"clears work RAM, both palette banks, the fix layer (FixClear), sprite VRAM, then LspFirst"
+C11038,ClearRamAndVideo,C,"clears work RAM, both palette banks, the fix layer (FixClear), then fills VRAM from $7021 without setting an address first ($4F61-$6FFF of SCB1 is left as it was; see the comments), then LspFirst"
 C11136,BiosStart,C,"after the power-on tests: resets BIOS_MESS_POINT to MessBuffer, ControllerSetup, then falls into SystemModeDispatch"
 C11142,SystemModeDispatch,C,"resets the stack, then jumps through SystemModeTable by the low byte of BIOS_SYSTEM_MODE"
 C11168,SystemModeTable,C,"3 entries: SystemMode0, SystemMode1, SystemMode2"
@@ -144,11 +144,11 @@ C12E88,RtcSendByteAlt,C,"writes a byte to the NEO-CLN cartridge calendar through
 C12E18,RtcReadByteAlt,C,"reads a byte from the NEO-CLN cartridge calendar at $220001 (same protocol as RtcReadByte). MAME: ran with a NEO-CLN header (patched Sengoku 2, scenario neo_cln_cartridge); MAME has no chip there, so the values read are open bus"
 C12EF0,WriteRtcCtrlAlt,C,"writes d1 to $280051, the control of the NEO-CLN cartridge calendar. MAME: ran with a NEO-CLN header (patched Sengoku 2, scenario neo_cln_cartridge); MAME has no chip there, so the values read are open bus"
 C18392,FillVramWords,C,writes d0 to (a0) d1+1 times (REG_VRAMRW with auto-increment)
-C149A6,IsSnkRomCard,C,"compares the card header with ""SNK ROM "" (SnkRomCardId): detects a read-only SNK ROM card"
+C149A6,CardCheckHeader,C,"header check of every card function that reads a card: follows an SNK ROM card (""SNK ROM "", SnkRomCardId) to its real header, wants the text NEO-GEO ($81 without it) and a type byte below $10 ($85 otherwise), then sets CardSize, CardType and the layout pointers"
 C144F0,SnkRomCardId,C,"""SNK ROM "" card header"
 C11F94,SwitchSlot,C,"after SoundSlotSwitch: slot d5 to CurrentSlot and REG_SLOT, then the cartridge fix layer (REG_CRTFIX) and vectors (REG_SWPROM)"
 C1268A,WriteLedData,C,"writes d5 (inverted) to REG_LEDDATA and pulses REG_LEDLATCHES ($F7 between two $FF), with Delay"
-C121C6,LockBackupRamUnless,C,locks backup RAM (REG_SRAMLOCK) unless BIOS_BRAM_USED is set
+C121C6,LockBackupRamUnless,C,locks backup RAM (REG_SRAMLOCK) unless BIOS_BRAM_USED says that the system ROM is still working in it
 C12EAC,RtcCommandAlt,C,"4-bit command to the NEO-CLN cartridge calendar, like RtcCommand. MAME: ran with a NEO-CLN header (patched Sengoku 2, scenario neo_cln_cartridge); MAME has no chip there, so the values read are open bus"
 C174F2,PutBitChar,C,"appends 0 if the Z flag is set on entry, else 1 (I/O check)"
 C12D9E,RtcClockPulse,C,pulses the calendar clock line: WriteRtcCtrl 2 then 0
@@ -165,7 +165,7 @@ C11504,CardStillInserted,C,"system mode 3 (back from the game) while a memory ca
 C115D2,CardStillInsertedTextJp,C,"Japanese text of CardStillInserted (BIOS_COUNTRY_CODE = 0), MESS_OUT format"
 C115EC,CardStillInsertedText,C,"YOUR CARD IS STILL INSERTED. (MESS_OUT format, BIOS_COUNTRY_CODE not 0)"
 C11632,GetSoftDipPointer,C,a0 = the cartridge soft DIP block for this system ROM's region: SystemRegion indexes CART_SOFTDIP_JP / _US / _EU; used by LoadGameSoftDips
-C12CDA,RtcReadBits,C,"bit loop of RtcReadByte, entered with d7 = bits - 1: ReadCalendar reads the last 4 bits (weekday) this way"
+C12CDA,RtcReadBits,C,"bit loop of RtcReadByte, entered with d7 = bits - 1: ReadCalendar clocks out the last 4 bits this way and does not store them (the weekday came with the month)"
 C12E1A,RtcReadBitsAlt,C,"bit loop of RtcReadByteAlt, entered with d7 = bits - 1. MAME: ran with a NEO-CLN header (patched Sengoku 2, scenario neo_cln_cartridge); MAME has no chip there, so the values read are open bus"
 C12FFA,CheckCartridgeId,C,"slot scan, per slot: Z set (d7 = 0) for a game: CART_NEOGEO_ID = NEO-GEO and the code at CART_SECURITY_PTR (even address) equal to the 122 bytes at $C146A2-$C1471B of the system ROM's card code. CART_NEOGEO_ID = NEO-CLN: a cartridge with its own calendar chip (I: a service cartridge for setting the time): stores the slot in NeoClnSlot, clears the first long of BackupRamSignature, copies the cartridge calendar to the board calendar (ReadCalendarAlt, SetupCalendar) and jumps to HardwareTest, which opens on its calendar screen. NoGoIdText: sets SlotNumberMode, clears the first long of BackupRamSignature and SlotTable, returns Z set (a game). MAME: both special IDs ran (scenarios neo_cln_cartridge, nogo_cartridge)"
 C1302C,NeoGeoIdText,C,"NEO-GEO, compared with CART_NEOGEO_ID by CheckCartridgeId"
@@ -224,7 +224,7 @@ C1A852,BookKeepingCursor,C,"TestBookKeeping list: erases the cursor at the old l
 C1A87E,BookKeepingCursorRow,C,cursor character (d1) at list line BookListCursor
 C1A896,BookKeepingListText,C,"CABINET/COIN, CABINET/PLAY (first lines of the TestBookKeeping list)"
 C1A8C0,BookKeepingSelect,C,"A on the TestBookKeeping list: CABINET/COIN, CABINET/PLAY or a game"
-C1A8D8,BookCabinetCoin,C,"CABINET/COIN page: COIN1, COIN2, SERVICE for the last 7 days; A pages to January-June, July-December + TOTAL"
+C1A8D8,BookCabinetCoin,C,"CABINET/COIN page: COIN1, COIN2, SERVICE for the last 7 days; A pages to January-June, then July-December"
 C1A96E,BookDrawCoinDays,C,CABINET/COIN: 7 daily rows
 C1A9BC,BookDrawCoinMonths,C,CABINET/COIN: 6 monthly rows
 C1AA00,BookCabinetPlay,C,"CABINET/PLAY page: PLAY, CONT., AV.TIME for the last 7 days, then the months"
@@ -277,11 +277,11 @@ C1B7AA,Card1MRestore,C,"A+B+C+D in Card1MRecover: copies the cabinet's data from
 C1B850,Card1MCopyWords,C,"copies d7 words from (a0) to (a1), kicking the watchdog"
 C1B85A,RecoverOkText,C,RECOVER OK
 C193AC,CodeNumberWrite,C,"D in TestCodeNumber with a card inserted: CARD function 5; a 1M RAM card (type not $2x) is tested (64K words at $800000), formatted (Card1MIdText at +$40, region, type $20) and gets the code at +$70 and a cabinet count of 0 at +$74; a card already of type $2x only gets the code; other cards: THIS CARD IS INVALID. The code is also stored in CodeNumber. MAME: card1m_format (emulated 1M card)"
-C12A18,Card1MSaveCabinet,C,"SystemIo in title/demo: SELECT P1 with a 1M card whose code is CodeNumber copies this board's calendar and backup RAM to the card as cabinet CabinetNumber (a new board takes the next number, up to 10), DATA HAS BEEN STORED AT A MEMORY CARD., then SystemReturn. MAME (emulated card, SELECT through a read tap): card1m_save_a, card1m_save_b"
+C12A18,Card1MSaveCabinet,C,"SystemIo in title/demo: SELECT P1 with a 1M card whose code is CodeNumber copies this board's calendar and backup RAM to the card as cabinet CabinetNumber (a new board takes the next number, up to 10; a number equal to the count of the card is accepted without raising the count), DATA HAS BEEN STORED AT A MEMORY CARD., then SystemReturn. MAME (emulated card, SELECT through a read tap): card1m_save_a, card1m_save_b"
 C12B98,Card1MIdTextSave,C,"NEO-GEO, compared one letter per word at +$40 by Card1MSaveCabinet"
 C12BA0,Card1MSaveOkText,C,"SAVE OK (Card1MSaveCabinet, BIOS_COUNTRY_CODE = 0)"
 C12BB0,Card1MStoredText,C,"DATA HAS BEEN STORED AT A MEMORY CARD. (Card1MSaveCabinet, other countries; MAME: card1m_save_a)"
-C16198,MonitorEntry,C,"debug monitor, code 0 MONITOR ENTRY: saves d0-a6 at $10FD00, USP, SR and PC of the exception frame, shows the cause and the command menu (MonitorCommandTable); nothing in this release reaches it (exception vectors -> BIOS call slots -> jmp Reset). The exception slots of the AES Development System ROM and the Custom Japanese Hotel ROM point into the monitor (docs/versions.md)"
+C16198,MonitorEntry,C,"debug monitor, code 0 MONITOR ENTRY (the bus error entry: the development and hotel ROMs point that slot here): saves d0-a6 at $10FD00, USP, SR and PC of the exception frame, shows the cause and the command menu (MonitorCommandTable); nothing in this release reaches it (exception vectors -> BIOS call slots -> jmp Reset). The exception slots of the AES Development System ROM and the Custom Japanese Hotel ROM point into the monitor (docs/versions.md)"
 C161A0,MonitorAddressError,C,"debug monitor, code 4 ADDRESS ERROR: also prints the extra words of the bus/address error frame (access address, instruction)"
 C16204,MonitorIllegal,C,"debug monitor, code 8 ILLEGAL INSTRUCTION"
 C1620E,MonitorPrivilege,C,"debug monitor, code $C PRIVILEGE VIOLATION"
@@ -289,7 +289,7 @@ C16218,MonitorTrace,C,"debug monitor, code $10 TRACE"
 C16222,MonitorUnassigned,C,"debug monitor, code $14 UNASSIGNED"
 C1622C,MonitorUninitialized,C,"debug monitor, code $18 UNINITIALIZED INTERRUPT"
 C16236,MonitorSpurious,C,"debug monitor, code $1C SPURIOUS INTERRUPT"
-C118DC,PowerOnTestOld,C,"unreferenced in SP-S2 and every MVS version: the AES power-on test. The three AES ROMs reach it from Reset when the cartridge header check fails (no NEO-GEO at $100 or a bad security block at the pointer $182), i.e. with no game; the same bytes in all 18 other SNK ROMs. It tests work RAM, palettes, VRAM, checksum and card, with error numbers shifted by one from BootErrorMessages, and ends in BootError even when everything passes (nothing to boot). Never ran in MAME"
+C118DC,PowerOnTestOld,C,"unreferenced in SP-S2 and every MVS version: the AES power-on test. The three AES ROMs reach it from Reset when the cartridge header check fails (no NEO-GEO at $100 or a bad security block at the pointer $182), i.e. with no game; the same bytes in all 18 other SNK ROMs. It tests work RAM, palettes, VRAM, checksum and card, with its own error numbers (1 work RAM, 2 palettes, 3 VRAM, 4 checksum, 5 card), not those of BootErrorMessages, and ends in BootError even when everything passes (nothing to boot). Never ran in MAME"
 C11A6E,WorkRamTestText,C,"WORK RAM TEST, shown while WorkRamTestLoop runs (every hard DIP on; MAME: work_ram_test_loop)"
 C12012,Z80Check,C,"power-on: writes 1 to REG_SOUND and waits up to $C350 reads for the Z80's reply 1; no reply: BootError 8 Z80 ERROR (MAME: boot_error_z80, reply faked away)"
 C16BB2,AesErrorColours,C,"BootError on an AES (SystemType 0): one palette colour pair per error, 0 blue, 1 red, 2 green, 3 yellow, 4 magenta, 5 cyan; only 6 entries (errors 6-8 would read the code after it). MAME: boot_error_aes_colours (forced)"
@@ -323,7 +323,7 @@ C16FA8,MonitorTraceCommandText,C,TRACE (command 5)
 C16FE0,MonitorRunText,C,RUN (command 6)
 C16FF4,MonitorCommandLine,C,MESS_OUT header of the command line
 C16354,MonitorLoop,C,"debug monitor main loop: waits for VBlank, MESS_OUT, reads the controllers; A selects the next of the 7 commands, other keys go to the command (MonitorCommandTable)"
-C16330,MonitorDigitCount,C,debug monitor: number of editable digits per command
+C16330,MonitorFirstDigit,C,"debug monitor: digit under the cursor when a command is chosen (4 4 5 5 0 0 0), written to MonitorDigitLo"
 C16338,MonitorCommandTexts,C,debug monitor: command name pointers (MonitorDisplayMemoryText ..)
 C163AC,MonitorCommandTable,C,"debug monitor: 7 command handlers, display memory, display V-RAM, modify memory, modify V-RAM, modify register, trace, run (MAME: monitor_test.py build)"
 C163C8,MonitorDisplayMemory,C,"command 0: Left/Right pick the digit, Up/Down change the address by MonitorAddressSteps, C dumps 8 lines of 8 bytes"
@@ -405,7 +405,7 @@ C14754,CardCheckFat,C,"checks the checksums of both FAT copies (card header +$1A
 C147FA,CardFatSumByte,C,8-bit card: d0 = sum of the low bytes of one FAT copy (CardFatSize bytes at a0)
 C148B2,CardFatSumWord,C,16-bit card form of CardFatSumByte; ran in MAME on an emulated 16-bit card (card_word_*)
 C14986,CardFatSumSparse,C,card type $80 form of CardFatSumByte; ran in MAME on an emulated type $80 card (card_sparse_*)
-C14A3A,CardDetect,C,"finds the card type and size: an SNK ROM card from its header; else writes $AAAA/$5555 patterns: 8-bit card (CardTypeLo = 0, size in $1000 steps up to $8000), 16-bit card (1, $800 steps up to $4000) or a 16-bit card on every other word ($80); then tests the whole card with $55/$AA and address patterns; d6 = size (0 = none or failed). Called by CardFormat"
+C14A3A,CardDetect,C,"finds the card type and size: an SNK ROM card (its size and type are then read from this ROM instead of the card, an SNK bug); else writes $AAAA/$5555 patterns: 8-bit card (CardTypeLo = 0, size in $1000 steps up to $8000), 16-bit card (1, $800 steps up to $4000) or a 16-bit card on every other word ($80); then tests the whole card with $55/$AA and address patterns; d6 = size (0 = none or failed). Called by CardFormat"
 C14D30,CardLayoutByte,C,"sets the card layout from its size (CardLayoutTableByte): directory address CardDirectory and entry count CardDirEntries, FAT address CardFat and size CardFatSize, data start CardDataStart"
 C14D58,CardLayoutTableByte,C,"16-byte rows per $1000 bytes of card: directory offset, entries-1, FAT offset, FAT size, data offset (8-bit card and type $80)"
 C14DE8,CardLayoutWord,C,16-bit card form of CardLayoutByte (CardLayoutTableWord); ran in MAME on an emulated 16-bit card (card_word_*)
@@ -467,7 +467,7 @@ C17500,IoCheckPutDips,C,I/O check: the 8 hard DIP switches as 0/1
 C1752A,IoCheckPutPlayerBits,C,I/O check: 10 bits of one player (joystick byte and two bits of BIOS_STATCURNT_RAW) as 0/1
 C17556,IoCheckShowSlot,C,writes WorkIndexNew to the slot LED (WriteLedData) and prints the slot digit
 C17590,IoCheckShowLed1,C,the LED test count on the first LED counter (latch $EF) and on screen
-C175A0,IoCheckShowLed2,C,"the LED test count on the second LED counter (latch $DF, digit order reversed) and on screen"
+C175A0,IoCheckShowLed2,C,"the ten's complement of the LED test count, its low digit twice, on the second LED counter (latch $DF): it runs down while the first runs up; also on screen"
 C1779C,SoundTestCommands,C,"sound commands of the 4 sound test items ($03, $5D, $5C, $5E)"
 C177C0,SoundTestMoveCursor,C,sound test: erases the cursor at the old item and draws it at SoundTestCursorNew
 C177EC,SoundTestPutCursor,C,MESS_OUT entry for the sound test cursor
@@ -486,7 +486,7 @@ C185DE,CopyControllerState,C,"copies a player's status block (BIOS_P1STATUS..) t
 C1861C,MahjongKeysToJoystick,C,"maps a mahjong controller key byte to joystick bits (bit 7 from bit 0 of d1, nibbles swapped). MAME: ran with Mahjong Kyoretsuden, the mahjong panel on P1 and hard DIP 3 on"
 C1862E,MahjongStartFilter,C,mahjong controller: drops START/SELECT bit d0 while one of the keys in the mask is held. MAME: ran with the mahjong panel (as MahjongKeysToJoystick)
 C18656,UpdatePlayerInputs,C,"updates a player's input block (and the expanded block at +$C), or the mahjong rows"
-C1866C,UpdateInputBlock,C,"previous, current, change and repeat bytes of one input block; repeat after 16 frames, then every 8"
+C1866C,UpdateInputBlock,C,"previous, current, change and repeat bytes of one input block; the first repeat 17 frames after a change, then every 9"
 C186C8,UpdateMahjongRow,C,current and change bytes of one mahjong key row. MAME: ran with the mahjong panel (as MahjongKeysToJoystick)
 C186DA,ReadMahjongRows,C,reads two more key rows through REG_POUTPUT ($24 and $09) into d6. MAME: ran with the mahjong panel (as MahjongKeysToJoystick)
 C1877E,MessOutCommands,C,"MESS_OUT command handlers 0-13: end, format, auto-increment, VRAM address, data at a pointer, add to address, resume data, inline data, 8x16 tiles, 8x16 text, call a list, return, repeat a word, write increasing words"
@@ -511,7 +511,7 @@ C132B4,CardFillTest,C,"unreferenced (no call, jump or pointer; it was typed as d
 C13338,CardFillTestTitle,C,20-byte data title copied to $100000 by CardFillTest: tile codes shown as Japanese kana in the full-card list (not ASCII); CardFillTest changes its last byte for each save
 C00080,SystemRomChecksum,W,"checksum byte of the system ROM (NeoGeoDev wiki, SP-E: $4D here; the byte after it is the same); compared by the power-on test"
 C00082,SystemIdText,W,"NEO-GEO SYSTEM PROGRAM VERSION 0 COPYRIGHT BY SNK CORPORATION (ID text, wiki); its bytes start the checksummed area"
-C11000,CardFormatHeaderWord,C,"word $0000 just before Reset: CardFormat writes it at header +$18 (8-bit card: byte 12; 16-bit card: the word whose high byte becomes $FF when a user name is saved, CardSaveUserName / CardLoadUserName); $0000 in every SNK version"
+C11000,CardFormatHeaderWord,C,word $0000 just before Reset: CardFormat writes it at header +$18 (8-bit card: byte 12). On a type $80 card the high byte of that word becomes $FF when a user name is saved; 8-bit and 16-bit cards use +$1E for this (CardSaveUserName / CardLoadUserName); $0000 in every SNK version
 C11001,CardFormatHeaderByte,C,low byte of CardFormatHeaderWord: CardFormat writes it at header +$18 of a type $80 card
 C1137A,SystemReturnModes,C,SystemReturn: one handler per system mode (BIOS_SYSTEM_MODE low byte 0-6)
 C116C6,SystemIoTestWord,C,"word $0001 tested by SystemIo, whose bne goes to the next instruction either way: no effect. The same test in every MVS version, absent from the AES ones (docs/versions.md)"
@@ -585,7 +585,7 @@ C19D98,CabinetOldEditCoin,C,"CabinetOldRowTable row 0 (unreachable page): the CO
 C19E7A,CabinetOldEditGameSelect,C,CabinetOldRowTable row 1: GAME SELECT ONLY WHEN CREDITED / ANYTIME (GameSelectFree)
 C19EF6,CabinetOldEditCompulsion,C,CabinetOldRowTable row 2: the start compulsion seconds
 C19FA2,CabinetOldEditDemoSound,C,CabinetOldRowTable row 3: DemoSoundOff
-C00426,ExceptionReset,C,"jmp Reset shared by the exception vectors 5-7, 10-14, 16-23 and 27-63 (every exception the release does not handle)"
+C00426,ExceptionReset,C,"jmp Reset shared by the exception vectors 5-7, 10-14, 16-23 and 27-31 of this ROM (every exception the release does not handle); most games point their unused vectors here too"
 C004DA,UnusedSlotReturn,C,"rts reached by the 11 reserved BIOS call slots $C00480-$C004BC (jmp here), the same in all 19 SNK system ROMs"
 C11778,CheckPlayerStartDone,C,"in CheckPlayerStart: exit, the rts its branches share"
 C11A62,PowerOnOldCardError,C,"in PowerOnTestOld: memory card error, d6 = 5, then BootError"
@@ -595,10 +595,10 @@ C13F5E,CardSaveFull,C,"in CardSaveData: no free block, BIOS_CRDRESULT = $84 (car
 C151EE,CardUtilCopyDone,C,"in CardUtilCopy: exit, the rts its branches share"
 C1582C,CardUtilResultMessage,C,"card utility: the message of a CARD result $81-$85 in d0 (CardUtilErrorTexts), nothing for other values"
 C1623E,MonitorEnter,C,"in MonitorSpurious: common part of the 8 debug monitor entries: interrupts off, registers saved, cause and register dump, then the command line"
-C16310,MonitorCommandSetup,C,"in MonitorSpurious: debug monitor command chosen: cursor on its first digit, digit count from MonitorDigitCount, the command line and name drawn"
-C1479A,CardCheckFatRewrite,C,"in CardCheckFat: rewrites the second FAT copy from the first, with both checksums"
-C1484E,CardFatSumByteRewrite,C,"in CardFatSumByte: second FAT copy from the first, both checksums (8-bit card)"
-C1490C,CardFatSumWordRewrite,C,"in CardFatSumWord: second FAT copy from the first, the sum in both bytes of +$1A and +$1C (16-bit card)"
+C16310,MonitorCommandSetup,C,"in MonitorSpurious: debug monitor command chosen: cursor on its first digit (MonitorFirstDigit), the command line and name drawn"
+C1479A,CardCheckFatRewrite,C,"in CardCheckFat, 8-bit card: rewrites the second FAT copy from the first, with both checksums"
+C1484E,CardCheckFatRewriteWord,C,"in CardCheckFat, 16-bit card: second FAT copy from the first (both bytes of each word), both checksums"
+C1490C,CardCheckFatRewriteSparse,C,"in CardCheckFat, card type $80: second FAT copy from the first on every second word, the sum in both bytes of +$1A and +$1C (+$1A is +$18 on this card: the user name flag is overwritten)"
 C17A0C,HwTestMemCardError,C,"in HwTestMemCardFrame: a mismatch: TEST ERROR, then the card is locked again"
 C190DE,TestMenuLoop,C,"in TestMenu: frame loop: WaitFrame, Up/Down move the cursor, A selects (TestMenuSelect)"
 C19546,CodeNumberCardInvalid,C,in CodeNumberWrite: THIS CARD IS INVALID. (Japanese or English text by SystemRegion)

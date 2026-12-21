@@ -11,6 +11,7 @@ MOVEQ for MOVE.L #imm) is kept as raw words with the instruction in a comment.
 import os
 import re
 import struct
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -440,10 +441,18 @@ def size_culprits(listing):
 
 
 def main():
-    rom = swap(open(sys.argv[1], 'rb').read())
+    """Generate in a temporary folder; out_dir changes only when the result rebuilds the ROM."""
     out_dir = sys.argv[2]
-    hints = T.load_hints(sys.argv[3] if len(sys.argv) > 3 else None)
-    os.makedirs(out_dir, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        generate_all(sys.argv[1], tmp, sys.argv[3] if len(sys.argv) > 3 else None)
+        os.makedirs(out_dir, exist_ok=True)
+        for name in sorted(os.listdir(tmp)):
+            shutil.copyfile(os.path.join(tmp, name), os.path.join(out_dir, name))
+
+
+def generate_all(rom_path, out_dir, hints_path):
+    rom = swap(open(rom_path, 'rb').read())
+    hints = T.load_hints(hints_path)
     write_inc(os.path.join(out_dir, 'neogeo.inc'))
     t = T.trace(rom, hints)
     g = Gen(rom, t)

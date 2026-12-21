@@ -17,7 +17,12 @@ destroys the card's contents, so only formatting calls it.
 | 0 | 8-bit card: one byte per 16-bit word (the high byte reads `$FF`) | `$AA` comes back only in the low byte | `$1000` addresses (2 KB) up to `$8000` | C (MAME card) |
 | 1 | 16-bit card | `$AAAA` comes back whole | `$800` bytes up to `$4000` | C (emulated) |
 | `$80` | 16-bit card answering on every other word (address line A1 not decoded) | `$5555` written at +2 reads back at +0 | as the 8-bit card | C (emulated) |
-| other | an SNK ROM card ("SNK ROM " in its header, `IsSnkRomCard`) | header text | | I (no ROM card run) |
+| other | an SNK ROM card ("SNK ROM " in its header) | header text | from its header (`CardCheckHeader`) | I (no ROM card run) |
+
+**An SNK bug in `CardDetect`:** when it finds the text "SNK ROM ", it reads the size, offset and type that follow
+through `a1`, which points into the system ROM after its own copy of the text, instead of `a0`, the card
+(`$C14A50-$C14A58`). They are therefore code bytes: a type `$3831` and an odd card address.
+`CardCheckHeader`, used by the other functions, reads them from the card (C: code read; no ROM card run).
 
 The size is then found by writing `$55`, `$AA` and address patterns over the whole card. Each
 kind has its own form of every file system routine: `...Byte`, `...Word`, `...Sparse` in
@@ -44,10 +49,16 @@ addresses per byte):
 A 2 KB card is therefore full after 27 one-block saves, as seen in MAME (`card_full_*`) (C).
 
 **Header** (`CardFormat`, 8-bit card, byte offsets): 0-9 zero; 10-11 the card size; 12 the low byte
-of `CardFormatHeaderWord` at `$C11000` in the system ROM (the word `$0000`, at header +`$18`; on a
-16-bit card that word's high byte becomes `$FF` once a user name is saved); 13 and 14 the
-checksums of the two FAT copies; 16-31 the user name (16 characters, spaces when formatted; CARD
-functions 6/7); then the text NEO-GEO and the system ROM's region byte (C).
+of `CardFormatHeaderWord` at `$C11000` in the system ROM (the word `$0000`, at header +`$18`); 13 and 14 the
+checksums of the two FAT copies; 15 `$FF` once a user name is saved; 16-31 the user name (16 characters, spaces when formatted; CARD
+functions 6/7); then the text NEO-GEO and the system ROM's region byte. The 16-bit card also keeps the name flag at
+header +`$1E`; a type `$80` card has it in the high byte of the word at +`$18` (C: code read).
+
+**Weak points of the type `$80` code** (C: code read; the format, fill and load runs on an emulated card passed in
+spite of them): the RAM test covers twice the size found (`$C14C9A`), so a card that mirrors at its size
+fails it; `CardFormat` marks twice too many blocks as used (`$C13CA2`); clearing a FAT copy and summing it cover twice
+`CardFatSize`, so the sum of the first copy takes in the second (`$C13D02`, `$C14996`); and repairing the
+FAT writes the word at +`$1A`, the same word as +`$18` on this card, over the user name flag (`$C14944`).
 
 **Directory**: one entry per save; on the 8-bit card 4 bytes: file number (`$FF` = free entry), NGH
 high and low byte (the game's number), then the first block (I: from the search and save code).
@@ -69,7 +80,8 @@ rewrites a bad copy from the good one and returns `$83` when both are bad (C).
 | 6, 7 | `CardSaveUserName`, `CardLoadUserName` | the 16-character user name in the header | C |
 
 `Card` returns `$80` when the card-detect bits of `REG_STATUS_B` (bits 4-5) are not both 0; the
-functions that write (format, save) return `$85` when bit 6 says the card is write-protected.
+functions that write (format, save, delete, save user name) return `$85` when bit 6 says the card is
+write-protected.
 
 Results in `BIOS_CRDRESULT`:
 
@@ -81,7 +93,7 @@ Results in `BIOS_CRDRESULT`:
 | `$82` | no such data (or the end of the title list) |
 | `$83` | both FAT copies bad |
 | `$84` | card full |
-| `$85` | write-protected |
+| `$85` | write-protected, a header type of `$10` or more, a read-only SNK ROM card, or a format that finds no usable card |
 
 ## CARD_ERROR (`CardError`, `$C133C0`)
 

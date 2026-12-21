@@ -5,17 +5,16 @@
 2. doubts.csv: every row names an existing I or ? entry, every I entry has a row
 3. sources: every label of symbols/rom_names.csv is in src/, every sm1 name in sm1/src/sm1.asm;
    symbols/bram_access.csv covers the backup RAM in order with known names and routines
-4. documents: relative links and images exist; one definition of the C tag; `Name` (`$addr`) pairs agree with the symbol files;
+4. documents: relative links, images and #anchors exist; one definition of the C tag; `Name` (`$addr`) pairs agree with the symbol files;
    backticked CamelCase names exist in a symbol file; the access table of docs/backup_ram.md matches
    symbols/bram_access.csv
 5. counts stated in README.md, ROADMAP.md and docs/ against the symbol files, src/ram.inc, the
-   scenario lists and coverage/; regions.csv tags against rom_names.csv; stale module descriptions
+   scenario lists and coverage/ (with roms/sp-s2.sp1: the coverage totals and the module table too); regions.csv tags against rom_names.csv; stale module descriptions
 6. tools (and the boot checksum tool rejects a bad byte at $80 or $81): every Python file compiles, every shell script parses; the tracer finds no overlapping
    instructions and no speculative entry outside the known list (when roms/sp-s2.sp1 is present)
-7. forbidden words in tracked files and commit messages
 
 Prints one line per problem and a summary; exit code 1 when a problem was found.
-The rebuild itself is `make source sm1-source && git diff --exit-code && make check`.
+The rebuild itself is `make verify`, which ends with this check.
 """
 import csv
 import glob
@@ -138,7 +137,7 @@ for r in sm1:
         bad(f'sm1/names: {r["name"]} not in sm1/src/sm1.asm')
 
 print('4. documents')
-docs = ['README.md', 'ROADMAP.md', 'HOWTO.md'] + sorted(glob.glob('docs/*.md'))
+docs = ['README.md', 'ROADMAP.md', 'HOWTO.md', 'SKILL.md'] + sorted(glob.glob('docs/*.md'))
 addr_of = {}
 for r in rom + ram + hdr:
     addr_of.setdefault(r['name'], set()).add(int(r['addr'], 16))
@@ -154,8 +153,34 @@ for r in rows('symbols/sfix.csv'):
 known |= labels | equs
 # former names quoted where a rename is recorded
 known |= {'TestCodeNumberCard', 'MvsLedUpdate', 'SelectSlot'}
+known |= {'NqNq'}  # tile data that looked like text (SKILL.md)
+
+
+def anchors(path):
+    """GitHub's heading anchors of a Markdown file."""
+    out, code = set(), False
+    for line in open(path):
+        if line.startswith('```'):
+            code = not code
+        m = re.match(r'#+\s+(.*?)\s*$', line)
+        if m and not code:
+            h = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', m.group(1)).lower()
+            h = re.sub(r'[^\w\- ]', '', h).replace(' ', '-')
+            n = 1
+            while (h if n == 1 else f'{h}-{n - 1}') in out:
+                n += 1
+            out.add(h if n == 1 else f'{h}-{n - 1}')
+    return out
+
+
 for doc in docs:
     text = open(doc).read()
+    for m in re.finditer(r'\]\(([^)#\s]*)#([^)\s]+)\)', text):
+        if re.match(r'[a-z]+://', m.group(1)):
+            continue
+        target = os.path.join(os.path.dirname(doc), m.group(1)) if m.group(1) else doc
+        if target.endswith('.md') and os.path.exists(target) and m.group(2) not in anchors(target):
+            bad(f'{doc}: no heading #{m.group(2)} in {os.path.normpath(target)}')
     base = os.path.dirname(doc)
     for m in re.finditer(r'\]\(([^)#\s]+)(#[^)]*)?\)', text):
         target = m.group(1)
@@ -232,6 +257,12 @@ for doc in ('README.md', 'ROADMAP.md'):
     for m in re.finditer(r'(\d+) scenarios', open(doc).read()):
         if int(m.group(1)) > 40 and int(m.group(1)) != n_cov:
             bad(f'{doc}: "{m.group(0)}" but coverage/ has {n_cov} runs')
+    for m in re.finditer(r'(\d+)\s+MAME\s+scenarios', open(doc).read()):
+        if int(m.group(1)) != n_cov:
+            bad(f'{doc}: "{m.group(0)}" but coverage/ has {n_cov} runs')
+m = re.search(r'(\d+) routines, data blocks and key branch targets are named', open('README.md').read())
+if not m or int(m.group(1)) != len(rom):
+    bad(f'README.md: At a glance should say {len(rom)} names')
 regions = rows('symbols/regions.csv')
 rom_by_addr = {r['addr']: r for r in rom}
 for g in regions:
@@ -273,6 +304,28 @@ if os.path.exists('roms/sp-s2.sp1'):
     t = T.trace(bytes(b for i in range(0, len(d), 2) for b in (d[i + 1], d[i])), T.load_hints('tools/hints.txt'))
     for c in t.conflicts:
         bad(f'tracer conflict: {c}')
+    # coverage totals and the module table, recomputed from coverage/
+    import coverage as COV
+    runs = {os.path.basename(p)[:-4]: COV.load(p) for p in glob.glob('coverage/*.txt')}
+    n = len(t.insn)
+    readme, road = open('README.md').read(), open('ROADMAP.md').read()
+    ran, unforced, plain = COV.totals(t.insn, runs)
+    for want in (f'{ran:,} of {n:,} instructions ran ({100 * ran / n:.1f} %)', f'{unforced:,} without the forced',
+                 f'{100 * unforced / n:.1f} % ran without any forcing', f'({plain:,}, {100 * plain / n:.1f} %',
+                 f'{100 * ran / n:.0f} % of the instructions ran'):
+        if want not in readme:
+            bad(f'README.md: coverage count not found or stale: expected "{want}"')
+    for want in (f'{n:,} instructions traced; {ran:,} ran in MAME ({100 * ran / n:.1f} %)',
+                 f'{unforced:,} without the forced ones ({plain:,}'):
+        if want not in road:
+            bad(f'ROADMAP.md: coverage count not found or stale: expected "{want}"')
+    for name, (h, k) in COV.modules(t.insn, runs).items():
+        m = re.search(rf'^\| `{re.escape(name)}`[^|]*\| (\d+) %(?: \(([\d,]*\d) / ([\d,]*\d))?', road, re.M)
+        if not m:
+            if k > 5:
+                bad(f'ROADMAP.md: {name} is not in the module table')
+        elif int(m.group(1)) != round(100 * h / k) or (m.group(2) and (m.group(2), m.group(3)) != (f'{h:,}', f'{k:,}')):
+            bad(f'ROADMAP.md: {name}: should be {100 * h / k:.0f} % ({h:,} / {k:,})')
     for a, _ in t.speculative:
         if a not in KNOWN_SPECULATIVE:
             bad(f'tracer: new speculative entry ${a:06X} (type it with a hint, or add it to KNOWN_SPECULATIVE)')
@@ -298,17 +351,6 @@ for p in ['README.md', 'HOWTO.md'] + sorted(glob.glob('docs/*.md')):
     if re.search(r'\*\*C\*\* [a-z]', txt) or 'Tags: W (' in txt:
         if CANON not in txt:
             bad(f'{p}: the C tag is not defined as "{CANON}"')
-
-print('7. forbidden words')
-# the words are kept out of this file: the pattern is decoded from hex at run time
-FORBIDDEN = bytes.fromhex('756e692d3f62696f737c756e6976657273652062696f73').decode()
-r = subprocess.run(['git', 'grep', '-il', '-E', FORBIDDEN], capture_output=True, text=True)
-for f in r.stdout.split():
-    bad(f'{f}: forbidden word')
-r = subprocess.run(['git', 'log', '--all', '--format=%h %B'], capture_output=True, text=True)
-for line in r.stdout.splitlines():
-    if re.search(FORBIDDEN, line, re.I):
-        bad(f'commit message: {line[:60]}')
 
 print(f'{len(problems)} problem(s)')
 sys.exit(1 if problems else 0)

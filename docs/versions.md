@@ -7,8 +7,8 @@ was for. Tags: **C** confirmed: read in the code or seen in MAME, the text says 
 ## The ROMs compared
 
 All 18 other SNK system ROMs of MAME 0.264's `neogeo.zip` (and its AES set), named by MAME's BIOS
-options. `tools/compare_bios.py` traces each one and looks for every named SP-S2 routine (306 of 4
-instructions or more), ROM addresses masked; `symbols/other_bios_routines.csv` holds the result.
+options. `tools/compare_bios.py` traces each one and looks for every named SP-S2 routine (the 306 of 4
+instructions or more named when the table was made; 329 today), ROM addresses masked; `symbols/other_bios_routines.csv` holds the result.
 
 | File | MAME BIOS | Header: type, region | SP-S2 routines identical / changed / not found |
 |---|---|---|---|
@@ -168,7 +168,7 @@ code).** Europe Ver. 1 lacks these, and both US versions already have them:
 |---|---|
 | slots | the slot count from the board (`REG_SYSTYPE` bit 6 and `REG_STATUS_A` bit 5: 2, 4 or 6 slots, `SlotCount`) used by `PowerOnSetup`, `RegisterNewGame`, `BookNewDayPerGame` |
 | slot table | the merge of the new scan with the stored table: removed games listed, moved games keep their settings, new games dated (`SlotListRemoved`, `SlotKeepOuterEntries`, `SlotCopyMovedSettings`, `SlotTableStore`, `SlotDateNewGames`) |
-| book keeping | the TOTAL line and the per-game totals record on the game pages (`BookGame`, `BookPutTotal`, `BookGameTotals`), the months total of the PLAY page (`BookDrawPlayMonthsTotal`) |
+| book keeping | the TOTAL line and the per-game totals record on the game pages (`BookGame`, `BookPutTotal`, `BookGameTotals`), with their months total (`BookDrawPlayMonthsTotal`) |
 | 1M memory card | the cabinet list and restore on power-on (`IsCard1M`, `Card1MDrawSlots`, `Card1MRecoverDraw`, `Card1MRestore`); Europe Ver. 1 has a simpler `Card1MRecover` |
 | hardware test | the system bits on the I/O check screen (`HwTestIoCheck`, `IoCheckPutSystemBits`) |
 | hard DIP page | a table-driven list of the settings (`HardDipDraw`) |
@@ -193,9 +193,9 @@ two games run in MAME with the code forced):
 | | | boot errors: one colour per error instead of a text (`AesErrorColours`) |
 | region | 0 Japan, 1 USA, 2 Europe | the soft DIP block of the cartridge used (`CART_SOFTDIP_JP/US/EU`): game names, settings pages (`GetSoftDipPointer`, `RegisterNewGame`, `SoftDipEditor`) |
 | | | the region byte written in the header of a formatted memory card and of a 1M cabinet card |
-| | 0 Japan | Japanese texts: YOUR CARD IS STILL INSERTED, SAVE OK, the CODE NUMBER screens |
+| | 0 Japan | the CODE NUMBER screens in Japanese |
 | country code | 1 USA, MVS | the FBI screen after the eyecatcher |
-| | 0 Japan | the JAPAN ONLY screen after the eyecatcher |
+| | 0 Japan | the JAPAN ONLY screen after the eyecatcher; YOUR CARD IS STILL INSERTED and SAVE OK in Japanese |
 
 So the same SP-S2 code covers both systems and three regions; the European header only selects
 European texts and soft DIP pages, and no region screen.

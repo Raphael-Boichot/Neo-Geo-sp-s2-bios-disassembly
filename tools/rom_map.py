@@ -162,8 +162,8 @@ def compact(rom, cls, out, ran, font, small, bold):
                     r0 = s0 // row
                     y0 = top + y + (a0 // row - r0) * sc
                     y1 = top + y + ((a1 - 1) // row - r0 + 1) * sc
-                    x0 = left + (a0 % row) * sc if a1 - a0 < row else left
-                    x1 = left + ((a1 - 1) % row + 1) * sc if a1 - a0 < row else left + row * sc
+                    x0 = left + (a0 % row) * sc if a0 // row == (a1 - 1) // row else left
+                    x1 = left + ((a1 - 1) % row + 1) * sc if a0 // row == (a1 - 1) // row else left + row * sc
                     d.rectangle([x0, y0, x1 - 1, y1 - 1], outline=(255, 255, 255))
                     xr = left + row * sc + 12
                     d.line([(x1, (y0 + y1) // 2), (xr - 2, (y0 + y1) // 2)], fill=(150, 150, 150))
@@ -277,7 +277,7 @@ def main():
         for r in csv.DictReader(open(rpath)):
             s0, e0 = int(r['start'], 16) - T.BASE, int(r['end'], 16) - T.BASE + 1
             y0, y1 = top + (s0 // ROW) * SCALE, top + ((e0 + ROW - 1) // ROW) * SCALE
-            if e0 - s0 < ROW:            # short region inside one row
+            if s0 // ROW == (e0 - 1) // ROW:   # inside one row
                 x0, x1 = left + (s0 % ROW) * SCALE, left + ((e0 - 1) % ROW + 1) * SCALE
             else:
                 x0, x1 = left, left + img.width

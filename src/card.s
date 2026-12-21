@@ -699,7 +699,7 @@ loc_C13C8E:
 	move.b	d0,(REG_WATCHDOG).l	| C13C96
 	move.l	(CardDataStart-A5_BASE,a5),d6	| C13C9C
 	sub.l	a6,d6	| C13CA0
-	lsr.w	#0x6,d6	| C13CA2
+	lsr.w	#0x6,d6	| C13CA2  / 64, as on an 8-bit card, although a block is 128 addresses here: twice too many blocks are marked used
 	movea.l	(CardFat-A5_BASE,a5),a0	| C13CA4
 	jsr	(CardFormatFatSparse,pc)	| C13CA8  first FAT copy, then the second
 	moveq	#0x0,d0	| C13CAC
@@ -742,7 +742,7 @@ CardFormatFatSparse:
 	subq.w	#0x1,d7	| C13D08
 	moveq	#0x0,d0	| C13D0A
 loc_C13D0C:
-	move.w	d0,(a0)	| C13D0C  clear every second word
+	move.w	d0,(a0)	| C13D0C  clear every second word: CardFatSize / 2 words over twice CardFatSize addresses, so past the end of this copy
 	addq.l	#0x4,a0	| C13D0E
 	dbra	d7,loc_C13D0C	| C13D10
 	movem.l	(a7)+,a0	| C13D14
@@ -761,7 +761,7 @@ loc_C13D28:
 | CardDataSearch [C] CARD function 1: data search (wiki); MAME with a blank card: called when the game starts
 CardDataSearch:
 	move.w	#0x0,(BIOS_CRDFILE-A5_BASE,a5)	| C13D32  BIOS_CRDFILE: a bit per file found
-	jsr	(IsSnkRomCard,pc)	| C13D38  header check: not formatted ($81) or ROM card returns
+	jsr	(CardCheckHeader,pc)	| C13D38  header check: not formatted ($81) or ROM card returns
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C13D3C
 	beq.b	loc_C13D44	| C13D40
 	rts	| C13D42
@@ -832,7 +832,7 @@ loc_C13DEE:
 	rts	| C13DF8
 | CardLoadData [C] CARD function 2: load data (wiki); MAME: Sengoku 2 LOAD prompt with a saved card, the game resumes in its second area
 CardLoadData:
-	jsr	(IsSnkRomCard,pc)	| C13DFA  header check ($81 not formatted, $85 ROM card ...)
+	jsr	(CardCheckHeader,pc)	| C13DFA  header check ($81 not formatted, $85 ROM card ...)
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C13DFE
 	beq.b	loc_C13E06	| C13E02
 loc_C13E04:
@@ -939,7 +939,7 @@ CardSaveData:
 	move.b	#0x85,(BIOS_CRDRESULT-A5_BASE,a5)	| C13F16
 	rts	| C13F1C
 loc_C13F1E:
-	jsr	(IsSnkRomCard,pc)	| C13F1E  header check: not formatted or not a data card returns
+	jsr	(CardCheckHeader,pc)	| C13F1E  header check: not formatted or not a data card returns
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C13F22
 	beq.b	loc_C13F2A	| C13F26
 loc_C13F28:
@@ -1098,7 +1098,7 @@ loc_C140C0:
 	move.w	0x2(a4),d1	| C140DC
 	move.b	d1,d0	| C140E0
 	move.w	d0,0x2(a4)	| C140E2
-	bra.w	CardFatSumByteRewrite	| C140E6  then store the FAT copies and their checksums
+	bra.w	CardCheckFatRewriteWord	| C140E6  then store the FAT copies and their checksums
 loc_C140EA:
 	move.w	0x2(a0),d3	| C140EA  yes: free the old chain, the old entry takes the new first block
 	jsr	(CardFreeChainWord,pc)	| C140EE
@@ -1106,7 +1106,7 @@ loc_C140EA:
 	move.w	0x2(a0),d1	| C140F6
 	move.b	d0,d1	| C140FA
 	move.w	d1,0x2(a0)	| C140FC
-	bra.w	CardFatSumByteRewrite	| C14100
+	bra.w	CardCheckFatRewriteWord	| C14100
 loc_C14104:
 	jsr	(CardFindFreeEntrySparse,pc)	| C14104  type $80: as 16-bit, every second word
 	tst.b	d0	| C14108
@@ -1200,7 +1200,7 @@ loc_C141DC:
 	move.w	0x4(a4),d1	| C141F8
 	move.b	d1,d0	| C141FC
 	move.w	d0,0x4(a4)	| C141FE
-	bra.w	CardFatSumWordRewrite	| C14202  then store the FAT copies and their checksums
+	bra.w	CardCheckFatRewriteSparse	| C14202  then store the FAT copies and their checksums
 loc_C14206:
 	move.w	0x4(a0),d3	| C14206  an older save of the same data: free it and reuse its entry
 	jsr	(CardFreeChainSparse,pc)	| C1420A
@@ -1208,7 +1208,7 @@ loc_C14206:
 	move.w	0x4(a0),d1	| C14212
 	move.b	d0,d1	| C14216
 	move.w	d1,0x4(a0)	| C14218
-	bra.w	CardFatSumWordRewrite	| C1421C
+	bra.w	CardCheckFatRewriteSparse	| C1421C
 | CardDeleteData [C] CARD function 4: delete data (wiki); MAME: card utility DELETE A DATA (test build), then THERE IS NO DATA.
 CardDeleteData:
 	move.b	(REG_STATUS_B).l,d0	| C14220  write-protected: $85
@@ -1217,7 +1217,7 @@ CardDeleteData:
 	move.b	#0x85,(BIOS_CRDRESULT-A5_BASE,a5)	| C1422C
 	rts	| C14232
 loc_C14234:
-	jsr	(IsSnkRomCard,pc)	| C14234
+	jsr	(CardCheckHeader,pc)	| C14234
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C14238
 	beq.b	loc_C14240	| C1423C
 loc_C1423E:
@@ -1246,7 +1246,7 @@ loc_C14280:
 	move.w	#0xFF00,(a0)	| C14280  16-bit: the same with $FF in the high byte
 	move.w	0x2(a0),d3	| C14284
 	jsr	(CardFreeChainWord,pc)	| C14288
-	bra.w	CardFatSumByteRewrite	| C1428C
+	bra.w	CardCheckFatRewriteWord	| C1428C
 loc_C14290:
 	jsr	(CardFindEntrySparse,pc)	| C14290  type $80: the same on every second word
 	tst.w	d3	| C14294
@@ -1259,10 +1259,10 @@ loc_C142A0:
 	move.w	#0xFF00,(a0)	| C142A8
 	move.w	0x4(a0),d3	| C142AC
 	jsr	(CardFreeChainSparse,pc)	| C142B0
-	bra.w	CardFatSumWordRewrite	| C142B4
+	bra.w	CardCheckFatRewriteSparse	| C142B4
 | CardReadTitle [C] CARD function 5: read data title (wiki); MAME with a card: runs at boot and in the hardware test
 CardReadTitle:
-	jsr	(IsSnkRomCard,pc)	| C142B8  header check: not formatted or not a data card returns
+	jsr	(CardCheckHeader,pc)	| C142B8  header check: not formatted or not a data card returns
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C142BC
 	beq.b	loc_C142C4	| C142C0
 loc_C142C2:
@@ -1395,7 +1395,7 @@ loc_C143F4:
 	bra.b	loc_C1439E	| C1440C
 | CardSaveUserName [C] CARD function 6: save user name (wiki); MAME (card utility test build): writes "AAA" at card offset $11 when END is chosen
 CardSaveUserName:
-	jsr	(IsSnkRomCard,pc)	| C1440E  header check first
+	jsr	(CardCheckHeader,pc)	| C1440E  header check first
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C14412
 	bne.b	loc_C1442A	| C14416
 	move.b	(REG_STATUS_B).l,d0	| C14418  write-protected: $85
@@ -1432,7 +1432,7 @@ loc_C14466:
 	rts	| C14470
 | CardLoadUserName [C] CARD function 7: load user name (wiki); MAME: runs when FILE USER'S NAME opens
 CardLoadUserName:
-	jsr	(IsSnkRomCard,pc)	| C14472
+	jsr	(CardCheckHeader,pc)	| C14472
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C14476
 	bne.b	loc_C1442A	| C1447A
 	tst.b	(CardTypeLo-A5_BASE,a5)	| C1447C
@@ -1784,7 +1784,7 @@ loc_C14782:
 	move.b	#0x83,(BIOS_CRDRESULT-A5_BASE,a5)	| C14792  both bad: $83
 loc_C14798:
 	rts	| C14798
-| CardCheckFatRewrite [C] in CardCheckFat: rewrites the second FAT copy from the first, with both checksums
+| CardCheckFatRewrite [C] in CardCheckFat, 8-bit card: rewrites the second FAT copy from the first, with both checksums
 CardCheckFatRewrite:
 	move.b	d0,(REG_WATCHDOG).l	| C1479A  rewrite the second copy from the first, and both checksums
 	jsr	(CardUnlock,pc)	| C147A0
@@ -1851,13 +1851,13 @@ loc_C14836:
 	tst.b	d5	| C14836
 	beq.w	loc_C1484C	| C14838
 	cmpi.b	#0x2,d5	| C1483C  2: rewrite the second; 1: the first; 3: both bad, $83
-	beq.b	CardFatSumByteRewrite	| C14840
+	beq.b	CardCheckFatRewriteWord	| C14840
 	bcs.w	loc_C14886	| C14842
 	move.b	#0x83,(BIOS_CRDRESULT-A5_BASE,a5)	| C14846  both bad: $83
 loc_C1484C:
 	rts	| C1484C
-| CardFatSumByteRewrite [C] in CardFatSumByte: second FAT copy from the first, both checksums (8-bit card)
-CardFatSumByteRewrite:
+| CardCheckFatRewriteWord [C] in CardCheckFat, 16-bit card: second FAT copy from the first (both bytes of each word), both checksums
+CardCheckFatRewriteWord:
 	move.b	d0,(REG_WATCHDOG).l	| C1484E  second copy from the first, both checksums
 	jsr	(CardUnlock,pc)	| C14854
 	movea.l	(CardFat-A5_BASE,a5),a0	| C14858
@@ -1928,13 +1928,13 @@ loc_C148F4:
 	tst.b	d5	| C148F4
 	beq.w	loc_C1490A	| C148F6
 	cmpi.b	#0x2,d5	| C148FA  2: rewrite the second; 1: the first; 3: both bad, $83
-	beq.b	CardFatSumWordRewrite	| C148FE
+	beq.b	CardCheckFatRewriteSparse	| C148FE
 	bcs.w	loc_C1494E	| C14900
 	move.b	#0x83,(BIOS_CRDRESULT-A5_BASE,a5)	| C14904
 loc_C1490A:
 	rts	| C1490A
-| CardFatSumWordRewrite [C] in CardFatSumWord: second FAT copy from the first, the sum in both bytes of +$1A and +$1C (16-bit card)
-CardFatSumWordRewrite:
+| CardCheckFatRewriteSparse [C] in CardCheckFat, card type $80: second FAT copy from the first on every second word, the sum in both bytes of +$1A and +$1C (+$1A is +$18 on this card: the user name flag is overwritten)
+CardCheckFatRewriteSparse:
 	move.b	d0,(REG_WATCHDOG).l	| C1490C  second copy from the first; the sum in both bytes of +$1A and +$1C
 	jsr	(CardUnlock,pc)	| C14912
 	movea.l	(CardFat-A5_BASE,a5),a0	| C14916
@@ -1958,7 +1958,7 @@ loc_C1492C:
 	move.b	d0,d1	| C1493E  the sum in both bytes
 	lsl.w	#0x8,d0	| C14940
 	move.b	d1,d0	| C14942
-	move.w	d0,0x1A(a6)	| C14944
+	move.w	d0,0x1A(a6)	| C14944  on this kind of card +$1A and +$18 are the same word (A1 not decoded): the user name flag is overwritten
 	move.w	d0,0x1C(a6)	| C14948
 	rts	| C1494C
 loc_C1494E:
@@ -1991,15 +1991,15 @@ CardFatSumSparse:
 	lsr.w	#0x1,d7	| C14992
 	subq.w	#0x1,d7	| C14994
 loc_C14996:
-	move.w	(a0),d1	| C14996  every second word, both bytes
+	move.w	(a0),d1	| C14996  every second word, both bytes; twice CardFatSize addresses are covered, so the sum of the first copy takes in the second
 	addq.l	#0x4,a0	| C14998
 	add.b	d1,d0	| C1499A
 	lsr.w	#0x8,d1	| C1499C
 	add.b	d1,d0	| C1499E
 	dbra	d7,loc_C14996	| C149A0
 	rts	| C149A4
-| IsSnkRomCard [C] compares the card header with "SNK ROM " (SnkRomCardId): detects a read-only SNK ROM card
-IsSnkRomCard:
+| CardCheckHeader [C] header check of every card function that reads a card: follows an SNK ROM card ("SNK ROM ", SnkRomCardId) to its real header, wants the text NEO-GEO ($81 without it) and a type byte below $10 ($85 otherwise), then sets CardSize, CardType and the layout pointers
+CardCheckHeader:
 	movea.l	a6,a0	| C149A6  "SNK ROM " at the start of the card?
 	moveq	#0x0,d6	| C149A8
 	lea.l	(SnkRomCardId,pc),a1	| C149AA
@@ -2052,7 +2052,7 @@ loc_C14A26:
 	move.w	#0x80,d0	| C14A2E
 	move.w	d0,(CardType-A5_BASE,a5)	| C14A32
 	bra.w	CardLayoutByte	| C14A36
-| CardDetect [C] finds the card type and size: an SNK ROM card from its header; else writes $AAAA/$5555 patterns: 8-bit card (CardTypeLo = 0, size in $1000 steps up to $8000), 16-bit card (1, $800 steps up to $4000) or a 16-bit card on every other word ($80); then tests the whole card with $55/$AA and address patterns; d6 = size (0 = none or failed). Called by CardFormat
+| CardDetect [C] finds the card type and size: an SNK ROM card (its size and type are then read from this ROM instead of the card, an SNK bug); else writes $AAAA/$5555 patterns: 8-bit card (CardTypeLo = 0, size in $1000 steps up to $8000), 16-bit card (1, $800 steps up to $4000) or a 16-bit card on every other word ($80); then tests the whole card with $55/$AA and address patterns; d6 = size (0 = none or failed). Called by CardFormat
 CardDetect:
 	movea.l	a6,a0	| C14A3A  "SNK ROM " at the start?
 	moveq	#0x0,d6	| C14A3C
@@ -2063,11 +2063,11 @@ loc_C14A48:
 	cmpm.w	(a0)+,(a1)+	| C14A48
 	bne.b	loc_C14A60	| C14A4A
 	dbra	d7,loc_C14A48	| C14A4C
-	move.w	(a1)+,d6	| C14A50  the size word after it; 0: d6 = 0
+	move.w	(a1)+,d6	| C14A50  the size word after the text. An SNK bug: it is read through a1, which points into this ROM after SnkRomCardId, not through a0, the card (CardCheckHeader reads a0)
 	bne.b	loc_C14A56	| C14A52
 	rts	| C14A54
 loc_C14A56:
-	adda.l	(a1)+,a6	| C14A56  an offset to the real card, and its type
+	adda.l	(a1)+,a6	| C14A56  the same for the offset (a6 += $00FFD643, an odd address) and the type ($3831)
 	move.w	(a1)+,d6	| C14A58
 	move.w	d6,(CardType-A5_BASE,a5)	| C14A5A
 	rts	| C14A5E
@@ -2282,7 +2282,7 @@ loc_C14C68:
 loc_C14C94:
 	tst.w	d6	| C14C94
 	beq.w	loc_C14D2C	| C14C96
-	move.w	d6,d5	| C14C9A  then the RAM test on every second word
+	move.w	d6,d5	| C14C9A  then the RAM test on every second word: d6 / 2 words, 4 addresses apart, so twice the size found
 	lsr.w	#0x1,d5	| C14C9C
 	subq.w	#0x1,d5	| C14C9E
 	movea.l	a6,a0	| C14CA0
@@ -2896,7 +2896,7 @@ loc_C1554A:
 	jsr	(Card,pc)	| C15568
 	move.b	(BIOS_CRDRESULT-A5_BASE,a5),d0	| C1556C  an error: its message
 	bne.w	CardUtilResultMessage	| C15570
-	jmp	(loc_C1513A,pc)	| C15574  deleted: back to the menu
+	jmp	(loc_C1513A,pc)	| C15574  deleted: back to the list of data names
 | CardUtilUserName [C] menu item 5. FILE USER'S NAME: character grid, A types, END saves through CARD function 6; MAME test build
 CardUtilUserName:
 	jsr	(ReadCardDetect,pc)	| C15578  5. FILE USER'S NAME: a card must be in
@@ -3481,9 +3481,9 @@ CardUtilWriteProtectedText:
 	dc.b	0x00,0x03,0x70,0xEB,0x01,0x08
 	.ascii	"MEMORY CARD WRITE PROTECTED."
 	dc.b	0xFF,0xFF,0x00,0x00
-| MonitorEntry [C] debug monitor, code 0 MONITOR ENTRY: saves d0-a6 at $10FD00, USP, SR and PC of the exception frame, shows the cause and the command menu (MonitorCommandTable); nothing in this release reaches it (exception vectors -> BIOS call slots -> jmp Reset). The exception slots of the AES Development System ROM and the Custom Japanese Hotel ROM point into the monitor (docs/versions.md)
+| MonitorEntry [C] debug monitor, code 0 MONITOR ENTRY (the bus error entry: the development and hotel ROMs point that slot here): saves d0-a6 at $10FD00, USP, SR and PC of the exception frame, shows the cause and the command menu (MonitorCommandTable); nothing in this release reaches it (exception vectors -> BIOS call slots -> jmp Reset). The exception slots of the AES Development System ROM and the Custom Japanese Hotel ROM point into the monitor (docs/versions.md)
 MonitorEntry:
-	clr.w	(MonitorCause).l	| C16198  cause code 0: the monitor called directly
+	clr.w	(MonitorCause).l	| C16198  cause code 0, MONITOR ENTRY: the bus error entry (the development ROM points its bus error slot here)
 	bra.b	loc_C161A8	| C1619E
 | MonitorAddressError [C] debug monitor, code 4 ADDRESS ERROR: also prints the extra words of the bus/address error frame (access address, instruction)
 MonitorAddressError:
@@ -3587,18 +3587,18 @@ loc_C162F8:
 	nop	| C16304
 	nop	| C16306
 	move.w	(REG_VRAMRW).l,(MonitorValue-A5_BASE,a5)	| C16308
-| MonitorCommandSetup [C] in MonitorSpurious: debug monitor command chosen: cursor on its first digit, digit count from MonitorDigitCount, the command line and name drawn
+| MonitorCommandSetup [C] in MonitorSpurious: debug monitor command chosen: cursor on its first digit (MonitorFirstDigit), the command line and name drawn
 MonitorCommandSetup:
-	clr.w	(MonitorDigit-A5_BASE,a5)	| C16310  cursor on the first digit, the digit count of this command
-	move.b	(MonitorDigitCount,pc,d0.w),(MonitorDigitLo-A5_BASE,a5)	| C16314
+	clr.w	(MonitorDigit-A5_BASE,a5)	| C16310  cursor on the first digit of this command (MonitorFirstDigit)
+	move.b	(MonitorFirstDigit,pc,d0.w),(MonitorDigitLo-A5_BASE,a5)	| C16314
 	lsl.w	#0x2,d0	| C1631A
 	movea.l	(BIOS_MESS_POINT-A5_BASE,a5),a0	| C1631C  the command line and the command's name
 	move.l	#MonitorCommandLine,(a0)+	| C16320
 	move.l	(MonitorCommandTexts,pc,d0.w),(a0)+	| C16326
 	move.l	a0,(BIOS_MESS_POINT-A5_BASE,a5)	| C1632A
 	bra.b	MonitorLoop	| C1632E
-| MonitorDigitCount [C] debug monitor: number of editable digits per command
-MonitorDigitCount:
+| MonitorFirstDigit [C] debug monitor: digit under the cursor when a command is chosen (4 4 5 5 0 0 0), written to MonitorDigitLo
+MonitorFirstDigit:
 	dc.b	0x04,0x04,0x05,0x05,0x00,0x00,0x00,0x00
 | MonitorCommandTexts [C] debug monitor: command name pointers (MonitorDisplayMemoryText ..)
 MonitorCommandTexts:
@@ -3677,7 +3677,7 @@ loc_C16400:
 	move.w	(MonitorDigit-A5_BASE,a5),d2	| C1640E  the step of the selected digit
 	lsl.w	#0x2,d2	| C16412
 	move.l	(MonitorAddressSteps,pc,d2.w),d2	| C16414
-	andi.b	#0x1,d3	| C16418  down: subtract
+	andi.b	#0x1,d3	| C16418  up (bit 0): subtract; down: add
 	beq.b	loc_C16420	| C1641C
 	neg.l	d2	| C1641E
 loc_C16420:
@@ -3996,12 +3996,12 @@ MonitorRegisterDigitMoves:
 	dc.b	0x06,0x00,0x00,0x00,0x00,0x00,0x07,0x08,0x09,0x0A,0x0B,0x0C,0x0D,0x00,0x0D,0x00
 	dc.b	0x00,0x00,0x00,0x00,0x00,0x06,0x07,0x08,0x09,0x0A,0x0B,0x0C
 loc_C167F6:
-	move.b	(BIOS_P1REPEAT-A5_BASE,a5),d3	| C167F6  up/down on the name: the previous or next register (19: d0-a7, SR, PC ...)
+	move.b	(BIOS_P1REPEAT-A5_BASE,a5),d3	| C167F6  up/down on the name: the next or previous register (19: d0-d7, a0-a6, SSP, USP, PC, SR)
 	andi.b	#0x3,d3	| C167FA
 	beq.w	loc_C1686C	| C167FE
 	move.w	(MonitorDigit-A5_BASE,a5),d0	| C16802
 	bne.w	loc_C16856	| C16806
-	moveq	#0x1,d1	| C1680A  down: +1, up: -1
+	moveq	#0x1,d1	| C1680A  up (bit 0): +1, down: -1
 	btst.b	#0x0,d3	| C1680C
 	bne.b	loc_C16814	| C16810
 	moveq	#-0x1,d1	| C16812
@@ -4121,7 +4121,7 @@ loc_C16992:
 	clr.l	(a0)+	| C169BE
 	move.l	#0x1F0FF,(a0)+	| C169C0
 	move.w	#0x2002,(a0)+	| C169C6
-	move.l	#0x37068,(a0)+	| C169CA  then three lines of 4 registers from d4, then SR and PC
+	move.l	#0x37068,(a0)+	| C169CA  then three lines of 4 registers from d4 (d4-d7, a0-a3, a4-a6 and SSP), then USP, PC and SR
 	lea.l	(MonitorRegsD4-A5_BASE,a5),a1	| C169D0
 	moveq	#0x2,d7	| C169D4
 loc_C169D6:
@@ -4137,7 +4137,7 @@ loc_C169DC:
 	move.b	#0xFF,-0x1(a0)	| C169F4
 	move.l	#0x50001,(a0)+	| C169FA  command 5: next line
 	dbra	d7,loc_C169D6	| C16A00
-	move.w	#0x7,(a0)+	| C16A04  last line: two longs (SR and PC) and a word
+	move.w	#0x7,(a0)+	| C16A04  last line: two longs (USP and PC) and a word (SR)
 	jsr	(PutHexByte,pc)	| C16A08
 	jsr	(PutHexByte,pc)	| C16A0C
 	jsr	(PutHexByte,pc)	| C16A10

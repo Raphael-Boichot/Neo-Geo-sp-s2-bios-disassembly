@@ -76,7 +76,8 @@ Status checks: `make check` (L0), `tools/stats.py` (L1-L5 counts), `tools/covera
   and returns an `id 0` "dc.w" pseudo-instruction for invalid words: treat it as invalid, not as code.
 - An address read through `x(pc,dN.w)` is a data table: never trace it as code (`$C199FC` was a false entry).
 - `jmp (a6)` at `$C131A8` is a return through a6, used while the RAM (and so the stack) is being tested.
-- The wiki pages disagree on `REG_PALBANK0`/`1`; the register page is followed. Note such conflicts.
+- The wiki pages disagree on `REG_PALBANK0`/`1`; the BOOT error texts of the ROM settle it (BANK0 = `$3A001F`).
+  Note such conflicts, and look for a text in the ROM that decides.
 - A dispatch can have instructions between the table load and the jump (`movea.l tbl(pc,d0.w),a0 ;
   pea (ret,pc) ; jmp (a0)` at `$C1509E`): the tracer looks back 3 instructions for a load into the
   jump register.
@@ -154,7 +155,9 @@ Status checks: `make check` (L0), `tools/stats.py` (L1-L5 counts), `tools/covera
 - Tag claims W (public documentation: NeoGeoDev wiki), C (read in code or seen in an emulator),
   I (inferred), ? (doubt); say what was not checked.
 - Public references only: SNK ROMs (other system ROM versions are fair comparisons), the NeoGeoDev wiki,
-  MAME. Never quote, copy or name third-party replacement BIOSes in this repository.
+  MAME.
+- No disassembly of the UniBIOS in this repository, according to the wishes of its author, Razoola: no
+  code, listing, label or routine comparison taken from it. Naming it is fine.
 - Names come from public documentation or from reading the code: do not invent names for unread routines.
 - Regenerate, rebuild and `make check` before every commit; recompute numbers before quoting them.
 - Never give one percentage for progress: give the level table with the counts from `tools/stats.py`.

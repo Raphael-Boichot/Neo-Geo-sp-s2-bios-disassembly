@@ -18,7 +18,7 @@ In this order (error numbers in the README, Boot errors):
 2. System ROM vectors and board fix layer mapped (`REG_SWPBIOS`, `REG_BRDFIX`); both coin
    lockouts reset (`REG_RESETCL1`, `REG_RESETCL2`).
 3. Work RAM (error 0), backup RAM (1: tested and cleared only when `BackupRamSignature` is not
-   BACKUP RAM OK !, so the settings survive a normal boot), palette banks 1 and 0 (2, 3), video RAM
+   BACKUP RAM OK !, so the settings survive a normal boot), palette banks 0 and 1 (2, 3), video RAM
    (4: `$0000-$7FFF`, then `$8000-$85FF`).
 4. All hard DIP switches on (`REG_DIPSW` = 0): WORK RAM TEST, the work and backup RAM tests in a loop
    until a switch is turned off, then the backup RAM is cleared (`WorkRamTestLoop`).
@@ -28,8 +28,8 @@ In this order (error numbers in the README, Boot errors):
    not summed). It runs only while the bus error slot still holds `jmp Reset`
    (`cmpi.l #Reset,(loc_C00408+2)`): a build whose exception slots point elsewhere, such as at the
    debug monitor, skips it (C for the code; I that this was meant for development builds).
-7. Memory card: CARD function 5 (read a title). Only a 2 KB card that answers $81 (not formatted)
-   is RAM-tested: `$55`, `$AA`, then the address over 2K words at `$800000`, error 7 on a mismatch.
+7. Memory card: CARD function 5 (read a title). Only a card that answers $81 (not formatted)
+   is RAM-tested, whatever its size: `$55`, `$AA`, then the address over 2K words at `$800000`, error 7 on a mismatch.
    A formatted card or no card goes on untouched (C).
 
 A failed test ends in `BootError` (`$C16ADA`), which never returns.

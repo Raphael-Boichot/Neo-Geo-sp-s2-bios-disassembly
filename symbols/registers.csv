@@ -27,7 +27,7 @@ addr,name,tag,note
 3A0009,REG_CRDREGSEL,W,NeoGeoDev wiki Memory mapped registers
 3A000B,REG_BRDFIX,W,NeoGeoDev wiki Memory mapped registers
 3A000D,REG_SRAMLOCK,W,NeoGeoDev wiki Memory mapped registers
-3A000F,REG_PALBANK0,W,NeoGeoDev wiki Memory mapped registers (wiki pages disagree on PALBANK0/1)
+3A000F,REG_PALBANK1,W,"The two addresses are from the NeoGeoDev wiki, whose pages disagree on which is bank 0. SNK settles it: PowerOnTest selects $3A001F and reports COLOR RAM BANK0 ERROR, then $3A000F and BANK1"
 3A0011,REG_SHADOW,W,NeoGeoDev wiki Memory mapped registers
 3A0013,REG_SWPROM,W,NeoGeoDev wiki Memory mapped registers
 3A0015,REG_CRDLOCK1,W,NeoGeoDev wiki Memory mapped registers
@@ -35,7 +35,7 @@ addr,name,tag,note
 3A0019,REG_CRDNORMAL,W,NeoGeoDev wiki Memory mapped registers
 3A001B,REG_CRTFIX,W,NeoGeoDev wiki Memory mapped registers
 3A001D,REG_SRAMUNLOCK,W,NeoGeoDev wiki Memory mapped registers
-3A001F,REG_PALBANK1,W,NeoGeoDev wiki Memory mapped registers (wiki pages disagree on PALBANK0/1)
+3A001F,REG_PALBANK0,W,"The two addresses are from the NeoGeoDev wiki, whose pages disagree on which is bank 0. SNK settles it: PowerOnTest selects $3A001F and reports COLOR RAM BANK0 ERROR, then $3A000F and BANK1"
 3C0000,REG_VRAMADDR,W,NeoGeoDev wiki Memory mapped registers
 3C0002,REG_VRAMRW,W,NeoGeoDev wiki Memory mapped registers
 3C0004,REG_VRAMMOD,W,NeoGeoDev wiki Memory mapped registers

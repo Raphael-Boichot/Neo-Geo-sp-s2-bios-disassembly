@@ -11,7 +11,7 @@ big-endian; `swap` converts in both directions.
 Checksum (as checked at boot, NeoGeoDev wiki "Boot process"): low byte of the
 sum of the 128 bytes $C00000-$C0007F and of every byte $C00082-$C1FFFF must
 equal the byte at $C00080. In SP-S2 the byte at $C00081 holds the same value;
---fix writes both.
+--fix writes both. An image that is not 131,072 bytes long is refused.
 """
 import hashlib
 import sys
@@ -25,6 +25,13 @@ def checksum(native):
     return (sum(native[:0x80]) + sum(native[0x82:])) & 0xFF
 
 
+def load_rom(path):
+    b = open(path, 'rb').read()
+    if len(b) != 0x20000:
+        sys.exit(f'{path}: {len(b)} bytes, a system ROM is 131072')
+    return b
+
+
 def main():
     cmd = sys.argv[1]
     if cmd == 'swap':
@@ -36,7 +43,7 @@ def main():
         print(f'OK    sha1 {h}')
     elif cmd == 'checksum':
         path = sys.argv[2]
-        native = bytearray(swap(open(path, 'rb').read()))
+        native = bytearray(swap(load_rom(path)))
         want = checksum(native)
         print(f'stored ${native[0x80]:02X} ${native[0x81]:02X}, computed ${want:02X}')
         if '--fix' in sys.argv:

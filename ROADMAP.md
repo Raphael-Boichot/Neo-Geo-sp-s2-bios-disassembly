@@ -10,7 +10,7 @@ names and a written reference, steps 1-7) is done; step 8, a custom system ROM, 
 |---|---|
 | L0 rebuild | done: byte-identical, boot checksum `$4D` |
 | L1 every byte typed | done: code 33,046 B, data 21,303 B, free 76,723 B |
-| L2 traced and run | 9,278 instructions traced; 8,259 ran in MAME (89.0 %) over 94 scenarios, 6,563 without the forced ones; nothing ran outside the trace |
+| L2 traced and run | 9,278 instructions traced; 8,259 ran in MAME (89.0 %) over 94 scenarios, 6,563 without the forced ones (5,902 without the hidden-programs test build either); nothing ran outside the trace |
 | L3 names | 604 names (C 573, I 0, W 31), the 0 I and 0 RAM I in `symbols/doubts.csv`; 1,017 automatic labels left, all `loc_` |
 | L4 RAM and registers | done: 274 RAM names over 227 addresses, nothing automatic (160 global names on 160 addresses, 128 scoped rows on 67 addresses; 14 rows reuse a name), no raw operand left, every a4 access proven |
 | L5 editable tree | done: 14 modules, all ROM addresses symbolic, relocation proven in MAME; the board fix ROM `sfix.sfix` rebuilt from 16 tile sheets (`gfx/sfix/`) |
@@ -20,17 +20,18 @@ Coverage and automatic routines by module:
 
 | Module | Ran in MAME | `sub_` left |
 |---|---|---|
-| `test_mode.s` | 90 % (2,061 / 2,294; 219 of the rest is the unreachable `CabinetSettingsOld`) | 0 |
-| `card.s` (card utility, card errors, debug monitor) | 60 % (1,912 / 3,168) | 0 |
+| `test_mode.s` | 90 % (2,063 / 2,295; 219 of the rest is the unreachable `CabinetSettingsOld`) | 0 |
+| `card.s` (card utility, card errors, debug monitor) | 88 % (2,798 / 3,168) | 0 |
 | `boot_error.s` | 86 % (76 / 88, forced) | 0 |
 | `system.s` | 61 % | 0 |
 | `calendar.s` | 98 % | 0 |
 | `video_io.s` | 77 % | 0 |
-| `power_on.s` | 93 % | 0 |
-| `eyecatcher.s` | 96 % | 0 |
+| `power_on.s` | 94 % | 0 |
+| `eyecatcher.s` | 98 % | 0 |
 | `boot.s` | 95 % | 0 |
 | `hardware_test.s` | 90 % | 0 |
 | `how_to_play.s` | 90 % | 0 |
+| `header.s` (vectors, BIOS call table) | 40 % (19 / 48; most slots are exceptions, reserved or never called) | 0 |
 
 ## 1. Test mode coverage (L2): done
 
@@ -111,7 +112,7 @@ Done when: `tools/stats.py` reports 0 automatic `sub_`, `dat_` and `tbl_` (reach
 - [x] Name every work RAM variable used: 274 names over 227 addresses, 0 automatic (2026-11-15); NeoGeoDev wiki names where
       the wiki has one (BIOS RAM locations), screen-scoped names where the BIOS reuses an area
 - [x] Backup RAM map at `$D00000`: every area named ([docs/backup_ram.md](docs/backup_ram.md)); record layouts, defaults, the
-      1M card copy range; unused ranges proven by MAME access logs of 38 runs (`symbols/bram_access.csv`);
+      1M card copy range; unused ranges read or written by no SP-S2 code, and by no game in the MAME access logs of 38 runs (`symbols/bram_access.csv`);
       decoder `tools/bram_dump.py`; games reading DEMO SOUND and the credits directly
 - [x] The 30 backup RAM accesses through a4 that could not be proven: all in the cabinet row handlers
       (both pages), reached through a table after `lea BramA4Base,a4`; proven by reading the callers
@@ -206,11 +207,16 @@ From an outside review of the tools (2026-11-21), each point checked against the
 - [x] Tracer conflicts and speculative entries printed by `tools/stats.py`; `make consistency` fails on a
       conflict or on a speculative entry outside the 16 known ones
 - [x] Licence: the ROM contents (`src/`, `sm1/src/`, `gfx/sfix/`, rebuilt images) are SNK's, not GPL
-- [x] BIOS call scan of every program ROM bank (`tools/scan_bios_calls.py` reads P1 and P2): none of the
-      seven sets with a P2 has a BIOS call reference in it, so the counts of README stand
+- [x] BIOS call scan of every program ROM bank (`tools/scan_bios_calls.py` reads P1 and P2): of the 33
+      sets with a second bank only The Last Blade 2 has BIOS call references in it (docs/games.md)
 - [x] MAME smoke run as a check target: `make smoke` (`tools/smoke_test.py`) runs the four built ROMs
       in MAME and compares six screens (start-up, eyecatcher, Sengoku 2 title and demo, test menu with
       its date masked, hardware test) with the pixel hashes of `tests/smoke.csv`; deterministic over runs
+- [x] Review of 2026-12-21 (code, documents, tools): wrong comments and names corrected (card kinds of the FAT
+      repair routines, palette bank numbers, controller sets, repeat delays, monitor registers), SNK bugs noted
+      (`CardDetect`, the type `$80` card, CREDIT_CHECK for P2); `make source` replaces `src/` only on success and
+      checks its dump; a deleted source stops the build; `make custom` and `make verify`; the coverage totals, the
+      module table and the heading links are checked; `make check` and `make consistency` run on GitHub
 - [ ] Not possible here: checks on a real board (cards, calendar, backup RAM timing), and the cartridge
       link (MAME 0.264 has no HD6301); all behaviour evidence so far is MAME. When a board is available, keep
       its results as a separate layer (e.g. `tests/hardware.csv`: board model and revision, ROM SHA-1s,
@@ -219,7 +225,8 @@ From an outside review of the tools (2026-11-21), each point checked against the
 ## Rules
 
 - Every claim tagged C / I / W / ?; forced runs are said to be forced.
-- `make source && make check && make consistency` before every commit; update this file and the README level
+- `make verify` (rebuild from clean, regenerate the sources, no difference, consistency) before every commit; update this file and the README level
   table together.
 - A coverage run that fails is not kept: rerun it, never edit `coverage/` by hand.
 - Public references only (SNK ROMs, NeoGeoDev wiki, MAME).
+- No disassembly of the UniBIOS here, according to the wishes of its author, Razoola (README).

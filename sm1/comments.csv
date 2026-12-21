@@ -124,7 +124,7 @@ addr,comment
 0CBE,wait for the next command
 0CD7,"the 3 ADPCM-A voices, 9 bytes each, channels 3-5"
 0CEE,the voice plays this sound: clear its repeat record
-0CFD,SoftResetFlag = 1: Init knows it was a soft reset
+0CFD,"SoftResetFlag = 1 (nothing in this ROM reads it, and Init clears it)"
 0D03,"reply 0, acknowledge, restart the program"
 0D2E,"both locked: only command 7, 8 or 9 unlocks"
 0D44,the music locked

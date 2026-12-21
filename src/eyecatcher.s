@@ -70,7 +70,7 @@ loc_C17F0E:
 	move.l	d0,d1	| C17F10
 	move.l	d0,d2	| C17F12
 	move.l	d0,d3	| C17F14
-	move.b	d0,(REG_PALBANK0).l	| C17F16
+	move.b	d0,(REG_PALBANK1).l	| C17F16
 	move.w	#0x7F,d7	| C17F1C
 	lea.l	(0x402000).l,a0	| C17F20
 loc_C17F26:
@@ -79,7 +79,7 @@ loc_C17F26:
 	movem.l	d0-d3,-(a0)	| C17F2E
 	movem.l	d0-d3,-(a0)	| C17F32
 	dbra	d7,loc_C17F26	| C17F36
-	move.b	d0,(REG_PALBANK1).l	| C17F3A
+	move.b	d0,(REG_PALBANK0).l	| C17F3A
 	move.w	#0x7F,d7	| C17F40
 	lea.l	(0x402000).l,a0	| C17F44
 loc_C17F4A:

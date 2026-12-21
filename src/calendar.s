@@ -35,7 +35,7 @@ loc_C12CC6:
 | RtcReadByte [C] reads 8 bits from the calendar chip (bit 7 of REG_STATUS_A), LSB first, into d0; runs at every boot in MAME
 RtcReadByte:
 	moveq	#0x7,d7	| C12CD8  8 bits, low bit first
-| RtcReadBits [C] bit loop of RtcReadByte, entered with d7 = bits - 1: ReadCalendar reads the last 4 bits (weekday) this way
+| RtcReadBits [C] bit loop of RtcReadByte, entered with d7 = bits - 1: ReadCalendar clocks out the last 4 bits this way and does not store them (the weekday came with the month)
 RtcReadBits:
 	move.b	(REG_STATUS_A).l,d2	| C12CDA  data out of the chip: bit 7 of REG_STATUS_A
 	jsr	(RtcClockPulse,pc)	| C12CE0
@@ -250,7 +250,7 @@ loc_C12F2C:
 	move.b	(BIOS_DAY-A5_BASE,a5),d0	| C12F2C
 	jsr	(BcdToBinary,pc)	| C12F30
 	move.b	d0,(CalendarDayBin-A5_BASE,a5)	| C12F34
-	cmp.b	(a1,d3.w),d0	| C12F38  day beyond the month: invalid
+	cmp.b	(a1,d3.w),d0	| C12F38  day beyond the month: invalid. Day 00 is not refused
 	bhi.w	loc_C12F84	| C12F3C
 	moveq	#0x0,d6	| C12F40  d7 = days since January 1st
 	move.l	d6,d7	| C12F42

@@ -823,7 +823,7 @@ loc_C19BC2:
 	clr.w	(ListCursor-A5_BASE,a5)	| C19BD6
 loc_C19BDA:
 	jsr	(ClearFixLayer,pc)	| C19BDA  the list screen
-	move.b	(ListGameCount-A5_BASE,a5),d5	| C19BDE
+	move.b	(ListGameCount-A5_BASE,a5),d5	| C19BDE  the number of games; it is not tested for 0, and the loop below would then draw 256 lines past the end of the message buffer
 	addq.b	#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)	| C19BE2
 	movea.l	(BIOS_MESS_POINT-A5_BASE,a5),a0	| C19BE6
 	move.l	#SoftDipListText,(a0)+	| C19BEA
@@ -1832,7 +1832,7 @@ loc_C1A796:
 	addq.b	#0x2,d5	| C1A7A4
 	move.b	d5,(BookListLineCount-A5_BASE,a5)	| C1A7A6
 	jsr	(ClearFixLayer,pc)	| C1A7AA
-	move.b	(BookListGameCount-A5_BASE,a5),d5	| C1A7AE
+	move.b	(BookListGameCount-A5_BASE,a5),d5	| C1A7AE  the number of games, not tested for 0 (as in the soft DIP list: 256 lines)
 	addq.b	#0x1,(BIOS_MESS_BUSY-A5_BASE,a5)	| C1A7B2
 	movea.l	(BIOS_MESS_POINT-A5_BASE,a5),a0	| C1A7B6
 	move.l	#BookKeepingListText,(a0)+	| C1A7BA  the list's fixed lines first

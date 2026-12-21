@@ -7,29 +7,29 @@ was for. Tags: **C** confirmed: read in the code or seen in MAME, the text says 
 ## The ROMs compared
 
 All 18 other SNK system ROMs of MAME 0.264's `neogeo.zip` (and its AES set), named by MAME's BIOS
-options. `tools/compare_bios.py` traces each one and looks for every named SP-S2 routine (the 306 of 4
-instructions or more named when the table was made; 329 today), ROM addresses masked; `symbols/other_bios_routines.csv` holds the result.
+options. `tools/compare_bios.py` traces each one and looks for every named SP-S2 routine (329 of 4
+instructions or more), ROM addresses masked; `symbols/other_bios_routines.csv` holds the result.
 
 | File | MAME BIOS | Header: type, region | SP-S2 routines identical / changed / not found |
 |---|---|---|---|
-| `sp-e.sp1` | US MVS (Ver. 1) | MVS, US | 293 / 5 / 8 |
-| `sp-u2.sp1` | US MVS (Ver. 2?) | MVS, US | 289 / 7 / 10 |
-| `sp-s.sp1` | Europe MVS (Ver. 1) | MVS, Europe | 280 / 10 / 16 |
-| `sp-s3.sp1` | Asia MV1B | MVS, Europe | 270 / 16 / 20 |
-| `sp1-u4.bin` | US MVS (U4) | MVS, US | 269 / 13 / 24 |
-| `sp1-u3.bin` | US MVS (U3) | MVS, US | 266 / 14 / 26 |
-| `sp1-u2` | US MVS (4 slot, Ver 2) | MVS, US | 265 / 15 / 26 |
-| `sp-j2.sp1` | Japan MVS (Ver. 2) | MVS, Japan | 253 / 35 / 18 |
-| `sp-45.sp1` | Asia NEO-MVH MV1C | MVS, Europe | 250 / 21 / 35 |
-| `sp1.jipan.1024` | Japan MVS (Ver. 1) | MVS, Japan | 237 / 36 / 33 |
-| `sp-j3.sp1` | Japan NEO-MVH MV1C | MVS, Japan | 234 / 36 / 36 |
-| `sp1-j3.bin` | Japan MVS (J3, alt) | MVS, Japan | 233 / 38 / 35 |
-| `vs-bios.rom` | Japan MVS (Ver. 3) | MVS, Japan | 226 / 40 / 40 |
-| `sp-1v1_3db8c.bin` | Custom Japanese Hotel | MVS, Japan | 223 / 47 / 36 |
-| `japan-j3.bin` | Japan MV1B | MVS, Japan | 217 / 41 / 48 |
-| `neo-epo.bin` | AES Asia | AES, Europe | 211 / 7 / 88 |
-| `neo-po.bin` | AES Japan | AES, Japan | 168 / 34 / 104 |
-| `neodebug.bin` | AES Development System ROM | AES, Japan | 160 / 42 / 104 |
+| `sp-e.sp1` | US MVS (Ver. 1) | MVS, US | 316 / 5 / 8 |
+| `sp-u2.sp1` | US MVS (Ver. 2?) | MVS, US | 309 / 10 / 10 |
+| `sp-s.sp1` | Europe MVS (Ver. 1) | MVS, Europe | 303 / 10 / 16 |
+| `sp1-u4.bin` | US MVS (U4) | MVS, US | 292 / 13 / 24 |
+| `sp-s3.sp1` | Asia MV1B | MVS, Europe | 290 / 17 / 22 |
+| `sp1-u3.bin` | US MVS (U3) | MVS, US | 289 / 14 / 26 |
+| `sp1-u2` | US MVS (4 slot, Ver 2) | MVS, US | 285 / 18 / 26 |
+| `sp-j2.sp1` | Japan MVS (Ver. 2) | MVS, Japan | 268 / 39 / 22 |
+| `sp-45.sp1` | Asia NEO-MVH MV1C | MVS, Europe | 267 / 24 / 38 |
+| `sp1.jipan.1024` | Japan MVS (Ver. 1) | MVS, Japan | 252 / 40 / 37 |
+| `sp1-j3.bin` | Japan MVS (J3, alt) | MVS, Japan | 248 / 42 / 39 |
+| `sp-j3.sp1` | Japan NEO-MVH MV1C | MVS, Japan | 247 / 39 / 43 |
+| `vs-bios.rom` | Japan MVS (Ver. 3) | MVS, Japan | 241 / 43 / 45 |
+| `sp-1v1_3db8c.bin` | Custom Japanese Hotel | MVS, Japan | 236 / 51 / 42 |
+| `neo-epo.bin` | AES Asia | AES, Europe | 232 / 7 / 90 |
+| `japan-j3.bin` | Japan MV1B | MVS, Japan | 229 / 44 / 56 |
+| `neo-po.bin` | AES Japan | AES, Japan | 181 / 38 / 110 |
+| `neodebug.bin` | AES Development System ROM | AES, Japan | 173 / 41 / 115 |
 
 How the score is computed (`tools/compare_bios.py`): both ROMs are traced with the same tracer (the
 other one without hints). Each named SP-S2 routine becomes its list of instructions as text, from its

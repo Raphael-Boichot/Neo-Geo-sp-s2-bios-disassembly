@@ -229,7 +229,7 @@ CardErrorFull:
 loc_C13660:
 	move.l	#CardTitleBuffer,(BIOS_CRDPTR-A5_BASE,a5)	| C13660  count the titles on the card: CARD 5 until it fails
 	move.b	#0x5,(BIOS_CRDF-A5_BASE,a5)	| C13668
-	jsr	(Card,pc)	| C1366E
+	jsr	(Card,pc)	| C1366E  CARD writes CardHeaderType ($10FCF4); the calls made below while the fix layer is saved at $10F300-$10FCFF change one byte of it, a tile of column 39 ($74FA) after the message
 	tst.b	(BIOS_CRDRESULT-A5_BASE,a5)	| C13672
 	beq.b	loc_C13660	| C13676
 	move.w	(BIOS_CRDSIZE-A5_BASE,a5),(DataListLast-A5_BASE,a5)	| C13678  the last index (BIOS_CRDSIZE ends at the count)

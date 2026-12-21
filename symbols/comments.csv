@@ -461,7 +461,7 @@ C12696,segments are active low
 C1269E,latch $F7: the slot LED
 C126B4,AES: nothing to do
 C126C2,always taken: the slot LED cycle below never runs
-C126C4,"slot LED cycle (every 4 frames, next slot): skipped here and in 16 other ROMs; a bne, so live, in US U3 and Japan J3 alt"
+C126C4,"slot LED cycle (every 4 frames, next slot): skipped here and in 13 other MVS ROMs; a bne, so live, in US U3 and Japan J3 alt"
 C126EA,the I/O check screen drives the LEDs itself
 C126F8,not during the init pass
 C126FE,a coin counter pulse is on: skip the card save and STOP MODE this frame
@@ -739,6 +739,7 @@ C13588,failed: THIS MEMORY CARD CANNOT BE FORMATTED.
 C13590,formatted: the game's request again
 C1363E,keep the game's whole request
 C13660,count the titles on the card: CARD 5 until it fails
+C1366E,"CARD writes CardHeaderType ($10FCF4); the calls made below while the fix layer is saved at $10F300-$10FCFF change one byte of it, a tile of column 39 ($74FA) after the message"
 C13678,the last index (BIOS_CRDSIZE ends at the count)
 C1368A,900 frames on an MVS
 C13690,a page: MEMORY CARD FULL (and PREVIOUS PAGE after the first)
@@ -1862,6 +1863,7 @@ C19B80,the list at $10F300 (a5): 120 bytes cleared
 C19B98,"one line per slot with a game: slot, index and the 16-byte name"
 C19BCC,game count; plus the cabinet line
 C19BDA,the list screen
+C19BDE,"the number of games; it is not tested for 0, and the loop below would then draw 256 lines past the end of the message buffer"
 C19BF4,"each game line: command 5 (two rows down), then SLOT n and its name"
 C19C42,"each frame: C returns, A opens the line"
 C19C5E,up / down over the lines
@@ -1996,6 +1998,7 @@ C1A77C,"slot number,"
 C1A782,"game index,"
 C1A784,x 16: the game's name in GameNames (16 characters)
 C1A7A0,"games, plus the two cabinet lines"
+C1A7AE,"the number of games, not tested for 0 (as in the soft DIP list: 256 lines)"
 C1A7BA,the list's fixed lines first
 C1A7C0,then pointer 0: inline commands
 C1A7C4,"each game line: SLOT n and its name, one row down"

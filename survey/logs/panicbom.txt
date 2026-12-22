@@ -1,0 +1,32 @@
+Panic Bomber (panicbom), NGH 073
+
+program ROM 073-p1.p1: 524288 bytes, SHA-1 801e0a54b65d7a3500e6cef2d6bba40c6356dc1f
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+panicbom.zip (073-p1.p1): NGH 073, level 2 (HBL) vector $000005B2
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  00053A
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   7  000434 0004C8 004898 004CB8 005180 005506 005B1C
+  SYSTEM_IO          $C0044A:   1  000560
+  CREDIT_CHECK       $C00450:   4  0008A6 0023AC 0023DC 00401E
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   1  00CC8C
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   6  004ED2 005C52 005CD0 005D12 005DF0 005E24
+  CARD_ERROR         $C0046E:   1  005E50
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   2  0004BC 00242E
+  LSP_1ST            $C004C8:   2  0004B6 002434
+  MESS_OUT           $C004CE:   1  00055A
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=0008AC   frames 751-751 x1
+MESS_OUT       ret=000560   frames 751-5999 x5231
+CREDIT_CHECK   ret=004024   frames 760-1499 x24
+CARD           ret=005C58   frames 1500-1500 x1
+CREDIT_CHECK   ret=0023E2   frames 1791-2594 x26

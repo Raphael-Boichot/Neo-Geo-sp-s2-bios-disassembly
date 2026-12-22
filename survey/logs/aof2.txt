@@ -1,0 +1,33 @@
+Art of Fighting 2 (aof2), NGH 056
+
+program ROM 056-p1.p1: 1048576 bytes, SHA-1 ee42f3ca4516226b0088d0303ed28e3ecdabcd71
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+aof2.zip (056-p1.p1): NGH 056, level 2 (HBL) vector $00009056
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  20  000012 000016 00001A 000026 00002A 00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A 00006E 000072 000076 00007A
+  SYSTEM_INT1        $C00438:   1  00007E
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  008544 008C4E 008E08 008E12
+  SYSTEM_IO          $C0044A:   1  008FEA
+  CREDIT_CHECK       $C00450:   2  000900 00091C
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   2  008E42 008E68
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   4  0168C4 0168F8 016D5E 016D6C
+  CARD_ERROR         $C0046E:   1  016D8E
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=008E48   frames 279-279 x1
+READ_CALENDAR  ret=008E6E   frames 750-1204 x2
+CREDIT_CHECK   ret=000906   frames 1025-2549 x14
+CREDIT_CHECK   ret=000922   frames 1025-2549 x14
+CARD           ret=0168CA   frames 1501-1501 x1
+CARD           ret=0168FE   frames 1501-1501 x1

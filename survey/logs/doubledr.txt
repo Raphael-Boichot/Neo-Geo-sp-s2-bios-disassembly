@@ -1,0 +1,29 @@
+Double Dragon (doubledr), NGH 082
+
+program ROM 082-p1.p1: 2097152 bytes, SHA-1 fbb1bd195f5653f7b9c89648649f838eaf83cbe4
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+doubledr.zip (082-p1.p1): NGH 082, level 2 (HBL) vector $00050006
+  ENTRY_RESET        $C00402:   1  100002
+  ExceptionReset     $C00426:  11  10002E 100032 100036 10003E 100042 100046 10004A 10004E 100052 100056 10005A
+  SYSTEM_INT1        $C00438:   1  105F66
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   9  10345C 103462 1035E8 113556 11446E 1155AA 117F5C 118C24 11A924
+  SYSTEM_IO          $C0044A:   1  105FEE
+  CREDIT_CHECK       $C00450:   1  105380
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   1  1193C8
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   3  114798 1147A4 11A29C
+  CARD_ERROR         $C0046E:   2  1147B2 11A2AA
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=005386   frames 755-6000 x5235
+READ_CALENDAR  ret=0193CE   frames 1500-2600 x2

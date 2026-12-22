@@ -1,0 +1,33 @@
+Stakes Winner (stakwin), NGH 088
+
+program ROM 088-p1.p1: 2097152 bytes, SHA-1 95179a4dee61ae88bb5d9fd74af0c56c8c29f5ea
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+stakwin.zip (088-p1.p1): NGH 088, level 2 (HBL) vector $0000057A
+  ENTRY_RESET        $C00402:   1  100002
+  ExceptionReset     $C00426:  11  10002E 100032 100036 10003E 100042 100046 10004A 10004E 100052 100056 10005A
+  SYSTEM_INT1        $C00438:   1  100514
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   5  1003BC 10042C 1004DE 101F5C 11CEDE
+  SYSTEM_IO          $C0044A:   1  100542
+  CREDIT_CHECK       $C00450:   7  10DA8C 10DB7C 10DBCE 114C42 1154EC 1155C6 11561E
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   6  11CC8E 11CCD0 11CE12 11D01E 11D052 11D0FC
+  CARD_ERROR         $C0046E:   1  11D07E
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   3  100420 1004D8 115050
+  LSP_1ST            $C004C8:   3  10041A 1004D2 115056
+  MESS_OUT           $C004CE:   1  10053C
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=014C48   frames 756-756 x1
+MESS_OUT       ret=000542   frames 761-5999 x5109
+CREDIT_CHECK   ret=0154F2   frames 768-1494 x23
+CARD           ret=01D102   frames 1501-1501 x1
+CREDIT_CHECK   ret=015624   frames 1531-5987 x48
+READ_CALENDAR  ret=00AEB4   frames 1880-5662 x3

@@ -64,6 +64,7 @@ Add lines to `tools/hints.txt`, each with the reason in a comment:
 entry     $C1xxxx   ; reached through a RAM pointer set at $C1yyyy
 noreturn  $C1xxxx   ; ends with jmp to the reset code
 longtable $C1xxxx   ; 6 code pointers read by movea.l at $C1yyyy
+operand   $C1xxxx #SystemRomEnd-SystemRomChecksum-2,d7   ; a number that depends on the layout, as an expression
 ```
 
 Then `make source` and `make check`.
@@ -96,13 +97,21 @@ Then `make source` and `make check`.
    next block stays in place; the assembler stops if a block overflows. Put large additions there and
    call them with `jsr (Label).l`. Code can also be inserted in the middle of the main code: everything is
    symbolic, and `tools/relocation_test.py` shows a build where 38,961 bytes moved and everything still
-   runs in MAME (C). The room there is limited: calls written `(Label,pc)` reach 32 KB, so before
-   `Card`, `MessOut`, `TestMenu`, `ReadCalendar` or `BootError` only about 1 KB fits (1,082 bytes measured).
-   Beyond that the assembler stops with "value out of range": make those calls `(Label).l`. Insert nothing
-   before `SystemIdText` (`$C00082`): the checksum loop starts there with a fixed length.
+   runs in MAME (C). There are 14,226 free bytes behind it (`$C1B86E-$C1EFFF`). A call written `(Label,pc)`
+   reaches 32 KB only, so with more than about 1 KB added some calls no longer reach their routine, and
+   GNU as 2.42 says nothing when the routine is too far ahead: it wraps the distance and the BIOS crashes
+   (C: MAME). `make custom` measures every such line, makes the ones that do not reach long in its own copy
+   (`(Label).l`, 2 bytes more each) and prints them; use it, not a bare assembler run. It
+   cannot do that for a table read with `(Table,pc,d0.w)`: insert nothing between such a table and the code
+   that reads it (the build stops and names the line). The boot checksum loops take their range from the
+   labels `SystemRomChecksum` and `SystemRomEnd`, so added code is covered wherever it is. Checked in MAME
+   (C): 14,080 bytes added before `Card`, `MessOut` or `TestMenu`, and 256 before `SystemIdText`: Sengoku 2
+   starts with the same screens as on the original.
 2. Hook it: change a `jmp` in the BIOS call table or a `jsr` in the code to your label. Keep every
    BIOS call slot at its address: games call `$C00402-$C004DA` directly.
-3. `make custom SRC=mysrc` assembles your copy, checks the size (128 KB) and rewrites the checksum bytes
+3. `make custom SRC=mysrc` assembles your copy (`tools/custom_build.py`; `mysrc` itself is never changed),
+   checks the size (128 KB) and that the BIOS call slots and the scale and sine tables are still where games
+   expect them, and rewrites the checksum bytes
    `$C00080/$C00081`, without which the BIOS stops at boot with "SYSTEM ROM ERROR". The result is
    `build/custom/sp-s2.sp1`. (`make fixsum` does the same to `build/sp-s2.sp1`, built from `src/`, and the
    next `make` after a change in `src/` rebuilds it without the fix.)
@@ -162,6 +171,16 @@ player's credit at 1P VS 2P:
 ```
 MAME=/usr/games/mame MAME_ROMS=mame/roms tools/mame_bios_calls.sh fbfrenzy 2100 \
   "1500:Coin 1,1520:Coin 1,1700:1 Player Start,1900:P1 Down,2000:P1 A"
+```
+
+### Game survey (`tools/survey.py`)
+
+`tools/survey.py run FOLDER [SET ...]` scans and runs the games of `survey/games.csv` found as `SET.zip` in
+FOLDER (with `neogeo.zip`) and writes one log per game in `survey/logs/`; `tools/survey.py check` compares
+the logs with the tables of `docs/games.md` (`make consistency` does it too). See `survey/README.md`.
+
+```
+MAME=/usr/games/mame python3 tools/survey.py run mame/roms garou kof98
 ```
 
 ### Smoke test (`make smoke`)

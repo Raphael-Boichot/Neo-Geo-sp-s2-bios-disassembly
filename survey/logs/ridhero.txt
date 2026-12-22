@@ -1,0 +1,28 @@
+Riding Hero (ridhero), NGH 006
+
+program ROM 006-p1.p1: 524288 bytes, SHA-1 34d35b71adb5bd06f4f1b50ffd9c58ab9c440a84
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+ridhero.zip (006-p1.p1): NGH 006, level 2 (HBL) vector $00000B16
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  000A62
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   9  00085C 000D36 000E24 000EE4 0023B0 00AB7E 00ADE4 00AEB8 00CF5E
+  SYSTEM_IO          $C0044A:   1  000B0A
+  CREDIT_CHECK       $C00450:   2  000F32 017B08
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   7  00F7CC 00F7FA 00F8B4 00F8DC 00F91E 00F942 00F95A
+  CARD_ERROR         $C0046E:   3  00F816 00F8EC 00F976
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+LSPCMODE       00D0         frames 2371-6000 x7259

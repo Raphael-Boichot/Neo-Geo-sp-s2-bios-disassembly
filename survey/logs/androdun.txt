@@ -1,0 +1,31 @@
+Andro Dunos (androdun), NGH 049
+
+program ROM 049-p1.p1: 524288 bytes, SHA-1 4dd86c739944696c16c3cdd85935d6dfa9fdc276
+program ROM 049-p2.p2: 524288 bytes, SHA-1 991cf3e3677929b2cc0b2787b0c7b6ad3700f618
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+androdun.zip (049-p1.p1, 049-p2.p2): NGH 049, level 2 (HBL) vector $0000256C
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  21 (P2 0)  000012 000016 00001A 000026 00002A 00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A 00006A 00006E 000072 000076 00007A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  002542
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   6 (P2 0)  000452 000466 001BAE 00229C 00B074 00B5A4
+  SYSTEM_IO          $C0044A:   1 (P2 0)  002558
+  CREDIT_CHECK       $C00450:   2 (P2 0)  000768 0025D8
+  CREDIT_DOWN        $C00456:   1 (P2 0)  000778
+  READ_CALENDAR      $C0045C:   0 (P2 0)  
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   4 (P2 0)  00CBF2 00CDE2 00CE1C 00CE4C
+  CARD_ERROR         $C0046E:   1 (P2 0)  00CE5C
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   0 (P2 0)  
+  LSP_1ST            $C004C8:   0 (P2 0)  
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=0025DE   frames 751-1200 x449
+CARD           ret=00CBF8   frames 1703-1703 x1
+CARD           ret=00CDE8   frames 5384-5384 x1

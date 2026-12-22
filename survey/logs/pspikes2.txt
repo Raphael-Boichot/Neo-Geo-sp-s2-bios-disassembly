@@ -1,0 +1,32 @@
+Power Spikes II (pspikes2), NGH 068
+
+program ROM 068-pg1.p1: 1048576 bytes, SHA-1 2ee51defa1c24c66c63a6498ee542ac26de3cfbb
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+pspikes2.zip (068-pg1.p1): NGH 068, level 2 (HBL) vector $000016A4
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  22  000012 000016 00001A 000026 00002A 00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A 00006A 00006E 000072 000076 00007A 0C0F29
+  SYSTEM_INT1        $C00438:   1  00169C
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   1  000618
+  SYSTEM_IO          $C0044A:   1  001658
+  CREDIT_CHECK       $C00450:   4  000A3A 00EC18 00EC58 00EC8E
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   1  007D3A
+  CARD_ERROR         $C0046E:   1  007D4A
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   2  000900 00E394
+  LSP_1ST            $C004C8:   1  0008FA
+  MESS_OUT           $C004CE:   1  001652
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+LSPCMODE       06F0         frames 748-1500 x3
+CREDIT_CHECK   ret=000A40   frames 753-1200 x89003
+MESS_OUT       ret=001658   frames 753-6000 x5236
+CARD           ret=007D40   frames 1509-1509 x1
+CREDIT_CHECK   ret=00EC94   frames 2032-2578 x7

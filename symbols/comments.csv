@@ -213,7 +213,7 @@ C11926,low VRAM: words $0000-$7FFF
 C11930,high VRAM from $8000: $600 words
 C1193E,"the checksum test, as in PowerOnTest"
 C1194C,checksum of the 128 vector bytes
-C11960,then $C00082-$C1FFFF
+C11960,then $C00082-$C1FFFF: from after the checksum word to the end of the ROM
 C11978,4: the system ROM checksum
 C11984,"the card test, as in PowerOnTest"
 C119A0,"$81: a card is inserted but not formatted, so it can be overwritten"
@@ -260,7 +260,7 @@ C11C10,below 57: calendar error
 C11C18,above 63: calendar error
 C11C20,"bus error slot still jmp Reset: a normal build, run the checksum test"
 C11C2E,checksum of the 128 vector bytes (system ROM vectors mapped at 0)
-C11C42,then SystemIdText ($C00082) to the end of the ROM: the checksum word $C00080 is left out
+C11C42,then from after the checksum word $C00080 (left out) to the end of the ROM
 C11C48,$1FF7E bytes: $C00082-$C1FFFF
 C11C5A,test 6: system ROM checksum
 C11C66,CARD function 5 (read title) to see whether a card is in
@@ -1642,7 +1642,7 @@ C1857C,"P1: mask $CF drops the START/SELECT bits of P3 (4, 5) when no expanded c
 C18584,then P2 from the high words
 C1858E,"mask $3F for P2's pass: drops those of P4 (6, 7)"
 C18596,"a held mahjong key cancels P1 SELECT (bit 1), then P2 SELECT (bit 3)"
-C185AA,BIOS_STATCURNT_RAW / CHANGE_RAW: every bit
+C185AA,BIOS_STATCURNT_RAW / BIOS_STATCHANGE_RAW: every bit
 C185B2,STATCURNT / STATCHANGE: START bits only ($55)
 C185C2,outputs off
 C185CA,the system ROM's own copies of P1 and P2 (joystick form)

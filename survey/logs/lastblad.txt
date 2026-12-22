@@ -1,0 +1,31 @@
+The Last Blade (lastblad), NGH 234
+
+program ROM 234-p1.p1: 1048576 bytes, SHA-1 a3ddabc00feeb54272b145246612ad4632b0e413
+program ROM 234-p2.sp2: 4194304 bytes, SHA-1 1ff31c0b0f4f9ddbedaf4bcf927faaae81892ec7
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+lastblad.zip (234-p1.p1, 234-p2.sp2): NGH 234, level 2 (HBL) vector $00001C20
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  11 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  001B5E
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   7 (P2 0)  001040 0010CE 002522 002528 00254A 006E36 006E56
+  SYSTEM_IO          $C0044A:   1 (P2 0)  001BF8
+  CREDIT_CHECK       $C00450:   3 (P2 0)  001B28 060B76 06F634
+  CREDIT_DOWN        $C00456:   0 (P2 0)  
+  READ_CALENDAR      $C0045C:   0 (P2 0)  
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   7 (P2 0)  03E4AC 03E4D4 0717DE 071822 071848 071880 0718DE
+  CARD_ERROR         $C0046E:   1 (P2 0)  0718A4
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   0 (P2 0)  
+  LSP_1ST            $C004C8:   3 (P2 0)  001108 001290 002200
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=001B2E   frames 975-6000 x5010
+CREDIT_CHECK   ret=06F63A   frames 1101-1462 x5
+CREDIT_CHECK   ret=060B7C   frames 1707-2600 x887

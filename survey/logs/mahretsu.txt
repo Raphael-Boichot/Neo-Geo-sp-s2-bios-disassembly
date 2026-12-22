@@ -1,0 +1,28 @@
+Mahjong Kyoretsuden (mahretsu), NGH 004
+
+program ROM 004-p1.p1: 524288 bytes, SHA-1 64a62ca4c8fb68954e06121399c9402278bd0467
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+mahretsu.zip (004-p1.p1): NGH 004, level 2 (HBL) vector $00003122
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  002EEE
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  000AFA 00EFB8 00F540 00F57E
+  SYSTEM_IO          $C0044A:   1  0030D2
+  CREDIT_CHECK       $C00450:   2  0173EA 0179B4
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   3  0193BA 0193E4 01944C
+  CARD_ERROR         $C0046E:   2  0193F4 01945C
+  HOW_TO_PLAY        $C00474:   1  017B54
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+HOW_TO_PLAY    ret=017B5A   frames 1510-1510 x1

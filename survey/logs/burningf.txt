@@ -1,0 +1,31 @@
+Burning Fight (burningf), NGH 018
+
+program ROM 018-p1.p1: 524288 bytes, SHA-1 df194a4ad2c35e0e18bc053ff9284183444a4666
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+burningf.zip (018-p1.p1): NGH 018, level 2 (HBL) vector $000010BC
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  001032
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   3  011BA4 011CA2 01336C
+  SYSTEM_IO          $C0044A:   1  001088
+  CREDIT_CHECK       $C00450:   2  013E18 013E30
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   6  0136DA 01377C 01379E 01387E 0138C2 0138F8
+  CARD_ERROR         $C0046E:   5  0136F0 0137BC 013894 0138D8 01390E
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   3  0012F2 001BE0 001DEA
+  LSP_1ST            $C004C8:   2  011C12 011E3C
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CARD           ret=0136E0   frames 1503-1503 x1
+CARD_ERROR     ret=0133CA   frames 1503-1503 x1
+CREDIT_CHECK   ret=013E1E   frames 1983-2600 x618
+CREDIT_CHECK   ret=013E36   frames 1983-2600 x618

@@ -1,0 +1,31 @@
+Top Hunter (tophuntr), NGH 046
+
+program ROM 046-p1.p1: 1048576 bytes, SHA-1 9a40a16163193bb506a32bd34f6323b25ec69622
+program ROM 046-p2.sp2: 1048576 bytes, SHA-1 6b4e0af5d4e623f0682f37ff5c69e5b705e20028
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+tophuntr.zip (046-p1.p1, 046-p2.sp2): NGH 046, level 2 (HBL) vector $00000E9C
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  11 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   2 (P2 0)  00007E 000E74
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   5 (P2 0)  000C02 000DE6 00ACB0 00BB3A 043682
+  SYSTEM_IO          $C0044A:   1 (P2 0)  000E88
+  CREDIT_CHECK       $C00450:   6 (P2 0)  0017CC 0017E4 00180C 00182C 00E152 00E186
+  CREDIT_DOWN        $C00456:   0 (P2 0)  
+  READ_CALENDAR      $C0045C:   0 (P2 0)  
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   8 (P2 0)  0024C0 0024FC 002524 002550 002578 00B736 00B90C 00B9B6
+  CARD_ERROR         $C0046E:   1 (P2 0)  00258A
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   1 (P2 0)  0012A4
+  LSP_1ST            $C004C8:   0 (P2 0)  
+  MESS_OUT           $C004CE:   1 (P2 0)  00BA06
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=001812   frames 939-1491 x252
+CREDIT_CHECK   ret=001832   frames 939-1230 x119
+CREDIT_CHECK   ret=00E158   frames 1932-2572 x21

@@ -1,0 +1,32 @@
+Ironclad (prototype) (ironclad), NGH 220
+
+program ROM proto_220-p1.p1: 2097152 bytes, SHA-1 12aaa7d9bd84328d1bf4610e056b5c57d0252537
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+ironclad.zip (proto_220-p1.p1): NGH 220, level 2 (HBL) vector $00011F34
+  ENTRY_RESET        $C00402:   1  100002
+  ExceptionReset     $C00426:  11  10002E 100032 100036 10003E 100042 100046 10004A 10004E 100052 100056 10005A
+  SYSTEM_INT1        $C00438:   1  111B62
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   3  111A9A 11A8D6 11E11A
+  SYSTEM_IO          $C0044A:   1  111B7A
+  CREDIT_CHECK       $C00450:   3  110000 11D43C 11D450
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   1  111A2C
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   4  11DAEA 11DC7A 11E054 11E080
+  CARD_ERROR         $C0046E:   2  11DC8E 11E0A6
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   1  111ED2
+  LSP_1ST            $C004C8:  12  11150A 11A450 11A554 11A646 11A7DE 11D29A 11D4F6 11D7F6 11DB0E 11DE8C 11E99E 11F19C
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=011A32   frames 281-281 x1
+CREDIT_CHECK   ret=01D442   frames 1206-1499 x589
+CREDIT_CHECK   ret=01D456   frames 1206-1499 x589
+CREDIT_CHECK   ret=010006   frames 1503-6000 x3232
+CARD           ret=01DAF0   frames 1702-1702 x1

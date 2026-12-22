@@ -1,0 +1,29 @@
+Top Player's Golf (tpgolf), NGH 003
+
+program ROM 003-p1.p1: 524288 bytes, SHA-1 3f7bdf5e2964e921fe1dd87c51a79a1a501fc73f
+program ROM 003-p2.p2: 524288 bytes, SHA-1 1604c889592c9610668bff296de48a0d6906156d
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+tpgolf.zip (003-p1.p1, 003-p2.p2): NGH 003, level 2 (HBL) vector $000011EC
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  11 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  001134
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   6 (P2 0)  001044 00B472 00B4F0 00B5B8 00BACC 00E5AE
+  SYSTEM_IO          $C0044A:   1 (P2 0)  00119C
+  CREDIT_CHECK       $C00450:   2 (P2 0)  001796 00B8AA
+  CREDIT_DOWN        $C00456:   1 (P2 0)  0018A6
+  READ_CALENDAR      $C0045C:   0 (P2 0)  
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:  10 (P2 0)  001966 001990 001A32 001A5C 001AA6 001ACA 001AE2 001B18 001B3C 001B52
+  CARD_ERROR         $C0046E:   4 (P2 0)  0019A0 001A6C 001AF2 001B62
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   0 (P2 0)  
+  LSP_1ST            $C004C8:   0 (P2 0)  
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+LSPCMODE       0F50         frames 3959-4131 x170

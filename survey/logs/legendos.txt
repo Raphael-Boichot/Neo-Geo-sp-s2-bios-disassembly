@@ -1,0 +1,28 @@
+Legend of Success Joe (legendos), NGH 029
+
+program ROM 029-p1.p1: 524288 bytes, SHA-1 9bff7bf9fdcf81a0a6c4ce3e196097d4f05e67b6
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+legendos.zip (029-p1.p1): NGH 029, level 2 (HBL) vector $00000202
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  00155A
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  000300 000346 0003D2 000726
+  SYSTEM_IO          $C0044A:   1  00162C
+  CREDIT_CHECK       $C00450:   0  
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:  10  00F78E 00F8CA 00F95E 00FA74 00FACA 07F774 07F8B0 07F944 07FA5A 07FAB0
+  CARD_ERROR         $C0046E:   6  00FB6E 00FB88 00FBA2 07FB54 07FB6E 07FB88
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CARD           ret=00F794   frames 1770-1770 x1

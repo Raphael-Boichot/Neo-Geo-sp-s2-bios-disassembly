@@ -261,8 +261,8 @@ loc_C11954:
 	move.b	d0,(REG_WATCHDOG).l	| C11954
 	add.b	(a0)+,d0	| C1195A
 	dbra	d7,loc_C11954	| C1195C
-	lea.l	(SystemIdText).l,a0	| C11960  then $C00082-$C1FFFF
-	move.l	#0x1FF7E,d7	| C11966
+	lea.l	(SystemRomChecksum+2).l,a0	| C11960  then $C00082-$C1FFFF: from after the checksum word to the end of the ROM
+	move.l	#SystemRomEnd-SystemRomChecksum-2,d7	| C11966
 loc_C1196C:
 	move.b	d0,(REG_WATCHDOG).l	| C1196C
 	add.b	(a0)+,d0	| C11972

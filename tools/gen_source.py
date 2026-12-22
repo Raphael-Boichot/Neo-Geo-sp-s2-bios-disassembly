@@ -70,6 +70,9 @@ def ram_kind(v):
     return None
 
 
+ROM_END = 'SystemRomEnd'     # label after the last byte: the end of the checksummed area
+
+
 class Gen:
     def __init__(self, rom, t):
         self.rom = rom
@@ -203,6 +206,8 @@ class Gen:
         self.cur_addr = ins.address
         mn, op = ins.mnemonic, ins.op_str
         t = self.t
+        if ins.address in t.hints.get('operand', {}):    # written by hand in tools/hints.txt
+            return f"{mn}\t{t.hints['operand'][ins.address]}"
         if ins.operands and ins.operands[-1].type == T.m.M68K_OP_BR_DISP:
             tgt = t.branch_target(ins)
             op = re.sub(r'\$[0-9a-f]+$', self.ref(tgt), op)
@@ -354,6 +359,7 @@ class Gen:
                     self.comments_used.add(addr)
                 L.extend(lines)
             off = end
+        L.append(f'{ROM_END}:')
         return '\n'.join(L) + '\n'
 
 

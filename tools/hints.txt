@@ -4,6 +4,13 @@
 ;   longtable ADDR   table of 32-bit code pointers
 ;   number ADDR      a long in data that only looks like a ROM pointer
 ;   a4 ADDR          a4 = $D08000 (backup RAM base) on entry, proven by reading the callers
+;   operand ADDR X   the operands of that instruction, written X in the source (no spaces): for a number
+;                    that depends on the layout; the rebuild check proves that X gives the same bytes
+; the two checksum loops: start and length follow the labels, so that inserted code stays covered
+operand   $C11C42 (SystemRomChecksum+2).l,a0
+operand   $C11C48 #SystemRomEnd-SystemRomChecksum-2,d7
+operand   $C11960 (SystemRomChecksum+2).l,a0
+operand   $C11966 #SystemRomEnd-SystemRomChecksum-2,d7
 ; Unreferenced controller test + memory card utility ($C14EA2-$C16AA9): nothing in the
 ; ROM points into this block (checked: no reference, no long pointer). Traced so it reads as code.
 longtable $C15642   ; 5 code pointers inside the card utility

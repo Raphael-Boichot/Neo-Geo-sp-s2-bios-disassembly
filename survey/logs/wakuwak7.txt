@@ -1,0 +1,31 @@
+Waku Waku 7 (wakuwak7), NGH 225
+
+program ROM 225-p1.p1: 1048576 bytes, SHA-1 bdffd72ff705fc6b085a4026217bac1c4bc93163
+program ROM 225-p2.sp2: 2097152 bytes, SHA-1 739d9a8fc2da34381654d9e291141eacc210ae5c
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+wakuwak7.zip (225-p1.p1, 225-p2.sp2): NGH 225, level 2 (HBL) vector $00001878
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  16 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A 00006A 00006E 000072 000076 00007A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  00182C
+  SYSTEM_INT2        $C0043E:   1 (P2 0)  001872
+  SYSTEM_RETURN      $C00444:   2 (P2 0)  0017CC 0017F8
+  SYSTEM_IO          $C0044A:   1 (P2 0)  001860
+  CREDIT_CHECK       $C00450:   1 (P2 0)  03D866
+  CREDIT_DOWN        $C00456:   0 (P2 0)  
+  READ_CALENDAR      $C0045C:   1 (P2 0)  0483A2
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   1 (P2 0)  04899C
+  CARD_ERROR         $C0046E:   1 (P2 0)  0489AC
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   0 (P2 0)  
+  LSP_1ST            $C004C8:   0 (P2 0)  
+  MESS_OUT           $C004CE:   1 (P2 0)  00185A
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+MESS_OUT       ret=001860   frames 749-6000 x5249
+CREDIT_CHECK   ret=03D86C   frames 1101-2600 x1491
+CARD           ret=0489A2   frames 1701-1701 x1

@@ -1,0 +1,30 @@
+Ninja Commando (ncommand), NGH 050
+
+program ROM 050-p1.p1: 1048576 bytes, SHA-1 43311a7ca14a14dcd4a99d8576a12e897b078643
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+ncommand.zip (050-p1.p1): NGH 050, level 2 (HBL) vector $0010EF40
+  ENTRY_RESET        $C00402:   1  00A066
+  ExceptionReset     $C00426:  21  000012 000016 00001A 00001E 000022 000026 00002A 00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A 00006E 000072 000076
+  SYSTEM_INT1        $C00438:   1  00A078
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  0103D0 015016 015022 026342
+  SYSTEM_IO          $C0044A:   4  00A0BA 011B0C 011B60 011BFC
+  CREDIT_CHECK       $C00450:   1  0108E4
+  CREDIT_DOWN        $C00456:   1  0108F0
+  READ_CALENDAR      $C0045C:   1  0108FC
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   1  010908
+  CARD_ERROR         $C0046E:   1  010914
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=010902   frames 280-1203 x3
+CARD           ret=01090E   frames 1522-1522 x1
+CREDIT_CHECK   ret=0108EA   frames 1718-1919 x77

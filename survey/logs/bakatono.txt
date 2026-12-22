@@ -1,0 +1,30 @@
+Bakatonosama Mahjong Manyuki (bakatono), NGH 036
+
+program ROM 036-p1.p1: 524288 bytes, SHA-1 6c50cc452971c46c763ae0b2def95792671a1798
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+bakatono.zip (036-p1.p1): NGH 036, level 2 (HBL) vector $00C00426
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  17  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A 000066 00006A 00006E 000072 000076 00007A
+  SYSTEM_INT1        $C00438:   1  0005DA
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   5  000514 000528 00053A 00060A 0010DC
+  SYSTEM_IO          $C0044A:   2  0005FE 001004
+  CREDIT_CHECK       $C00450:   1  001014
+  CREDIT_DOWN        $C00456:   1  001024
+  READ_CALENDAR      $C0045C:   1  001034
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   1  001074
+  CARD_ERROR         $C0046E:   1  001084
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   1  001044
+  LSP_1ST            $C004C8:   1  001054
+  MESS_OUT           $C004CE:   2  0005F8 001064
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+MESS_OUT       ret=0005FE   frames 751-5999 x5246
+CREDIT_CHECK   ret=00101A   frames 841-3063 x73
+CARD           ret=00107A   frames 3163-3163 x1

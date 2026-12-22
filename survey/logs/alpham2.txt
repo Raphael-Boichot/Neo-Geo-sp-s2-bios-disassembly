@@ -1,0 +1,31 @@
+Alpha Mission II (alpham2), NGH 007
+
+program ROM 007-p1.p1: 524288 bytes, SHA-1 8afbf995989f47ad93fea1f31a884afc7228b53a
+program ROM 007-p2.p2: 131072 bytes, SHA-1 65d3416dcd96663bc4e7cefe90ecb7c1eafb2dda
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+alpham2.zip (007-p1.p1, 007-p2.p2): NGH 007, level 2 (HBL) vector $000009A2
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  11 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  000902
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   4 (P2 0)  00046A 000488 000FF8 00291A
+  SYSTEM_IO          $C0044A:   1 (P2 0)  000960
+  CREDIT_CHECK       $C00450:   4 (P2 0)  0127A4 0128C4 0212B6 0213A4
+  CREDIT_DOWN        $C00456:   0 (P2 0)  
+  READ_CALENDAR      $C0045C:   0 (P2 0)  
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   4 (P2 0)  039D10 03A186 03A1E2 03A250
+  CARD_ERROR         $C0046E:   2 (P2 0)  039D22 03A1F2
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   0 (P2 0)  
+  LSP_1ST            $C004C8:   6 (P2 0)  00103A 0010FC 001200 0013BA 032796 032F24
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=0212BC   frames 1177-5975 x623
+CARD           ret=03A256   frames 1707-1707 x1
+CREDIT_CHECK   ret=0128CA   frames 1714-2576 x447

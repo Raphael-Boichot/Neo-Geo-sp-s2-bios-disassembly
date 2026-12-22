@@ -99,8 +99,8 @@ loc_C11C36:
 	move.b	d0,(REG_WATCHDOG).l	| C11C36
 	add.b	(a0)+,d0	| C11C3C
 	dbra	d7,loc_C11C36	| C11C3E
-	lea.l	(SystemIdText).l,a0	| C11C42  then SystemIdText ($C00082) to the end of the ROM: the checksum word $C00080 is left out
-	move.l	#0x1FF7E,d7	| C11C48  $1FF7E bytes: $C00082-$C1FFFF
+	lea.l	(SystemRomChecksum+2).l,a0	| C11C42  then from after the checksum word $C00080 (left out) to the end of the ROM
+	move.l	#SystemRomEnd-SystemRomChecksum-2,d7	| C11C48  $1FF7E bytes: $C00082-$C1FFFF
 loc_C11C4E:
 	move.b	d0,(REG_WATCHDOG).l	| C11C4E
 	add.b	(a0)+,d0	| C11C54

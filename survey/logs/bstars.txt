@@ -1,0 +1,28 @@
+Baseball Stars Professional (bstars), NGH 002
+
+program ROM 002-pg.p1: 524288 bytes, SHA-1 4cea9f29ad67288c3eccfa4cf961ee9782e49165
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+bstars.zip (002-pg.p1): NGH 002, level 2 (HBL) vector $00001F7C
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  001DC2
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   6  00120E 00A966 010084 01B158 01B262 01C4AE
+  SYSTEM_IO          $C0044A:   1  001F6C
+  CREDIT_CHECK       $C00450:   3  00105A 00A468 01B06C
+  CREDIT_DOWN        $C00456:   1  00A46E
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   7  01B7F8 01B972 01B9A2 01B9D0 01BA10 01BA56 01BAA6
+  CARD_ERROR         $C0046E:   1  01BBD4
+  HOW_TO_PLAY        $C00474:   1  01BCC0
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+HOW_TO_PLAY    ret=01BCC6   frames 1505-1505 x1

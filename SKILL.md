@@ -67,6 +67,9 @@ Status checks: `make check` (L0), `tools/stats.py` (L1-L5 counts), `tools/covera
 
 ## Pitfalls (all hit once)
 
+- GNU as 2.42 wraps `jsr (Label,pc)`, `bsr.w` ... silently when the label is more than 32 KB ahead (it only
+  reports the ones behind): build changed sources with `make custom`, which measures them
+  (`tools/custom_build.py`), and compare screens in MAME.
 - GNU as optimises silently: `move.l #imm,dN` becomes `moveq` when it fits. Such lines stay as `dc.w`
   with the instruction in a comment (2 in SP-S2). Check every new tool for this kind of rewrite.
 - After a size change, every later absolute target moves, and the first byte that differs is in an earlier

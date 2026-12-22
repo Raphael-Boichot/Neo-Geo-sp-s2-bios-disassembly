@@ -1,0 +1,30 @@
+Chibi Maruko-chan Deluxe Quiz (marukodq), NGH 206
+
+program ROM 206-p1.p1: 1048576 bytes, SHA-1 bffff0d17e587e67672227e60c0ebd3f3a7193e6
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+marukodq.zip (206-p1.p1): NGH 206, level 2 (HBL) vector $00000340
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  000464
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  00035A 00036E 005358 005622
+  SYSTEM_IO          $C0044A:   1  00048E
+  CREDIT_CHECK       $C00450:   2  000B32 004032
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   1  000562
+  CARD_ERROR         $C0046E:   1  05FC44
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   5  000584 00263A 04190A 04291C 0430D8
+  LSP_1ST            $C004C8:   2  00058A 0014A2
+  MESS_OUT           $C004CE:   1  0006CA
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+MESS_OUT       ret=0006D0   frames 760-5999 x5055
+CREDIT_CHECK   ret=000B38   frames 770-1499 x596
+CARD           ret=000568   frames 1701-1701 x1

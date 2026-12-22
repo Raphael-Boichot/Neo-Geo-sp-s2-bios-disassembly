@@ -1,0 +1,32 @@
+Samurai Shodown III (samsho3), NGH 087
+
+program ROM 087-epr.ep1: 524288 bytes, SHA-1 79da99fa50a639fce9d1266699b5e53c9ac55642
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+samsho3.zip (087-epr.ep1): NGH 087, level 2 (HBL) vector $00000E26
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  13  00002E 000032 000036 00003A 00003E 000042 000046 00004A 00004E 000052 000056 00005A 000192
+  SYSTEM_INT1        $C00438:   1  00007E
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   3  0006EC 0007F0 00080A
+  SYSTEM_IO          $C0044A:   1  000DF8
+  CREDIT_CHECK       $C00450:   4  0032DE 00454E 004E70 01D54C
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   1  010D8E
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   6  01DA66 01DB06 01DB2C 01DB56 01F59C 01F782
+  CARD_ERROR         $C0046E:   1  01DB6E
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   5  001AC0 001CC4 006DC6 011058 0114BE
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=0032E4   frames 1208-1499 x293
+CARD           ret=01DA6C   frames 1510-1510 x1
+LSPCMODE       0790         frames 2237-2416 x212
+CREDIT_CHECK   ret=01D552   frames 2268-2588 x6
+LSPCMODE       0390         frames 4880-4937 x92

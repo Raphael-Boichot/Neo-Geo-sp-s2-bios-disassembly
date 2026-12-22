@@ -1,0 +1,28 @@
+2020 Super Baseball (2020bb), NGH 030
+
+program ROM 030-p1.p1: 524288 bytes, SHA-1 47ba421d14d05b965a8d44e7475b227a208e5a07
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+2020bb.zip (030-p1.p1): NGH 030, level 2 (HBL) vector $00000998
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  0008E2
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   6  0009FA 000B20 000E8A 001060 001982 00A772
+  SYSTEM_IO          $C0044A:   1  0008F6
+  CREDIT_CHECK       $C00450:   4  000880 008DD0 00DD42 014632
+  CREDIT_DOWN        $C00456:   1  014638
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   2  00C03A 00C0A4
+  CARD_ERROR         $C0046E:   1  00C0B6
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   1  000B52
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=00DD48   frames 766-1488 x358

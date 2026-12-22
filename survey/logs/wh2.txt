@@ -1,0 +1,36 @@
+World Heroes 2 (wh2), NGH 057
+
+program ROM 057-p1.p1: 2097152 bytes, SHA-1 ff8d5ccb0dd22c523902bb3db3c645583a335056
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+wh2.zip (057-p1.p1): NGH 057, level 2 (HBL) vector $0010EA00
+  ENTRY_RESET        $C00402:   1  000094
+  ExceptionReset     $C00426:  21  100012 100016 10001A 10001E 100022 100026 10002A 10002E 100032 100036 10003E 100042 100046 10004A 10004E 100052 100056 10005A 10006E 100072 100076
+  SYSTEM_INT1        $C00438:   1  0000A4
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   1  004D12
+  SYSTEM_IO          $C0044A:   4  0000E8 006280 0062CA 00639C
+  CREDIT_CHECK       $C00450:   1  00507E
+  CREDIT_DOWN        $C00456:   1  00508A
+  READ_CALENDAR      $C0045C:   1  005096
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   1  0050A2
+  CARD_ERROR         $C0046E:   1  0050AE
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=20509C   frames 280-1203 x3
+CREDIT_CHECK   ret=205084   frames 762-2597 x821
+CARD           ret=2050A8   frames 1512-1512 x2
+LSPCMODE       0AB0         frames 2080-2698 x604
+LSPCMODE       0A90         frames 2081-2698 x606
+LSPCMODE       0590         frames 2602-2685 x20
+LSPCMODE       05B0         frames 2602-2685 x16
+LSPCMODE       06B0         frames 3040-5999 x2961
+LSPCMODE       0690         frames 3041-5999 x2959

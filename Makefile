@@ -56,16 +56,14 @@ check: build/sp-s2.sp1 build/sfix.sfix build/000-lo.lo build/sm1.sm1
 
 # rewrite the boot checksum of a modified build
 fixsum: build/sp-s2.sp1
+	$(PY) tools/custom_build.py --check src
 	$(PY) tools/romtool.py checksum $< --fix
 
-# a modified BIOS: make custom SRC=mysrc -> build/custom/sp-s2.sp1, size checked, checksum rewritten
+# a modified BIOS: make custom SRC=mysrc -> build/custom/sp-s2.sp1; calls pushed out of reach are made
+# long in a copy, size and BIOS call slots checked, checksum rewritten
 custom:
 	@mkdir -p build/custom
-	@rm -f build/custom/sp-s2.*
-	$(AS) -I $(SRC) -al=build/custom/sp-s2.lst -o build/custom/sp-s2.o $(SRC)/sp-s2.s
-	$(LD) -o build/custom/sp-s2.bin build/custom/sp-s2.o
-	$(PY) tools/romtool.py swap build/custom/sp-s2.bin build/custom/sp-s2.sp1
-	$(PY) tools/romtool.py checksum build/custom/sp-s2.sp1 --fix
+	$(PY) tools/custom_build.py $(SRC) build/custom
 
 # before a commit: everything rebuilt from clean, the sources regenerated from the dumps in roms/
 # without a difference (against the files as they were before), consistency

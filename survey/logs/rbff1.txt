@@ -1,0 +1,29 @@
+Real Bout Fatal Fury (rbff1), NGH 095
+
+program ROM 095-p1.p1: 1048576 bytes, SHA-1 03aa9f6bab6aee685d1b57a52823797704eea845
+program ROM 095-p2.sp2: 2097152 bytes, SHA-1 44d6ac6c0ca697a6f367dcfd809b1e1771cb0635
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+rbff1.zip (095-p1.p1, 095-p2.sp2): NGH 095, level 2 (HBL) vector $00001104
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  11 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   2 (P2 0)  00100A 00DEB0
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   4 (P2 0)  007EEA 007F6A 009768 00B582
+  SYSTEM_IO          $C0044A:   1 (P2 0)  001038
+  CREDIT_CHECK       $C00450:   1 (P2 0)  008D86
+  CREDIT_DOWN        $C00456:   0 (P2 0)  
+  READ_CALENDAR      $C0045C:   0 (P2 0)  
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   5 (P2 0)  001578 0015A8 0015E4 00163E 00168A
+  CARD_ERROR         $C0046E:   1 (P2 0)  001600
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   0 (P2 0)  
+  LSP_1ST            $C004C8:   0 (P2 0)  
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=008D8C   frames 999-5999 x4992

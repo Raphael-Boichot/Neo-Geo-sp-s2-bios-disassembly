@@ -3,14 +3,17 @@
 
 1. symbol files: parse, unique names and addresses, valid tags, scoped ranges
 2. doubts.csv: every row names an existing I or ? entry, every I entry has a row
-3. sources: every label of symbols/rom_names.csv is in src/, every sm1 name in sm1/src/sm1.asm;
+3. sources: every label of symbols/rom_names.csv is in src/, every sm1 name in sm1/src/sm1.asm; every
+   register and header name in src/neogeo.inc at its address; every row of symbols/comments.csv on its line;
    symbols/bram_access.csv covers the backup RAM in order with known names and routines
 4. documents: relative links, images and #anchors exist; one definition of the C tag; `Name` (`$addr`) pairs agree with the symbol files;
-   backticked CamelCase names exist in a symbol file; the access table of docs/backup_ram.md matches
+   backticked CamelCase names exist in a symbol file, and so does every BIOS call, register and system
+   variable name (CREDIT_CHECK, REG_SOUND, BIOS_USER_MODE), also in the notes of the symbol files; the access table of docs/backup_ram.md matches
    symbols/bram_access.csv
 5. counts stated in README.md, ROADMAP.md and docs/ against the symbol files, src/ram.inc, the
    scenario lists and coverage/ (with roms/sp-s2.sp1: the coverage totals and the module table too); regions.csv tags against rom_names.csv; stale module descriptions
-6. tools (and the boot checksum tool rejects a bad byte at $80 or $81): every Python file compiles, every shell script parses; the tracer finds no overlapping
+6. game survey: every log of survey/logs/ agrees with the tables of docs/games.md (tools/survey.py)
+7. tools (and the boot checksum tool rejects a bad byte at $80 or $81): every Python file compiles, every shell script parses; the tracer finds no overlapping
    instructions and no speculative entry outside the known list (when roms/sp-s2.sp1 is present)
 
 Prints one line per problem and a summary; exit code 1 when a problem was found.
@@ -44,6 +47,7 @@ ram = rows('symbols/ram.csv')
 scoped = rows('symbols/ram_scoped.csv')
 hdr = rows('symbols/cart_header.csv')
 sm1 = rows('sm1/names.csv')
+regs, aliases = rows('symbols/registers.csv'), rows('symbols/register_aliases.csv')
 TAGS = {'C', 'I', 'W', '?'}
 for name, data in (('rom_names', rom), ('ram', ram), ('cart_header', hdr), ('sm1/names', sm1)):
     seen_n, seen_a = {}, {}
@@ -114,6 +118,18 @@ equs = set(re.findall(r'\.equ\s+([A-Za-z_][A-Za-z0-9_]*)', src_text))
 for r in rom:
     if r['name'] not in labels and r['name'] not in equs:
         bad(f'rom_names: {r["name"]} ({r["addr"]}) is not a label in src/')
+inc_equ = {n: int(v, 16) for n, v in re.findall(r'^\s*\.equ\s+(\w+),\s*(0x[0-9A-Fa-f]+)',
+                                               open('src/neogeo.inc').read(), re.M)}
+for r in regs + aliases + hdr:
+    if inc_equ.get(r['name']) != int(r['addr'], 16):
+        bad(f'src/neogeo.inc: {r["name"]} should be ${r["addr"]} (make source not run since the symbol files changed?)')
+for n in sorted(set(inc_equ) - {r['name'] for r in regs + aliases + hdr} - {'A5_BASE', 'A4_BASE'}):
+    bad(f'src/neogeo.inc: {n} is in no symbol file')
+# the comment of an address stands after it: "| C11C48  text" on an instruction or the first line of a data block
+noted = dict(re.findall(r'\| ([0-9A-F]{6})(?:: [^\n]*?)?  (.*)$', src_text, re.M))
+for r in rows('symbols/comments.csv'):
+    if not noted.get(r['addr'], '').endswith(r['comment']):
+        bad(f'comments.csv: the comment of {r["addr"]} is not in src/ (run make source)')
 for r in ram + scoped:
     if r['name'] not in src_text:
         bad(f'{"ram" if r in ram else "ram_scoped"}: {r["name"]} never used in src/')
@@ -139,7 +155,7 @@ for r in sm1:
 print('4. documents')
 docs = ['README.md', 'ROADMAP.md', 'HOWTO.md', 'SKILL.md'] + sorted(glob.glob('docs/*.md'))
 addr_of = {}
-for r in rom + ram + hdr:
+for r in rom + ram + hdr + regs + aliases:
     addr_of.setdefault(r['name'], set()).add(int(r['addr'], 16))
 for r in scoped:
     addr_of.setdefault(r['name'], set()).add(int(r['addr'], 16))
@@ -154,6 +170,24 @@ known |= labels | equs
 # former names quoted where a rename is recorded
 known |= {'TestCodeNumberCard', 'MvsLedUpdate', 'SelectSlot'}
 known |= {'NqNq'}  # tile data that looked like text (SKILL.md)
+# UPPER_SNAKE names: BIOS calls, registers, system variables. The other words of that form are the
+# environment variables and constants of the tools, and the wiki's names of the game's own entry points
+UPPER = re.compile(r'(?<![\w$./-])[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+(?!\w)')
+SYSTEM_NAME = re.compile(r'(REG|BIOS|CART|SYSTEM)_')
+tool_words = {w for p in glob.glob('tools/*') if os.path.isfile(p) for w in UPPER.findall(open(p).read())
+              if not SYSTEM_NAME.match(w)}
+tool_words |= {'PLAYER_START', 'DEMO_END', 'COIN_SOUND'}
+
+
+def check_names(where, text):
+    for w in sorted(set(UPPER.findall(text)) - known - tool_words):
+        bad(f'{where}: {w} is not a known BIOS call, register or variable name')
+
+
+for f in ('rom_names', 'ram', 'ram_scoped', 'registers', 'register_aliases', 'cart_header', 'comments',
+          'doubts', 'regions', 'modules', 'bram_access'):
+    check_names(f'symbols/{f}.csv', open(f'symbols/{f}.csv').read())
+check_names('tools/hints.txt', open('tools/hints.txt').read())
 
 
 def anchors(path):
@@ -175,6 +209,7 @@ def anchors(path):
 
 for doc in docs:
     text = open(doc).read()
+    check_names(doc, text)
     for m in re.finditer(r'\]\(([^)#\s]*)#([^)\s]+)\)', text):
         if re.match(r'[a-z]+://', m.group(1)):
             continue
@@ -281,7 +316,12 @@ if not re.search(rf'the {ri} I and {ram_i} RAM I in `symbols/doubts.csv`', open(
 if len(doubts) != ri + ram_i + sum(1 for r in rom + ram + scoped if r['tag'] == '?'):
     bad(f'doubts.csv: {len(doubts)} rows for {ri} + {ram_i} I names')
 
-print('6. tools')
+print('6. game survey')
+import survey  # noqa: E402
+for msg in survey.check():
+    bad(msg)
+
+print('7. tools')
 import tempfile
 tmp = tempfile.mkdtemp()
 for p in sorted(glob.glob('tools/*.py')):

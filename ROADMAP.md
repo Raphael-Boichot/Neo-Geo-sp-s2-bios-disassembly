@@ -217,6 +217,12 @@ From an outside review of the tools (2026-11-21), each point checked against the
       (`CardDetect`, the type `$80` card, CREDIT_CHECK for P2); `make source` replaces `src/` only on success and
       checks its dump; a deleted source stops the build; `make custom` and `make verify`; the coverage totals, the
       module table and the heading links are checked; `make check` and `make consistency` run on GitHub
+- [x] The four findings left open by that review: the boot checksum loops take start and length from labels
+      (`operand` hints); `make custom` finds and lengthens the calls that no longer reach (GNU as wraps a forward
+      `(Label,pc)` beyond 32 KB without a word); `make consistency` checks every BIOS call, register and
+      variable name in the documents and notes, `src/neogeo.inc` and the line comments; the game survey was run
+      again and its logs are in `survey/logs/`
+- [ ] The survey logs of the sets marked `missing` in `survey/games.csv`: their game sets were not at hand
 - [ ] Not possible here: checks on a real board (cards, calendar, backup RAM timing), and the cartridge
       link (MAME 0.264 has no HD6301); all behaviour evidence so far is MAME. When a board is available, keep
       its results as a separate layer (e.g. `tests/hardware.csv`: board model and revision, ROM SHA-1s,

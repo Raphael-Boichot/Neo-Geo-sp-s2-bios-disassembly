@@ -1,0 +1,28 @@
+Ragnagard (ragnagrd), NGH 218
+
+program ROM 218-p1.p1: 2097152 bytes, SHA-1 67991e4fef9b36bc7d909810eebb857ac2f906f1
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+ragnagrd.zip (218-p1.p1): NGH 218, level 2 (HBL) vector $000003D2
+  ENTRY_RESET        $C00402:   1  100002
+  ExceptionReset     $C00426:  11  10002E 100032 100036 10003E 100042 100046 10004A 10004E 100052 100056 10005A
+  SYSTEM_INT1        $C00438:   1  100364
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   3  10023E 1002B4 10C7C0
+  SYSTEM_IO          $C0044A:   1  1003BE
+  CREDIT_CHECK       $C00450:   1  10064C
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   4  1016DC 101726 101778 1017B8
+  CARD_ERROR         $C0046E:   2  10173E 101790
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   1  10030E
+  LSP_1ST            $C004C8:  11  100314 10CD14 10DB10 10E718 10E986 10F9BA 1109A8 112C7A 1144C0 114966 115CD6
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=000652   frames 751-6000 x5213

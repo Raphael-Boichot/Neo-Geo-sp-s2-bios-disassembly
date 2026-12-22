@@ -190,7 +190,7 @@ def free_mask(rom, minrun=32):
 
 
 def load_hints(path):
-    hints = {'entry': [], 'noreturn': set(), 'longtable': [], 'number': set(), 'a4': set()}
+    hints = {'entry': [], 'noreturn': set(), 'longtable': [], 'number': set(), 'a4': set(), 'operand': {}}
     if not path:
         return hints
     for line in open(path):
@@ -209,6 +209,8 @@ def load_hints(path):
             hints['number'].add(val)
         elif key == 'a4':
             hints['a4'].add(val)
+        elif key == 'operand':
+            hints['operand'][val] = parts[2]
     return hints
 
 

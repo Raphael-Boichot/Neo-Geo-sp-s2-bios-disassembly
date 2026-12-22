@@ -1,0 +1,33 @@
+Last Resort (prototype) (lresortp), NGH 024
+
+program ROM 024_p1_5937.podd + 024_p2_8d37.peven: 1048576 bytes, SHA-1 59d61b3b1aba738cfbe62821ee0a778bce8693e2
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+lresortp.zip:lresortp (024_p1_5937.podd + 024_p2_8d37.peven): NGH 024, level 2 (HBL) vector $000085A0
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  008524
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   3  0084AA 0084E8 01CAA0
+  SYSTEM_IO          $C0044A:   1  008550
+  CREDIT_CHECK       $C00450:   7  0030FC 003118 00391A 00C4CE 00C4EA 01BBF2 01BC24
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   3  01E936 01E9B2 01EA14
+  CARD_ERROR         $C0046E:   1  01E9DA
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=00C4D4   frames 1176-5684 x28
+CREDIT_CHECK   ret=00C4F0   frames 1176-1199 x25
+CARD           ret=01E93C   frames 1703-1703 x1
+CREDIT_CHECK   ret=003920   frames 1730-2601 x801
+CREDIT_CHECK   ret=01BBF8   frames 4906-4941 x36
+CREDIT_CHECK   ret=01BC2A   frames 4906-4941 x36

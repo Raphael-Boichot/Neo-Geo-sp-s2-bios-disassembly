@@ -1,0 +1,37 @@
+Blazing Star (blazstar), NGH 239
+
+program ROM 239-p1.p1: 1048576 bytes, SHA-1 dcee1c2cf4a991ca1f9f2b40c4a738f21682807b
+program ROM 239-p2.sp2: 2097152 bytes, SHA-1 f8805453d0995c8fa16cd9accfb7a990071ca630
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+blazstar.zip (239-p1.p1, 239-p2.sp2): NGH 239, level 2 (HBL) vector $00000544
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  11 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  00051A
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   7 (P2 0)  000570 000836 003A64 06443C 065B30 065EC4 066248
+  SYSTEM_IO          $C0044A:   1 (P2 0)  000538
+  CREDIT_CHECK       $C00450:   5 (P2 0)  052EB8 053424 0534F2 060472 0604E0
+  CREDIT_DOWN        $C00456:   0 (P2 0)  
+  READ_CALENDAR      $C0045C:   1 (P2 0)  05F794
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   7 (P2 0)  056E86 056FCE 057034 064010 06417C 0641D8 064256
+  CARD_ERROR         $C0046E:   6 (P2 0)  056E9E 056FE6 05704C 064032 0641A0 06426E
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   0 (P2 0)  
+  LSP_1ST            $C004C8:   3 (P2 0)  000F00 003A44 057256
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=052EBE   frames 1296-5966 x12
+READ_CALENDAR  ret=05F79A   frames 1753-2621 x90
+CREDIT_CHECK   ret=0604E6   frames 1754-1761 x9
+CARD           ret=056E8C   frames 1824-1824 x1
+CARD_ERROR     ret=056EA4   frames 1824-1824 x1
+CREDIT_CHECK   ret=0534F8   frames 1856-2561 x12
+CREDIT_CHECK   ret=05342A   frames 4737-4929 x4
+CARD           ret=064016   frames 5356-5356 x1
+CARD_ERROR     ret=064038   frames 5356-5356 x1

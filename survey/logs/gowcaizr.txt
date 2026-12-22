@@ -1,0 +1,30 @@
+Voltage Fighter Gowcaizer (gowcaizr), NGH 094
+
+program ROM 094-p1.p1: 2097152 bytes, SHA-1 213db6c0b7d24b74b809854f9c606dbea1d9ba00
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+gowcaizr.zip (094-p1.p1): NGH 094, level 2 (HBL) vector $00001E9C
+  ENTRY_RESET        $C00402:   1  100002
+  ExceptionReset     $C00426:  11  10002E 100032 100036 10003E 100042 100046 10004A 10004E 100052 100056 10005A
+  SYSTEM_INT1        $C00438:   1  101A9E
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   6  101508 101564 107062 1079FE 107D18 107F96
+  SYSTEM_IO          $C0044A:   2  101AF0 101E54
+  CREDIT_CHECK       $C00450:   2  101BD2 101BFE
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   8  186D40 186D7A 186DB6 187064 1871BA 1871E6 187224 187270
+  CARD_ERROR         $C0046E:   3  186DC6 187234 187280
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=001BD8   frames 749-1500 x749
+CREDIT_CHECK   ret=001C04   frames 749-2600 x1845
+CARD           ret=086D46   frames 1504-1504 x1

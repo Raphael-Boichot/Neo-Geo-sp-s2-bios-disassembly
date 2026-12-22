@@ -1,0 +1,28 @@
+Puzzled / Joy Joy Kid (joyjoy), NGH 021
+
+program ROM 021-p1.p1: 524288 bytes, SHA-1 06ebe54c9c4e14c5c31e770013d58b7162359ecc
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+joyjoy.zip (021-p1.p1): NGH 021, level 2 (HBL) vector $000014E6
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  0012E6
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   3  00103E 0017DA 007858
+  SYSTEM_IO          $C0044A:   1  0014DA
+  CREDIT_CHECK       $C00450:   1  001B0A
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   6  008542 00866A 0086CA 008748 0087CC 008848
+  CARD_ERROR         $C0046E:   0  
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   5  001186 006F8A 006FDC 007204 0075CA
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   2  008900 00897A
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=001B10   frames 1166-4692 x32

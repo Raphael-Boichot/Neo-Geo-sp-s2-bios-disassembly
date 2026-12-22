@@ -157,3 +157,4 @@ JapanOnlyWarningText:
 	.ascii	"SUBJECT TO SEVERE PENALTIES."
 	dc.b	0xFF,0xFF,0x00,0x00
 	.org	0x20000,0xFF	| C1F744-C1FFFF free (2236 bytes)
+SystemRomEnd:

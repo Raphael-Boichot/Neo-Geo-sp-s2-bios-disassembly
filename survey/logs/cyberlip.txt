@@ -1,0 +1,29 @@
+Cyber-Lip (cyberlip), NGH 010
+
+program ROM 010-p1.p1: 524288 bytes, SHA-1 6e7cb089de83f1d22cc4a87db5b1a94bf76fb1e8
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+cyberlip.zip (010-p1.p1): NGH 010, level 2 (HBL) vector $00002408
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  12  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A 000400
+  SYSTEM_INT1        $C00438:   1  0022B6
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  0021F4 00C508 012430 01E12E
+  SYSTEM_IO          $C0044A:   1  002302
+  CREDIT_CHECK       $C00450:   1  002E8C
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   3  00AE50 00AFBA 00B012
+  CARD_ERROR         $C0046E:   1  00B022
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=002E92   frames 1098-5540 x2443
+CARD           ret=00AE56   frames 1502-1502 x1

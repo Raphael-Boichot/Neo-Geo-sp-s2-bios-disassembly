@@ -1,0 +1,31 @@
+Neo Drift Out (neodrift), NGH 213
+
+program ROM 213-p1.p1: 2097152 bytes, SHA-1 10f459111db4bab7aaa63ca47e83304a84300812
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+neodrift.zip (213-p1.p1): NGH 213, level 2 (HBL) vector $000002AA
+  ENTRY_RESET        $C00402:   1  100002
+  ExceptionReset     $C00426:  20  100012 100016 10001A 100026 10002A 10002E 100032 100036 10003E 100042 100046 10004A 10004E 100052 100056 10005A 10006E 100072 100076 10007A
+  SYSTEM_INT1        $C00438:   1  100238
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  100738 10073E 100D2C 100E94
+  SYSTEM_IO          $C0044A:   1  100256
+  CREDIT_CHECK       $C00450:   2  101512 101556
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   4  11A870 11A8A8 11A8E0 11A906
+  CARD_ERROR         $C0046E:   1  11A94C
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   1  100A26
+  LSP_1ST            $C004C8:   2  1006D4 115286
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=00155C   frames 753-1500 x738
+CARD           ret=01A876   frames 1701-1701 x1
+LSPCMODE       0050         frames 5725-5800 x34
+LSPCMODE       FFFF         frames 5801-5833 x33

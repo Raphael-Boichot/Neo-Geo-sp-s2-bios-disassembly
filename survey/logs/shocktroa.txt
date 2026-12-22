@@ -1,0 +1,31 @@
+Shock Troopers (shocktroa), NGH 238
+
+program ROM 238-p1.p1: 1048576 bytes, SHA-1 f76169fa5c90871d65e2a16fd1bb036c90533ac8
+program ROM 238-p2.sp2: 4194304 bytes, SHA-1 de04036cba2da4bb2da73d902d1822b82b4f67a9
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+shocktroa.zip (238-p1.p1, 238-p2.sp2): NGH 238, level 2 (HBL) vector $0000E5B6
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  11 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  00E2BE
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   3 (P2 0)  00E202 0169E8 019078
+  SYSTEM_IO          $C0044A:   1 (P2 0)  00E2D6
+  CREDIT_CHECK       $C00450:   3 (P2 0)  00949E 01892E 018942
+  CREDIT_DOWN        $C00456:   0 (P2 0)  
+  READ_CALENDAR      $C0045C:   1 (P2 0)  00E188
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   0 (P2 0)  
+  CARD_ERROR         $C0046E:   0 (P2 0)  
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   1 (P2 0)  00E562
+  LSP_1ST            $C004C8:  13 (P2 0)  00DD0C 016516 01663A 01673E 0168FC 018752 0189F2 018D18 019204 01981C 0198E4 019996 0CA1EE
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   2 (P2 0)  0C98D2 0C9CF0
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=00E18E   frames 282-282 x1
+CREDIT_CHECK   ret=018934   frames 757-1499 x1032
+CREDIT_CHECK   ret=018948   frames 757-1499 x1032

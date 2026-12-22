@@ -1,0 +1,29 @@
+Breakers (breakers), NGH 230
+
+program ROM 230-p1.p1: 2097152 bytes, SHA-1 3fb77ae696d92d2f9a5d589e08b708545c7cda0a
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+breakers.zip (230-p1.p1): NGH 230, level 2 (HBL) vector $00000F56
+  ENTRY_RESET        $C00402:   1  100002
+  ExceptionReset     $C00426:  20  100012 100016 10001A 100026 10002A 10002E 100032 100036 10003E 100042 100046 10004A 10004E 100052 100056 10005A 10006E 100072 100076 10007A
+  SYSTEM_INT1        $C00438:   2  100DA2 100F62
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   3  1006DE 1006E4 100B2E
+  SYSTEM_IO          $C0044A:   3  100EF2 100F1A 100F42
+  CREDIT_CHECK       $C00450:   1  107CB8
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   4  11B75E 11B798 11B7D2 11B7FA
+  CARD_ERROR         $C0046E:   1  11B73C
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   3  100F48 130082 130484
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=007CBE   frames 754-5999 x5233
+CARD           ret=01B764   frames 1700-1700 x1

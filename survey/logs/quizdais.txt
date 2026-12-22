@@ -1,0 +1,32 @@
+Quiz Daisousa Sen (quizdais), NGH 023
+
+program ROM 023-p1.p1: 1048576 bytes, SHA-1 4cdf2f1837fffd720efef42f81f933bdf2ef1402
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+quizdais.zip (023-p1.p1): NGH 023, level 2 (HBL) vector $00008BBA
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  00007E
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   2  000756 000876
+  SYSTEM_IO          $C0044A:   1  008B48
+  CREDIT_CHECK       $C00450:   3  00392E 003942 00B9BA
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   1  0028EC
+  CARD_ERROR         $C0046E:   1  00286A
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   1  008B3A
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+MESS_OUT       ret=008B40   frames 751-5999 x5236
+CREDIT_CHECK   ret=003934   frames 1211-6000 x1446
+CREDIT_CHECK   ret=003948   frames 1211-6000 x1446
+CREDIT_CHECK   ret=00B9C0   frames 1707-4455 x32
+CARD           ret=0028F2   frames 1762-4465 x2

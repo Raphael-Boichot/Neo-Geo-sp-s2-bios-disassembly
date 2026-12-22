@@ -1,0 +1,31 @@
+Thrash Rally (trally), NGH 038
+
+program ROM 038-p1.p1: 524288 bytes, SHA-1 a1cb56354c3378e955b0cd482c3c41ae15add952
+program ROM 038-p2.p2: 524288 bytes, SHA-1 96803480439e90da23cdca70d59ff519ee85beeb
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+trally.zip (038-p1.p1, 038-p2.p2): NGH 038, level 2 (HBL) vector $0010EA00
+  ENTRY_RESET        $C00402:   2 (P2 0)  00A2D6 00A30A
+  ExceptionReset     $C00426:   0 (P2 0)  
+  SYSTEM_INT1        $C00438:   1 (P2 0)  00A31C
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   5 (P2 0)  00A016 00A030 00A036 00A064 00A092
+  SYSTEM_IO          $C0044A:   5 (P2 0)  00A354 0128B6 014AD2 0186C4 01DE58
+  CREDIT_CHECK       $C00450:   1 (P2 0)  00A1FA
+  CREDIT_DOWN        $C00456:   1 (P2 0)  00A206
+  READ_CALENDAR      $C0045C:   3 (P2 0)  00A212 0148A2 014A1A
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   6 (P2 0)  00A21E 014E80 014EB0 014EE0 014F24 014F54
+  CARD_ERROR         $C0046E:   1 (P2 0)  00A22A
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   0 (P2 0)  
+  LSP_1ST            $C004C8:   0 (P2 0)  
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=00A218   frames 286-5193 x4
+CREDIT_CHECK   ret=00A200   frames 1320-5998 x1016
+LSPCMODE       0830         frames 1514-2227 x4

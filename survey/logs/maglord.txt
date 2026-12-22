@@ -1,0 +1,30 @@
+Magician Lord (maglord), NGH 005
+
+program ROM 005-pg1.p1: 524288 bytes, SHA-1 d043d3710cf2b0d2b3798008e65e4c7c3ead1af3
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+maglord.zip (005-pg1.p1): NGH 005, level 2 (HBL) vector $0000744A
+  ENTRY_RESET        $C00402:   1  00739C
+  ExceptionReset     $C00426:   0  
+  SYSTEM_INT1        $C00438:   1  007410
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   5  007016 007030 007036 007054 007072
+  SYSTEM_IO          $C0044A:   3  00743E 00B128 028EDA
+  CREDIT_CHECK       $C00450:   1  0072D4
+  CREDIT_DOWN        $C00456:   1  0072E0
+  READ_CALENDAR      $C0045C:   1  0072EC
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   1  0072F8
+  CARD_ERROR         $C0046E:   1  007304
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=0072F2   frames 286-1209 x3
+CREDIT_CHECK   ret=0072DA   frames 773-1474 x38
+CARD           ret=0072FE   frames 2881-2881 x1

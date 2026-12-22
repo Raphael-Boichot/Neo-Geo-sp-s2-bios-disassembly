@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Count references to the BIOS calls in Neo Geo game program ROMs.
 
-Usage: scan_bios_calls.py <game.zip or P ROM file> ...
+Usage: scan_bios_calls.py [--all] <game.zip[:folder] or P ROM file> ...
+  --all           print every offset instead of the first five
+  game.zip:folder scan a clone kept in a folder of the zip (lresort.zip:lresortp)
 
 Looks for the 32-bit address of every BIOS call slot ($C00402-$C004DA) in every
 program ROM of the set (P1 (`.p1` or `.ep1`), and P2 (`.p2` or `.sp2`) when there is one: the bank switched in at $200000; MAME order,
@@ -19,11 +21,27 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import symbols as S  # noqa: E402
 
 
+def interleave(z, odd, even):
+    """A program split into two byte wide chips (lresortp), in the byte order of the other P ROMs."""
+    a, b = z.read(odd), z.read(even)
+    for x, y in ((a, b), (b, a)):
+        d = bytes(v for pair in zip(x, y) for v in pair)
+        if bytes(d[i ^ 1] for i in range(0x100, 0x107)) == b'NEO-GEO':
+            return d
+    raise ValueError(f'{odd}, {even}: no NEO-GEO header')
+
+
 def proms(path):
     """[(name, data)]: the set's P1 (first in name order), then its P2 if any."""
+    path, _, folder = path.partition('.zip:')
+    if folder:
+        path += '.zip'
     if path.lower().endswith('.zip'):
         with zipfile.ZipFile(path) as z:
-            top = [n for n in z.namelist() if '/' not in n]
+            top = [n for n in z.namelist() if not n.endswith('/') and os.path.dirname(n) == folder]
+            halves = sorted(n for n in top if n.lower().endswith(('.podd', '.peven')))
+            if len(halves) == 2:
+                return [(' + '.join(os.path.basename(n) for n in halves), interleave(z, *halves))]
             out = []
             for ext in (('.p1', '.ep1'), ('.p2', '.sp2')):   # pbobblen: d96-07.ep1; aof3: 096-p2.sp2
                 names = sorted(n for n in top if n.lower().endswith(ext))
@@ -37,7 +55,9 @@ def proms(path):
 
 def main():
     slots = sorted((a, n) for a, n in S.ROM_NAMES.items() if 0xC00402 <= a <= 0xC004DA)
-    for path in sys.argv[1:]:
+    args = sys.argv[1:]
+    show = None if '--all' in args else 5
+    for path in (a for a in args if a != '--all'):
         roms = [(n, bytes(d[i ^ 1] for i in range(len(d)))) for n, d in proms(path)]
         name, rom = roms[0]
         # a 2 MB P1 (KOF '94) is loaded by MAME second half first: its header is at $100000 in the file
@@ -57,9 +77,9 @@ def main():
                         break
                     offs.append(i - 2)
                 counts.append(len(offs))
-                first += [('' if k == 0 else 'p2:') + f'{o:06X}' for o in offs[:5]]
+                first += [('' if k == 0 else 'p2:') + f'{o:06X}' for o in offs[:show]]
             extra = f' (P2 {counts[1]})' if len(counts) > 1 else ''
-            print(f'  {n:18s} ${a:06X}: {counts[0]:3d}{extra}  ' + ' '.join(first[:5]))
+            print(f'  {n:18s} ${a:06X}: {counts[0]:3d}{extra}  ' + ' '.join(first[:show]))
 
 if __name__ == '__main__':
     main()

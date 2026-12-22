@@ -1,0 +1,33 @@
+Baseball Stars 2 (bstars2), NGH 041
+
+program ROM 041-p1.p1: 524288 bytes, SHA-1 f1e81eb4678f586b214ea102cde6effea1b0f768
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+bstars2.zip (041-p1.p1): NGH 041, level 2 (HBL) vector $0000802E
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  007F84
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  007DC8 007ED8 00875C 0089F4
+  SYSTEM_IO          $C0044A:   1  007F98
+  CREDIT_CHECK       $C00450:   6  009B7A 009B92 009BBA 009BDA 01A518 01A546
+  CREDIT_DOWN        $C00456:   2  01A564 01A58C
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   3  00A3FC 00A458 00A48E
+  CARD_ERROR         $C0046E:   1  00A4A0
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   1  0080C0
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=009BC0   frames 767-1488 x368
+CREDIT_CHECK   ret=009BE0   frames 767-1230 x238
+CREDIT_CHECK   ret=01A51E   frames 1504-1504 x1
+CARD           ret=00A45E   frames 5119-5119 x1
+CARD           ret=00A494   frames 5119-5119 x1
+CARD_ERROR     ret=00A4A6   frames 5119-5119 x1

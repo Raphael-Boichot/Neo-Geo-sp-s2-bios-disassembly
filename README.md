@@ -161,14 +161,14 @@ and exercised in MAME on SP-S2 (standard 6,000-frame runs with coins, STARTs and
 The main discoveries:
 
 - **Credits.** Most games leave the credit to the BIOS START handling. Some take it themselves with
-  CREDIT_CHECK and CREDIT_DOWN: on every START (Aero Fighters 2 and 3, Pop 'n Bounce), for a P2 join
+  CREDIT_CHECK and CREDIT_DOWN: on every START (Aero Fighters 2 and 3, Pop 'n Bounce; Oshidashi Zentrix on P1's), for a P2 join
   (Karnov's Revenge, Zupapa!), for a versus mode (King of the Monsters 1 and 2, Football Frenzy, Soccer
   Brawl, Baseball Stars 2, Quiz King of Fighters), or only with the US country code (Top Player's Golf,
   Baseball Stars Professional).
-- **Timer interrupt.** 19 games program raster effects with their own handler; none calls HOW_TO_PLAY
+- **Timer interrupt.** 22 games program raster effects with their own handler; none calls HOW_TO_PLAY
   with the timer on, so the system ROM's `SystemInt2` never runs in practice (below).
 - **HOW_TO_PLAY.** Only NAM-1975, Mahjong Kyoretsuden and Baseball Stars Professional call it.
-- **BIOS services.** 69 games load the BIOS scale and sine tables; 19 call MESS_OUT every frame as a
+- **BIOS services.** 69 games load the BIOS scale and sine tables; 21 call MESS_OUT every frame as a
   ready-made text engine; no game references SYSTEM_INT2, SETUP_CALENDAR, CHECKSUM_LOOP or
   CONTROLLER_SETUP.
 - **Studio code.** ADK games share a wrapper table for their BIOS calls; Data East games share a
@@ -185,7 +185,7 @@ mask at `$C18962` without touching `REG_LSPCMODE`. A game that leaves a raster (
 calls HOW_TO_PLAY gets its next timer interrupt here, which shuts the timer off for the BIOS screen (I).
 
 Checked in MAME on the games of [docs/games.md](docs/games.md) (watchpoints on the timer enable bit,
-`tools/mame_watch_irq2.lua` and `tools/mame_bios_calls.sh`): 19 games turn the timer interrupt on, and
+`tools/mame_watch_irq2.lua` and `tools/mame_bios_calls.sh`): 22 games turn the timer interrupt on, and
 none calls HOW_TO_PLAY; the three games that call it do so after START with the timer off.
 So no checked game runs
 SystemInt2 by itself. Forcing it: a debugger breakpoint at `$C1895C` (just after the vector switch in
@@ -491,6 +491,7 @@ own dumps in `roms/` (git-ignored).
 | [`tools/gen_source.py`](tools/gen_source.py) | Writes `src/` from the ROM and loops until the rebuild is identical |
 | [`tools/trace.py`](tools/trace.py) | Recursive-descent tracer (Capstone): code, data and free bytes |
 | [`tools/symbols.py`](tools/symbols.py) | Loads and checks the names in `symbols/*.csv` (duplicates, tags) |
+| [`tools/custom_build.py`](tools/custom_build.py) | `make custom`: assembles a modified copy of `src/`, makes calls that no longer reach long, checks the fixed addresses |
 | [`tools/romtool.py`](tools/romtool.py) | Byte swap, SHA-1 check, boot checksum check and fix |
 | [`tools/hints.txt`](tools/hints.txt) | Manual tracer hints (the card utility pointer tables) |
 | [`tools/sm1.py`](tools/sm1.py), [`tools/z80dis.py`](tools/z80dis.py), [`tools/sm1_data.py`](tools/sm1_data.py) | Z80 decoder, tracer and source generator for `sm1.sm1` (with the sound data: headers, sequences, tables); build with z80asm and SHA-1 check |
@@ -532,7 +533,7 @@ own dumps in `roms/` (git-ignored).
 | [`tools/monitor_test.py`](tools/monitor_test.py) | Test BIOS whose exception slots jump to the debug monitor, with an exception raised from the test menu (MAME only) |
 | [`tools/neo_cln_test.py`](tools/neo_cln_test.py) | Copies a game set with its header ID set to NEO-CLN, or `N 0 O 0 G 0 O 0` with `--nogo` (MAME only) |
 | [`tools/check_weekday.py`](tools/check_weekday.py) | Checks the weekday computed by `CheckCalendarDate` against the real calendar (1990-2089) |
-| [`tools/check_repo.py`](tools/check_repo.py) | Consistency check of the repository (`make consistency`): symbol files, doubts, sources, document links and name/address pairs, stated counts, tools |
+| [`tools/check_repo.py`](tools/check_repo.py) | Consistency check of the repository (`make consistency`): symbol files, doubts, sources, document links, BIOS call and register names, name/address pairs, stated counts, survey logs, tools |
 | [`tools/smoke_test.py`](tools/smoke_test.py), [`tests/smoke.csv`](tests/smoke.csv) | `make smoke`: the four built ROMs run in MAME, six screens compared with their pixel hashes |
 | [`tools/stats.py`](tools/stats.py) | Counts behind the level table |
 
@@ -542,6 +543,7 @@ own dumps in `roms/` (git-ignored).
 |---|---|
 | [`tools/compare_bios.py`](tools/compare_bios.py) | Finds the named SP-S2 routines in another system ROM (addresses masked); results in `symbols/other_bios_routines.csv`, findings in [`docs/versions.md`](docs/versions.md) |
 | [`tools/scan_bios_calls.py`](tools/scan_bios_calls.py) | Counts BIOS call references in game program ROMs |
+| [`tools/survey.py`](tools/survey.py), [`survey/`](survey/README.md) | The game survey: scan and MAME run of every game, one log per game, checked against `docs/games.md` |
 | [`tools/mess_render.py`](tools/mess_render.py) | Replays MESS_OUT lists of the system ROM on a fix layer model: tiles used, picture |
 | [`tools/rom_map.py`](tools/rom_map.py) | Draws the ROM byte maps |
 | [`tools/bram_dump.py`](tools/bram_dump.py), [`tools/bram_access.py`](tools/bram_access.py) | Backup RAM: decodes a MAME saveram file; access table from MAME logs (`symbols/bram_access.csv`) |

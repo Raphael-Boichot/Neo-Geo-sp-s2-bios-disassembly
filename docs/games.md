@@ -28,16 +28,24 @@ Tags as in [README.md](../README.md): **C** confirmed: read in the code or seen 
   on the timer enable bit of `REG_LSPCMODE`; it prints each call with its return address, frames and
   count. Specific choices (a versus mode, a P2 join) were replayed where the code showed a credit path.
 
+- **Logs.** The runs were repeated on 2026-12-22 with the same inputs for every game, and the logs kept: one file per
+  game in [`survey/logs/`](../survey/README.md) with the ROM's SHA-1, every offset of the scan and every call of the MAME run
+  (127 sets; the 22 sets marked `missing` in `survey/games.csv`, 19 of the 145 games and the three JAMMA boards, were not at hand). All
+  counts below agree with them (`make consistency` checks it). The findings on this page come from both surveys.
+- **Set versions.** Shock Troopers is MAME's `shocktroa` (program `238-p1.p1`), Pochi and Nyaa `pnyaaa` and V-Liner
+  `vliner6e`, which stays on its GAME CONFIG screen in the repeated run.
+
 ## Who takes the credit
 
 On an MVS the BIOS normally takes a credit at START (docs/credits.md). Some games take it themselves
-with CREDIT_CHECK then CREDIT_DOWN, after setting the player's `BIOS_CREDIT_DEC` byte. The patterns
+with CREDIT_CHECK then CREDIT_DOWN, after setting the player's byte of `BIOS_CREDIT_DEC1-4`. The patterns
 seen (C, MAME, with the credit counter checked on screen where it shows):
 
 | Pattern | Games | Evidence |
 |---|---|---|
 | every START, P1's and a P2 join | Aero Fighters 2, Aero Fighters 3, Pop 'n Bounce | CREDIT_DOWN the frame after each START; credits 04 -> 02 after two starts |
-| the P2 join only | Karnov's Revenge, Zupapa!, the Oshidashi Zentrix bootleg | P1's START through the BIOS, CREDIT_DOWN when P2 presses START mid-game; credits 04 -> 02 |
+| the P2 join only | Karnov's Revenge, Zupapa! | P1's START through the BIOS, CREDIT_DOWN when P2 presses START mid-game; credits 04 -> 02 |
+| P1's START, and the title screen running out with credits in | the Oshidashi Zentrix bootleg | CREDIT_DOWN (return `$05F116`) in the frame of P1's START, at 1,500 or at 1,700, and again when the title's TIME runs out (`survey/logs/zintrckb.txt`); the first survey also saw it at a P2 join |
 | a two-player or versus mode chosen after a one-player START | King of the Monsters, King of the Monsters 2 (PLAYER1 PLAYER2 vs COMPUTER), Football Frenzy (1P VS 2P), Soccer Brawl (VS MODE), Baseball Stars 2 (1P VS 2P GAME), Quiz King of Fighters (the versus quiz) | the second player's credit |
 | the game type chosen | League Bowling (after SELECT PLAY MODE) | scenario `lbowling_credit_down` |
 | only with the US country code | Top Player's Golf, Baseball Stars Professional | they copy the country code at boot (Top Player's Golf the word `$10FD82` to `$1001F0`, Baseball Stars `$10FD83` to `$100006`); never with SP-S2 (Europe); with the code forced (scenarios `tpgolf_us_credit_down`, `bstars_us_credit_down`), START takes no credit and the game takes it when play begins (credits 07 -> 06) |
@@ -45,8 +53,8 @@ seen (C, MAME, with the credit counter checked on screen where it shows):
 ![CREDIT_DOWN called by King of the Monsters 2](credit_down_kotm2.png)
 
 Soccer Brawl and Baseball Stars 2 hold the same 162-byte helper (at `$1033E` and `$1A4FC`): on an MVS
-(`BIOS_MVS_FLAG`) CREDIT_CHECK for one player, CREDIT_DOWN, then that player's `BIOS_PLAYER_MOD1` or
-`BIOS_PLAYER_MOD2` set to 1. Magical Drop II, Magical Drop III and Windjammers (all three published by
+(`BIOS_MVS_FLAG`) CREDIT_CHECK for one player, CREDIT_DOWN, then that player's byte of
+`BIOS_PLAYER_MOD1-4` set to 1. Magical Drop II, Magical Drop III and Windjammers (all three published by
 Data East) have a pair of helpers 68 bytes apart that work on both machines: on an MVS CREDIT_CHECK
 and CREDIT_DOWN, on an AES (`BIOS_MVS_FLAG` 0) 1 subtracted from the game's own BCD credit counters
 (`$100206` / `$100207` in the Magical Drops).
@@ -63,20 +71,23 @@ Art of Fighting and Fatal Fury.
 ## The timer interrupt
 
 The LSPC timer raises the level 2 interrupt at a chosen pixel count: games use it for raster effects
-(changing scroll, sprites or palettes part way down the screen). 19 games turn it on, each with its
+(changing scroll, sprites or palettes part way down the screen). 22 games turn it on, each with its
 own handler (C, MAME watchpoint on `REG_LSPCMODE` bit 4):
 
 | When | Games |
 |---|---|
 | every frame of play | Galaxy Fight (from its banked code at `$2D486C`), Karnov's Revenge, Metal Slug 2 (`$5383E`), Bang Beads (from `$56DE`, its handler at `$2A4`), World Heroes, World Heroes 2, World Heroes 2 Jet |
 | from START on | Thrash Rally (`$0830`), Neo Turf Masters |
-| in the race | Neo Drift Out |
+| in the race | Neo Drift Out, Riding Hero (`$00D0`) |
+| in the match | Neo-Geo Cup '98 (`$0A90`), Samurai Shodown III (`$0790`, `$0390`: some scenes only) |
 | from the attract on | Zed Blade |
 | in the attract only | Eight Man, Ghostlop, Power Spikes II, Spin Master, Street Hoop |
 | in play (first survey) | Sengoku 2 (`$08D0`), Viewpoint (`$00D8`), Top Player's Golf (`$0F50`) |
 
 Thrash Rally, World Heroes and World Heroes 2 (all ADK) copy their HBL handler to work RAM at
-`$10EA00` and point their level 2 vector there. Riding Hero holds a `$00D0` write that did not run.
+`$10EA00` and point their level 2 vector there.
+Riding Hero, Neo-Geo Cup '98 and Samurai Shodown III were missed by the first survey, whose runs did not get
+that far; the second one (`survey/logs/`) shows them.
 None of these games calls HOW_TO_PLAY, so the system ROM's own `SystemInt2` (which acknowledges the
 interrupt and turns the timer off, README, SYSTEM_INT2) never runs in any of them: it stays a safety
 net (I).
@@ -109,8 +120,8 @@ addresses `$C0046C-$C0047E` (from `$494D92`). Garou never calls either in MAME.
   - Blue's Journey, written in C, has one wrapper per BIOS call.
 - **MESS_OUT every frame.** The BIOS text engine (fix layer command lists) is called every frame by
   the two mahjong games, Chibi Maruko-chan Deluxe Quiz, Galaxy Fight, Goal! Goal! Goal!, Karnov's Revenge, Metal Slug, Magical Drop II
-  and III, Neo Mr. Do!, Neo Turf Masters, Nightmare in the Dark, Panic Bomber, Power Spikes II, Stakes
-  Winner, Waku Waku 7, Windjammers, Zed Blade and Zupapa!.
+  and III, Neo Mr. Do!, Neo Turf Masters, Nightmare in the Dark, Panic Bomber, Power Spikes II, Quiz
+  Daisousa Sen, Stakes Winner, Viewpoint, Waku Waku 7, Windjammers, Zed Blade and Zupapa!.
 - **Scale and sine tables.** 69 of the 145 games load the BIOS tables `ScaleTableA`, `ScaleTableB`
   or `AbsSineTable` with `lea $C02000` / `$C03000` / `$C04000` (`$C04200` too); the system ROMs never
   read them themselves ([versions.md](versions.md)).
@@ -223,7 +234,7 @@ set names:
 | 206 | Chibi Maruko-chan Deluxe Quiz | `marukodq` | BIOS call scan, timer IRQ check |
 | 207 | Neo Mr. Do! | `neomrdo` | BIOS call scan, timer IRQ check |
 | 209 | Goal! Goal! Goal! | `goalx3` | BIOS call scan, timer IRQ check |
-| 211 | Oshidashi Zentrix (bootleg) | `zintrckb` | BIOS call scan (P1 named `zin-p1.bin`), timer IRQ check, P2 join: CREDIT_DOWN |
+| 211 | Oshidashi Zentrix (bootleg) | `zintrckb` | BIOS call scan (P1 named `zin-p1.bin`), timer IRQ check, P1's START: CREDIT_DOWN |
 | 212 | Over Top | `overtop` | BIOS call scan, timer IRQ check |
 | 213 | Neo Drift Out | `neodrift` | BIOS call scan, timer IRQ check (its own timer IRQ, in the race) |
 | 214 | The King of Fighters '96 | `kof96` | BIOS call scan, timer IRQ check |
@@ -245,7 +256,7 @@ set names:
 | 233 | Magical Drop III | `magdrop3` | BIOS call scan, timer IRQ check |
 | 234 | The Last Blade | `lastblad` | BIOS call scan, timer IRQ check |
 | 237 | Pop 'n Bounce | `popbounc` | BIOS call scan, timer IRQ check, START and P2 join: CREDIT_DOWN |
-| 238 | Shock Troopers | `shocktro` | BIOS call scan, timer IRQ check |
+| 238 | Shock Troopers | `shocktroa` | BIOS call scan, timer IRQ check |
 | 239 | Blazing Star | `blazstar` | BIOS call scan, timer IRQ check |
 | 240 | Real Bout Fatal Fury 2 | `rbff2` | BIOS call scan, timer IRQ check |
 | 241 | Metal Slug 2 | `mslug2` | BIOS call scan, timer IRQ check (its own timer IRQ, every frame of play) |
@@ -273,7 +284,7 @@ set names:
 | 264 | Rage of the Dragons | `rotd` | BIOS call scan, timer IRQ check |
 | 265 | The King of Fighters 2002 | `kof2002` | BIOS call scan, timer IRQ check; encrypted, scanned from MAME's decrypted program region |
 | 266 | Matrimelee | `matrim` | BIOS call scan, timer IRQ check; encrypted second bank, scanned from MAME's decrypted program region |
-| 267 | Pochi and Nyaa | `pnyaa` | BIOS call scan only (this dump's ROM names are not MAME 0.264's `pnyaa` set) |
+| 267 | Pochi and Nyaa | `pnyaaa` | BIOS call scan only (MAME's second set, program `267-p1.p1`) |
 | 268 | Metal Slug 5 | `mslug5` | BIOS call scan, timer IRQ check; encrypted, scanned from MAME's decrypted program region |
 | 270 | Samurai Shodown V | `samsho5` | BIOS call scan, timer IRQ check; encrypted, scanned from MAME's decrypted program region |
 | 271 | The King of Fighters 2003 | `kof2003` | BIOS call scan, timer IRQ check; encrypted, scanned from MAME's decrypted program region |
@@ -284,7 +295,7 @@ set names:
 | 269 | SvC Chaos (JAMMA PCB) | `svcpcb` | BIOS call scan of the decrypted program only: the board runs the same `sp-4x.sp1` as the Metal Slug 5 PCB |
 | 236 | The Irritating Maze | `irrmaze` | BIOS call scan only: it runs on its own system ROM `236-bios.sp1` (docs/versions.md) |
 | - | (no cartridge) | `neogeo` | 1M card recovery (Service held at power-on), hardware test crosshatch |
-| 3E7 | V-Liner (the header NGH is not BCD) | `vliner` | BIOS call scan, timer IRQ check (a betting game: no CREDIT_CHECK, no CARD) |
+| 3E7 | V-Liner (the header NGH is not BCD) | `vliner6e` | BIOS call scan, timer IRQ check (a betting game: no CREDIT_CHECK, no CARD) |
 
 ## BIOS call references (raw address matches)
 

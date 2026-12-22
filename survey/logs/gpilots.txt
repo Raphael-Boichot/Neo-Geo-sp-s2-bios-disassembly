@@ -1,0 +1,34 @@
+Ghost Pilots (gpilots), NGH 020
+
+program ROM 020-p1.p1: 524288 bytes, SHA-1 50ab82517e077727d97668a4df2b9b96d2e78ab6
+program ROM 020-p2.p2: 131072 bytes, SHA-1 505d2db38ae999b7d436e8f2ff56b81796d62b54
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+gpilots.zip (020-p1.p1, 020-p2.p2): NGH 020, level 2 (HBL) vector $000014F0
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  16 (P2 0)  000012 000016 00001A 000026 00002A 00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  0012F2
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   4 (P2 0)  000446 00D78C 02974E 02DDFA
+  SYSTEM_IO          $C0044A:   1 (P2 0)  00047A
+  CREDIT_CHECK       $C00450:   3 (P2 0)  00D036 00FC22 028B64
+  CREDIT_DOWN        $C00456:   0 (P2 0)  
+  READ_CALENDAR      $C0045C:   2 (P2 0)  000426 000766
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   4 (P2 0)  00D96A 00D98A 0297F0 029AE2
+  CARD_ERROR         $C0046E:   2 (P2 0)  00D99A 029AF2
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   1 (P2 0)  000EEE
+  LSP_1ST            $C004C8:   1 (P2 0)  000F20
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=00042C   frames 279-279 x1
+READ_CALENDAR  ret=00076C   frames 750-5604 x3
+CREDIT_CHECK   ret=028B6A   frames 757-5999 x1128
+CARD           ret=0297F6   frames 1502-1502 x1
+CREDIT_CHECK   ret=00FC28   frames 1857-5361 x1586
+CREDIT_CHECK   ret=00D03C   frames 4694-4694 x1

@@ -1,0 +1,31 @@
+Puzzle Bobble 2 (pbobbl2n), NGH 248
+
+program ROM 248-p1.p1: 1048576 bytes, SHA-1 95c70c2d51fc4de01e768e03cc800a850aaad5dc
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+pbobbl2n.zip (248-p1.p1): NGH 248, level 2 (HBL) vector $00002392
+  ENTRY_RESET        $C00402:   2  000002 00007A
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  0023B4
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  00046C 01FF56 021550 0D3E10
+  SYSTEM_IO          $C0044A:   2  00236C 002406
+  CREDIT_CHECK       $C00450:   6  020462 02048A 0204B4 021BFE 08FE46 08FE66
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   0  
+  CARD_ERROR         $C0046E:   0  
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   6  0049A4 0049B0 02A514 030FEA 0D3E48 0D405E
+  LSP_1ST            $C004C8:   1  0D4058
+  MESS_OUT           $C004CE:   2  0D43B4 0D4404
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=08FE4C   frames 300-6000 x5065
+CREDIT_CHECK   ret=021C04   frames 667-1170 x356
+CREDIT_CHECK   ret=020468   frames 1236-5679 x2039
+CREDIT_CHECK   ret=020490   frames 1236-5679 x2039

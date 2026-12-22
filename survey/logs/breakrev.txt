@@ -1,0 +1,29 @@
+Breakers Revenge (breakrev), NGH 245
+
+program ROM 245-p1.p1: 2097152 bytes, SHA-1 1dcba850e5cf8219d0945612cfded6d20ca8682a
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+breakrev.zip (245-p1.p1): NGH 245, level 2 (HBL) vector $000020CA
+  ENTRY_RESET        $C00402:   1  100002
+  ExceptionReset     $C00426:  20  100012 100016 10001A 100026 10002A 10002E 100032 100036 10003E 100042 100046 10004A 10004E 100052 100056 10005A 10006E 100072 100076 10007A
+  SYSTEM_INT1        $C00438:   2  101F16 1020D6
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   3  1006E4 100754 101CA2
+  SYSTEM_IO          $C0044A:   3  102066 10208E 1020B6
+  CREDIT_CHECK       $C00450:   1  108E34
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   4  11D872 11D8AC 11D8E6 11D90E
+  CARD_ERROR         $C0046E:   1  11D850
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   2  10076E 100938
+  LSP_1ST            $C004C8:   1  100932
+  MESS_OUT           $C004CE:   3  100C8E 100CD8 1020BC
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=008E3A   frames 287-5999 x5697
+CARD           ret=01D878   frames 1700-1700 x1

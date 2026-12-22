@@ -1,0 +1,30 @@
+Ninja Combat (ncombat), NGH 009
+
+program ROM 009-p1.p1: 524288 bytes, SHA-1 3872147dda2d1ba905d35f4571065d87b1958b4a
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+ncombat.zip (009-p1.p1): NGH 009, level 2 (HBL) vector $0000943E
+  ENTRY_RESET        $C00402:   1  009396
+  ExceptionReset     $C00426:   0  
+  SYSTEM_INT1        $C00438:   1  00940A
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  00903C 00905C 009062 00909C
+  SYSTEM_IO          $C0044A:   1  00CAFC
+  CREDIT_CHECK       $C00450:   2  00D430 00D44E
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   1  00D392
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   2  048232 0482B8
+  CARD_ERROR         $C0046E:   2  048262 0482D6
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   2  00902A 00908A
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=00D398   frames 763-1209 x2
+CREDIT_CHECK   ret=00D454   frames 2040-5999 x571
+CREDIT_CHECK   ret=00D436   frames 5990-5999 x10

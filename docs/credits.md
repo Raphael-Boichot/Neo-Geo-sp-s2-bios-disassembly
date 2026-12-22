@@ -121,4 +121,4 @@ SELECT works only with credits in, unless GAME SELECT is FREE or the board is in
 ## Sources
 
 `src/system.s`, `src/power_on.s`, `symbols/ram.csv`; NeoGeoDev wiki: BIOS RAM locations
-(`BIOS_START_FLAG`, `BIOS_CREDIT_DEC`, `BIOS_SYSRET_STATUS` codes), BIOS calls.
+(`BIOS_START_FLAG`, `BIOS_CREDIT_DEC1`, `BIOS_SYSRET_STATUS` codes), BIOS calls.

@@ -1,0 +1,30 @@
+Strikers 1945 Plus (s1945p), NGH 254
+
+program ROM 254-p1.bin: 1048576 bytes, SHA-1 dcaeaca573385c172ecc43ee6bee355359091893
+program ROM 254-p2.bin: 4194304 bytes, SHA-1 254f3e1b546eed788f7ae919be9d1bf9702148ce
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+s1945p.zip (254-p1.bin, 254-p2.bin): NGH 254, level 2 (HBL) vector $00021C1C
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  11 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  021BF2
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   2 (P2 0)  000140 021CB2
+  SYSTEM_IO          $C0044A:   1 (P2 0)  021C08
+  CREDIT_CHECK       $C00450:   1 (P2 0)  023442
+  CREDIT_DOWN        $C00456:   1 (P2 0)  023454
+  READ_CALENDAR      $C0045C:   0 (P2 0)  
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   1 (P2 0)  02340C
+  CARD_ERROR         $C0046E:   1 (P2 0)  0233F0
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   2 (P2 0)  021CFC 023430
+  LSP_1ST            $C004C8:   1 (P2 0)  02341E
+  MESS_OUT           $C004CE:   0 (P2 0)  
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=023448   frames 292-6000 x6326
+CARD           ret=023412   frames 1502-5386 x3

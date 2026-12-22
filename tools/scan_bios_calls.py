@@ -13,6 +13,7 @@ usually `jsr`/`jmp` to the slot; 0 references means the game never calls it.
 """
 import io
 import os
+import re
 import struct
 import sys
 import zipfile
@@ -43,10 +44,10 @@ def proms(path):
             if len(halves) == 2:
                 return [(' + '.join(os.path.basename(n) for n in halves), interleave(z, *halves))]
             out = []
-            for ext in (('.p1', '.ep1'), ('.p2', '.sp2')):   # pbobblen: d96-07.ep1; aof3: 096-p2.sp2
-                names = sorted(n for n in top if n.lower().endswith(ext))
-                if not names and ext[0] == '.p1':   # zintrckb: zin-p1.bin
-                    names = sorted(n for n in top if 'p1' in n.lower())
+            for n, ext in (('1', ('.p1', '.ep1')), ('2', ('.p2', '.sp2'))):   # pbobblen: d96-07.ep1; aof3: 096-p2.sp2
+                names = sorted(x for x in top if x.lower().endswith(ext))
+                if not names:   # zintrckb: zin-p1.bin; lastbld2: 243-pg1.bin; sengoku3: 261-ph1.bin
+                    names = sorted(x for x in top if re.search(rf'-p[gh]?{n}[a-z]*\.bin$', x.lower()))
                 if names:
                     out.append((names[0], z.read(names[0])))
             return out

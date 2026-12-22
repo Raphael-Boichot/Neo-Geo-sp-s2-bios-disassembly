@@ -1,0 +1,28 @@
+The King of Fighters 2003 (kof2003), NGH 271
+
+MAME's program region kof2003-region: 9437184 bytes, SHA-1 2e34de7fa4168a7ea6289e187927f210bcb335f8
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+kof2003-region (kof2003-region): NGH 271, level 2 (HBL) vector $00000DEA
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  13  00002E 000032 000036 00003A 00003E 000042 000046 00004A 00004E 000052 000056 00005A 000192
+  SYSTEM_INT1        $C00438:   1  00007E
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   4  000476 000532 000554 000816
+  SYSTEM_IO          $C0044A:   1  000DC0
+  CREDIT_CHECK       $C00450:   1  01FB3E
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   4  01FB74 01FC16 01FC3C 01FC66
+  CARD_ERROR         $C0046E:   1  01FC7E
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   0  
+  FIX_CLEAR          $C004C2:   0  
+  LSP_1ST            $C004C8:   5  0019EA 001BE6 007F80 00BC22 00BE04
+  MESS_OUT           $C004CE:   0  
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=01FB44   frames 319-6000 x4151

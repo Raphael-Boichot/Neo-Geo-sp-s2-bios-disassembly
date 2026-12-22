@@ -1,0 +1,35 @@
+Prehistoric Isle 2 (preisle2), NGH 255
+
+program ROM 255-p1.bin: 1048576 bytes, SHA-1 793c6a46f3a794536dc0327a3f3fad20e25ab661
+program ROM 255-p2.bin: 4194304 bytes, SHA-1 0981a8295d43b264c2b95e5d7568bdda4e64c976
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+preisle2.zip (255-p1.bin, 255-p2.bin): NGH 255, level 2 (HBL) vector $000049F8
+  ENTRY_RESET        $C00402:   1 (P2 0)  000002
+  ExceptionReset     $C00426:  11 (P2 0)  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1 (P2 0)  004982
+  SYSTEM_INT2        $C0043E:   0 (P2 0)  
+  SYSTEM_RETURN      $C00444:   5 (P2 0)  00106A 004738 006354 007EE6 00F314
+  SYSTEM_IO          $C0044A:   1 (P2 0)  00499A
+  CREDIT_CHECK       $C00450:   8 (P2 0)  0066DC 0066F0 00817E 0081AA 00D40A 00DA5E 00F022 00F058
+  CREDIT_DOWN        $C00456:   0 (P2 0)  
+  READ_CALENDAR      $C0045C:   1 (P2 0)  0046F6
+  SETUP_CALENDAR     $C00462:   0 (P2 0)  
+  CARD               $C00468:   1 (P2 0)  007AF0
+  CARD_ERROR         $C0046E:   1 (P2 0)  007B00
+  HOW_TO_PLAY        $C00474:   0 (P2 0)  
+  CHECKSUM_LOOP      $C0047A:   0 (P2 0)  
+  FIX_CLEAR          $C004C2:   4 (P2 0)  00108C 0012A2 0031BA 00F9EA
+  LSP_1ST            $C004C8:   2 (P2 0)  00129C 00F93A
+  MESS_OUT           $C004CE:   2 (P2 0)  0015F8 001648
+  CONTROLLER_SETUP   $C004D4:   0 (P2 0)  
+  UnusedSlotReturn   $C004DA:   0 (P2 0)
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+READ_CALENDAR  ret=0046FC   frames 279-279 x1
+CREDIT_CHECK   ret=0066E2   frames 288-1499 x1206
+CREDIT_CHECK   ret=0066F6   frames 288-1499 x1206
+CARD           ret=007AF6   frames 1701-1701 x1
+CREDIT_CHECK   ret=008184   frames 1704-1720 x18
+CREDIT_CHECK   ret=0081B0   frames 1704-1720 x18
+CREDIT_CHECK   ret=00DA64   frames 1841-2598 x380

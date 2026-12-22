@@ -5,7 +5,8 @@ Usage: survey.py run <folder with the game sets as SET.zip> [SET ...]   (default
        survey.py check                                                 (the logs against docs/games.md)
 
 `run` writes survey/logs/SET.txt for each set found in the folder: the program ROMs with their SHA-1,
-the static scan (tools/scan_bios_calls.py --all) and, unless survey/games.csv says `scan`, the MAME
+the static scan (tools/scan_bios_calls.py --all; `program` = `mame` in games.csv: of the program region as MAME
+holds it, unscrambled, saved with tools/mame_program.lua) and, unless survey/games.csv says `scan`, the MAME
 call log (tools/mame_bios_calls.sh: 6,000 frames, KEYS below, SP-S2). The folder also needs neogeo.zip.
 MAME binary: MAME (default mame). JOBS runs at a time (default 4).
 
@@ -19,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,15 +40,35 @@ def games():
     return list(csv.DictReader(open(os.path.join(ROOT, 'survey', 'games.csv'), newline='')))
 
 
+def region(name, folder, out):
+    """Save the program region of a set as MAME holds it."""
+    work = os.path.dirname(out)
+    subprocess.run([os.environ.get('MAME', 'mame'), name, '-rompath', os.path.abspath(folder), '-cfg_directory', 'cfg',
+                    '-nvram_directory', 'nv', '-video', 'none', '-sound', 'none', '-nothrottle', '-skip_gameinfo',
+                    '-autoboot_delay', '0', '-autoboot_script', os.path.join(HERE, 'mame_program.lua')],
+                   cwd=work, env=dict(os.environ, PROGRAM_OUT=out), capture_output=True)
+    return os.path.exists(out)
+
+
 def one(g, folder):
+    with tempfile.TemporaryDirectory() as tmp:
+        return log(g, folder, tmp)
+
+
+def log(g, folder, tmp):
     import scan_bios_calls as scan
     path = os.path.join(folder, g['set'] + '.zip')
     if not os.path.exists(path):
         return f'{g["set"]}: no {g["set"]}.zip in the folder, skipped'
     target = path + (':' + g['folder'] if g['folder'] else '')
+    kind = 'program ROM'
+    if g['program'] == 'mame':
+        kind, target = "MAME's program region", os.path.join(tmp, g['set'] + '-region')
+        if not region(g['set'], folder, target):
+            return f'{g["set"]}: MAME did not save the program region'
     out = [f'{g["game"]} ({g["set"]}), NGH {g["ngh"]}', '']
     for name, data in scan.proms(target):
-        out.append(f'program ROM {name}: {len(data)} bytes, SHA-1 {hashlib.sha1(data).hexdigest()}')
+        out.append(f'{kind} {name}: {len(data)} bytes, SHA-1 {hashlib.sha1(data).hexdigest()}')
     r = subprocess.run([sys.executable, os.path.join(HERE, 'scan_bios_calls.py'), '--all', target],
                        capture_output=True, text=True)
     if r.returncode:
@@ -80,13 +102,19 @@ def run(folder, only):
     return 1 if problems else 0
 
 
+def stated(cell):
+    """The number of matches a table cell states: "4 (ran in MAME)" is 4, "0 (1 in data)" is 1."""
+    n, data = re.match(r'\s*(\d+)(?: \((\d+) in data\))?', cell).groups()
+    return int(n) + int(data or 0)
+
+
 def table():
     """{(ngh, game name without its note): [counts]} of docs/games.md."""
     text = open(os.path.join(ROOT, 'docs', 'games.md')).read()
     text = text[text.index('## BIOS call references'):]
     out = {}
     for ngh, game, cells in re.findall(r'^\| ((?!NGH)\w{3}) \| ([^|]+) \|(.*)\|$', text, re.M):
-        out[ngh, game.split(' (')[0].strip()] = [int(re.match(r'\s*(\d+)', c).group(1)) for c in cells.split('|')]
+        out[ngh, game.split(' (')[0].strip()] = [stated(c) for c in cells.split('|')]
     return out
 
 
@@ -111,14 +139,16 @@ def check():
         if row is None:
             problems.append(f'survey: {g["set"]}: no row {g["ngh"]} {g["row"] or g["game"]} in docs/games.md')
             continue
-        for call, stated in zip(CALLS, row):
+        for call, want in zip(CALLS, row):
             m = re.search(rf'^  {call} +\$C[0-9A-F]{{5}}: +(\d+)(?: \(P2 (\d+)\))? *(.*)$', text, re.M)
             p1, p2, offs = int(m.group(1)), int(m.group(2) or 0), m.group(3).split()
             if len(offs) != p1 + p2:
                 problems.append(f'survey: {g["set"]}: {call}: {len(offs)} offsets for {p1 + p2} matches')
-            n = (p1 + p2 if g['count'] == 'both' else p1) // (2 if g['count'] == 'half' else 1)
-            if n != stated:
-                problems.append(f'docs/games.md: {g["game"]}: {call} {stated}, survey/logs/{g["set"]}.txt has {n}')
+            even = [o for o in (offs if g['count'] == 'both' else offs[:p1])
+                    if int(o.rpartition(':')[2], 16) % 2 == 0]   # an odd offset is data
+            n = len(even) // (2 if g['count'] == 'half' else 1)
+            if n != want:
+                problems.append(f'docs/games.md: {g["game"]}: {call} {want}, survey/logs/{g["set"]}.txt has {n}')
     for f in sorted(os.listdir(LOGS)):
         if f not in seen:
             problems.append(f'survey: {f} is not in games.csv')

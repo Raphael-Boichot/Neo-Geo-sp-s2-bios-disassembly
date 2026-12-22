@@ -1,0 +1,28 @@
+Samurai Shodown V Special (samsh5sp), NGH 272
+
+MAME's program region samsh5sp-region: 8388608 bytes, SHA-1 23790924d8a6a4730b7a28c770d3262c050d3bd9
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+samsh5sp-region (samsh5sp-region): NGH 272, level 2 (HBL) vector $00002394
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  12  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A 000186
+  SYSTEM_INT1        $C00438:   1  0022B2
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   3  00106A 00EAD2 01150A
+  SYSTEM_IO          $C0044A:   1  002334
+  CREDIT_CHECK       $C00450:   1  00EDEC
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   7  01324C 013278 0132B0 01330C 013362 3E789B 3E7A8B
+  CARD_ERROR         $C0046E:   1  0132CA
+  HOW_TO_PLAY        $C00474:   0  
+  CHECKSUM_LOOP      $C0047A:   6  536953 53695D 536999 53F111 53F11B 53F139
+  FIX_CLEAR          $C004C2:   2  0010A2 0012B8
+  LSP_1ST            $C004C8:   4  0012B2 00F774 00F930 02E904
+  MESS_OUT           $C004CE:   2  00160E 00165E
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=00EDF2   frames 533-5999 x5460

@@ -1,0 +1,28 @@
+Garou: Mark of the Wolves (garou), NGH 253
+
+MAME's program region garou-region: 9437184 bytes, SHA-1 6a64235c77a1263094d4ef9aa49300842e582222
+
+STATIC SCAN (tools/scan_bios_calls.py --all)
+garou-region (garou-region): NGH 253, level 2 (HBL) vector $0000111A
+  ENTRY_RESET        $C00402:   1  000002
+  ExceptionReset     $C00426:  11  00002E 000032 000036 00003E 000042 000046 00004A 00004E 000052 000056 00005A
+  SYSTEM_INT1        $C00438:   1  00100A
+  SYSTEM_INT2        $C0043E:   0  
+  SYSTEM_RETURN      $C00444:   6  00BCA0 00DACA 00FC58 00FCC4 07C890 0FE110
+  SYSTEM_IO          $C0044A:   1  001038
+  CREDIT_CHECK       $C00450:   7  00CCBA 54C5C8 54C5E8 54C608 54C628 54C688 54C6A8
+  CREDIT_DOWN        $C00456:   0  
+  READ_CALENDAR      $C0045C:   0  
+  SETUP_CALENDAR     $C00462:   0  
+  CARD               $C00468:   6  0017AA 0017DA 001816 001870 0018BC 494D70
+  CARD_ERROR         $C0046E:   4  001832 04007E 0BFE7E 494DA0
+  HOW_TO_PLAY        $C00474:   1  494DD0
+  CHECKSUM_LOOP      $C0047A:   1  494E00
+  FIX_CLEAR          $C004C2:   2  07C8DA 0FE15A
+  LSP_1ST            $C004C8:   0  
+  MESS_OUT           $C004CE:   2  0FE768 0FE7B8
+  CONTROLLER_SETUP   $C004D4:   0  
+  UnusedSlotReturn   $C004DA:   0
+
+MAME RUN (tools/mame_bios_calls.sh, 6000 frames, KEYS of tools/survey.py)
+CREDIT_CHECK   ret=00CCC0   frames 502-5999 x5460

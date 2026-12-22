@@ -16,13 +16,13 @@ Tags as in [README.md](../README.md): **C** confirmed: read in the code or seen 
 ## How the survey was done
 
 - **Static scan.** `tools/scan_bios_calls.py` counts, as raw byte matches, the 32-bit addresses of the BIOS call slots
-  (`$C00402-$C004DA`) in each program ROM: P1 (`.p1`, `.ep1`, or a name with `p1` such as `zin-p1.bin`)
-  and the second bank P2 (`.p2`, `.sp2`). A count is a reference (a `jsr`, `jmp`, `lea` or a
+  (`$C00402-$C004DA`) in each program ROM: P1 (`.p1`, `.ep1`, or a name such as `zin-p1.bin` or
+  `243-pg1.bin`) and the second bank P2 (`.p2`, `.sp2`, `243-pg2.bin`). A count is a reference (a `jsr`, `jmp`, `lea` or a
   pointer), not a call that runs; a match at an odd offset cannot be code and is data.
 - **Encrypted sets.** Garou, Metal Slug 3 and 5, Matrimelee, Samurai Shodown V and V Special, SvC
   Chaos and The King of Fighters '98 to 2003 keep their program scrambled in the chips. MAME
-  unscrambles it at load; the debugger command `saver FILE,0,LENGTH,:cslot1:maincpu` saves that
-  region and the same scan runs on it.
+  unscrambles it at load; `tools/mame_program.lua` saves that region and the same scan runs on it
+  (`program` = `mame` in `survey/games.csv`). The same goes for the three JAMMA boards.
 - **MAME runs.** `tools/mame_bios_calls.sh` plays a game for 6,000 frames (4 coins, P1 START, a P2
   START at frame 2,600, buttons) with breakpoints on the call slots and `SystemInt2` and a watchpoint
   on the timer enable bit of `REG_LSPCMODE`; it prints each call with its return address, frames and
@@ -30,10 +30,11 @@ Tags as in [README.md](../README.md): **C** confirmed: read in the code or seen 
 
 - **Logs.** The runs were repeated on 2026-12-22 with the same inputs for every game, and the logs kept: one file per
   game in [`survey/logs/`](../survey/README.md) with the ROM's SHA-1, every offset of the scan and every call of the MAME run
-  (127 sets; the 22 sets marked `missing` in `survey/games.csv`, 19 of the 145 games and the three JAMMA boards, were not at hand). All
+  (148 of the 149 sets; The King of Fighters 2000, marked `missing` in `survey/games.csv`, was not at hand). All
   counts below agree with them (`make consistency` checks it). The findings on this page come from both surveys.
 - **Set versions.** Shock Troopers is MAME's `shocktroa` (program `238-p1.p1`), Pochi and Nyaa `pnyaaa` and V-Liner
-  `vliner6e`, which stays on its GAME CONFIG screen in the repeated run.
+  `vliner6e`, which stays on its GAME CONFIG screen in the repeated run. The King of Fighters '99 is `kof99h` in the
+  repeated run (NGH-2510, program `251-p1.p1`, `kc.neo-sma`): its counts are those of the first survey.
 
 ## Who takes the credit
 
@@ -269,9 +270,9 @@ set names:
 | 247 | Battle Flip Shot | `flipshot` | BIOS call scan, timer IRQ check |
 | 249 | Captain Tomaday | `ctomaday` | BIOS call scan, timer IRQ check |
 | 250 | Metal Slug X | `mslugx` | BIOS call scan, timer IRQ check |
-| 251 | The King of Fighters '99 | `kof99` | BIOS call scan, timer IRQ check; NEO-SMA encrypted, scanned from MAME's decrypted program region |
+| 251 | The King of Fighters '99 | `kof99h` | BIOS call scan, timer IRQ check; NEO-SMA encrypted, scanned from MAME's decrypted program region |
 | 252 | Ganryu | `ganryu` | BIOS call scan, timer IRQ check |
-| 253 | Garou: Mark of the Wolves | `garou` | BIOS call scan, timer IRQ check; program ROMs encrypted (NEO-SMA): scanned from MAME's decrypted program region (debugger `saver`) |
+| 253 | Garou: Mark of the Wolves | `garou` | BIOS call scan, timer IRQ check; program ROMs encrypted (NEO-SMA): scanned from MAME's decrypted program region |
 | 254 | Strikers 1945 Plus | `s1945p` | BIOS call scan, timer IRQ check |
 | 255 | Prehistoric Isle 2 | `preisle2` | BIOS call scan, timer IRQ check |
 | 256 | Metal Slug 3 | `mslug3` | BIOS call scan, timer IRQ check; NEO-SMA encrypted, scanned from MAME's decrypted program region |
@@ -451,7 +452,7 @@ and the sections above give the calls seen with `tools/mame_bios_calls.sh`.
 | 269 | SvC Chaos (decrypted; the JAMMA PCB program gives the same counts) | 6 | 1 | 2 | 0 | 0 | 1 | 1 | 0 | 3 | 38 | 2 |
 | 270 | Samurai Shodown V (decrypted; 2 more CREDIT_CHECK matches at odd offsets, data) | 3 | 1 | 1 | 0 | 0 | 5 | 1 | 0 | 2 | 4 | 2 |
 | 271 | The King of Fighters 2003 (decrypted; the JAMMA PCB program gives the same counts) | 4 | 1 | 1 | 0 | 0 | 4 | 1 | 0 | 0 | 5 | 0 |
-| 272 | Samurai Shodown V Special (decrypted; 6 CHECKSUM_LOOP matches at odd offsets, data) | 3 | 1 | 1 | 0 | 0 | 7 | 1 | 0 | 2 | 4 | 2 |
+| 272 | Samurai Shodown V Special (decrypted; 6 CHECKSUM_LOOP and 2 more CARD matches at odd offsets, data) | 3 | 1 | 1 | 0 | 0 | 5 | 1 | 0 | 2 | 4 | 2 |
 | 236 | The Irritating Maze (its own system ROM) | 5 | 1 | 7 | 0 | 1 | 0 | 0 | 0 | 46 | 37 | 0 |
 | 3E7 | V-Liner | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 

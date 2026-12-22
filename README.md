@@ -543,6 +543,7 @@ own dumps in `roms/` (git-ignored).
 |---|---|
 | [`tools/compare_bios.py`](tools/compare_bios.py) | Finds the named SP-S2 routines in another system ROM (addresses masked); results in `symbols/other_bios_routines.csv`, findings in [`docs/versions.md`](docs/versions.md) |
 | [`tools/scan_bios_calls.py`](tools/scan_bios_calls.py) | Counts BIOS call references in game program ROMs |
+| [`tools/mame_program.lua`](tools/mame_program.lua) | Saves a game's program as MAME holds it, unscrambled for the encrypted sets, for the scan |
 | [`tools/survey.py`](tools/survey.py), [`survey/`](survey/README.md) | The game survey: scan and MAME run of every game, one log per game, checked against `docs/games.md` |
 | [`tools/mess_render.py`](tools/mess_render.py) | Replays MESS_OUT lists of the system ROM on a fix layer model: tiles used, picture |
 | [`tools/rom_map.py`](tools/rom_map.py) | Draws the ROM byte maps |

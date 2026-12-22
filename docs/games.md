@@ -30,7 +30,7 @@ Tags as in [README.md](../README.md): **C** confirmed: read in the code or seen 
 
 - **Logs.** The runs were repeated on 2026-12-22 with the same inputs for every game, and the logs kept: one file per
   game in [`survey/logs/`](../survey/README.md) with the ROM's SHA-1, every offset of the scan and every call of the MAME run
-  (148 of the 149 sets; The King of Fighters 2000, marked `missing` in `survey/games.csv`, was not at hand). All
+  (all 149 sets: the 145 games, the Last Resort prototype and the three JAMMA boards). All
   counts below agree with them (`make consistency` checks it). The findings on this page come from both surveys.
 - **Set versions.** Shock Troopers is MAME's `shocktroa` (program `238-p1.p1`), Pochi and Nyaa `pnyaaa` and V-Liner
   `vliner6e`, which stays on its GAME CONFIG screen in the repeated run. The King of Fighters '99 is `kof99h` in the

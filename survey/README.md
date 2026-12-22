@@ -22,12 +22,11 @@ numbers differ from those quoted in docs/games.md, and so can what a game reache
 CONFIG screen). A call that is not in a log was
 not made in that run; it may be made elsewhere in the game.
 
-**The missing set.** The King of Fighters 2000 was not at hand for the second run; docs/games.md keeps the counts
-of the first. To add it: put `kof2000.zip` (MAME 0.264) and `neogeo.zip` in a folder, set its `runs` in `games.csv` to
-`scan+mame`, and run
+**Adding or repeating a set.** Put `SET.zip` (MAME 0.264) and `neogeo.zip` in a folder, add the set to `games.csv`
+if it is new, and run
 
 ```
-MAME=/usr/games/mame python3 tools/survey.py run FOLDER kof2000
+MAME=/usr/games/mame python3 tools/survey.py run FOLDER SET
 ```
 
 **Encrypted sets.** `program` in `games.csv` says what is scanned: `files`, the program ROM files, or `mame`, the

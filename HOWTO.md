@@ -102,8 +102,7 @@ Then `make source` and `make check`.
    GNU as 2.42 says nothing when the routine is too far ahead: it wraps the distance and the BIOS crashes
    (C: MAME). `make custom` measures every such line, makes the ones that do not reach long in its own copy
    (`(Label).l`, 2 bytes more each) and prints them; use it, not a bare assembler run. It
-   cannot do that for a table read with `(Table,pc,d0.w)`: insert nothing between such a table and the code
-   that reads it (the build stops and names the line). The boot checksum loops take their range from the
+   cannot do that for a table read with `(Table,pc,d0.w)`: see "Tables next to their code" below. The boot checksum loops take their range from the
    labels `SystemRomChecksum` and `SystemRomEnd`, so added code is covered wherever it is. Checked in MAME
    (C): 14,080 bytes added before `Card`, `MessOut` or `TestMenu`, and 256 before `SystemIdText`: Sengoku 2
    starts with the same screens as on the original.
@@ -120,6 +119,36 @@ Then `make source` and `make check`.
    `python3 tools/relocation_test.py build/reloc` builds `build/reloc/sp-s2.sp1`.
 5. Hardware: program `build/custom/sp-s2.sp1` into a 27C1024 (byte order as on disk, already MAME/EPROM order)
    for socketed boards, or a flash adapter. Use a fast part (100 ns or better advised).
+
+### Tables next to their code
+
+**The limit.** Code added between a table and the instruction that reads it can put the table out of reach. The
+source has 47 such reads, in the form `(Table,pc,d0.w)`. The 68000 keeps the distance of this form in one signed byte,
+so the table must start at most 127 bytes after, or 128 before, the instruction's second word. `make custom`
+stops with "out of reach, and this form has no longer one" and names the line.
+
+**A few bytes fit.** What is left depends on the read: from 35 bytes (`MonitorModifyVramSteps`, `src/card.s`) to 123.
+For example, 122 bytes just before `SystemModeTable` (`src/boot.s`) build and boot in MAME; 124 stop the
+build (C).
+
+**Why the tool does not repair it.** `(Label,pc)` has a longer form, `(Label).l`, but the 68000 has none for an
+indexed read. It takes one more instruction and an address register that is free at that point, which
+only the code around it tells.
+
+**What to do instead:**
+
+- Put the new code before or after the table and its reader together, or in the 52,480-byte gap at `$C04300`,
+  called with `jsr (Label).l`. There is plenty of empty space, so this is rarely a problem.
+- Or change the read by hand. When it loads an address register, that register can serve, and no other is needed:
+
+  ```
+  movea.l (SystemModeTable,pc,d0.w),a0   ->   lea     (SystemModeTable).l,a0
+                                              movea.l (a0,d0.w),a0
+  ```
+
+  Otherwise take a register whose value is no longer needed: `lea (Table).l,a1`, then `move.b (a1,d0.w),d1`. With the
+  first change and 4,096 bytes added before `SystemModeTable`, the BIOS starts Sengoku 2 with the same screens as the
+  original (C: MAME, six pictures over 1,500 frames).
 
 ## 7. Screenshots in MAME (headless)
 

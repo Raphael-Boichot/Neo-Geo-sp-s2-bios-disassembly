@@ -128,7 +128,7 @@ ngh,game,set,folder,runs,count,row,program
 254,Strikers 1945 Plus,s1945p,,scan+mame,p1,,files
 255,Prehistoric Isle 2,preisle2,,scan+mame,p1,,files
 256,Metal Slug 3,mslug3,,scan+mame,p1,,mame
-257,The King of Fighters 2000,kof2000,,missing,p1,,mame
+257,The King of Fighters 2000,kof2000,,scan+mame,p1,,mame
 259,Bang Beads,bangbead,,scan+mame,p1,,files
 260,Nightmare in the Dark,nitd,,scan+mame,p1,,files
 261,Sengoku 3,sengoku3,,scan+mame,p1,,files

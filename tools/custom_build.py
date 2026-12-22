@@ -164,7 +164,8 @@ def build(source, out):
                 new = lengthen(lines[n - 1], serial)
                 if new is None:
                     stop.append(f'{path}:{n}: out of reach, and this form has no longer one: '
-                                f'{lines[n - 1].split("|")[0].strip()!r}. Insert the code elsewhere.')
+                                f'{lines[n - 1].split("|")[0].strip()!r}. Insert the code elsewhere '
+                                f'(HOWTO.md, "Tables next to their code").')
                     continue
                 print(f'{os.path.relpath(path, copy)}:{n}: {lines[n - 1].split("|")[0].strip()} -> '
                       + ' / '.join(x.split('|')[0].strip() for x in new))
